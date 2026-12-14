@@ -1,0 +1,52 @@
+import { create } from 'zustand'
+import type { Cosmetics, HardwarePart } from './types'
+import { applyPart, decodeRig, encodeRig, START_RIG, stops, type Rig } from './logic/rig'
+
+interface Store {
+  rig: Rig
+  /** bumps every time the rig changes, so the UI can flash what was unlocked */
+  rev: number
+  set: (next: Rig | ((r: Rig) => Rig)) => void
+  choosePart: (p: HardwarePart, memoryGB?: number, count?: number) => void
+  setRam: (gb: number) => void
+  goToStop: (i: number) => void
+  removeGpu: (index: number) => void
+  setCosmetics: (c: Partial<Cosmetics>) => void
+  reset: () => void
+}
+
+function fromHash(): Rig | null {
+  if (typeof location === 'undefined') return null
+  const m = location.hash.match(/rig=([^&]+)/)
+  if (!m) return null
+  try {
+    return decodeRig(decodeURIComponent(m[1]))
+  } catch {
+    return null
+  }
+}
+
+export const useStore = create<Store>((set, get) => ({
+  rig: fromHash() ?? START_RIG,
+  rev: 0,
+  set: (next) =>
+    set((s) => ({ rig: typeof next === 'function' ? next(s.rig) : next, rev: s.rev + 1 })),
+  choosePart: (p, memoryGB, count) => get().set((r) => applyPart(r, p, memoryGB, count)),
+  setRam: (gb) =>
+    get().set((r) => {
+      if (r.base === 'scale') return { ...START_RIG, cosmetics: r.cosmetics, ramGB: gb }
+      if (r.base === 'desktop') return { ...r, ramGB: gb, view: 'rig' }
+      return { ...r, ramGB: gb }
+    }),
+  goToStop: (i) => get().set((r) => stops()[i].build(r.cosmetics)),
+  removeGpu: (index) =>
+    get().set((r) => ({ ...r, view: 'rig', gpuIds: r.gpuIds.filter((_, i) => i !== index) })),
+  setCosmetics: (c) => set((s) => ({ rig: { ...s.rig, cosmetics: { ...s.rig.cosmetics, ...c } } })),
+  reset: () => get().set(START_RIG),
+}))
+
+// keep the address bar in step so any rig can be shared by copying the link
+useStore.subscribe((s) => {
+  const hash = `#rig=${encodeURIComponent(encodeRig(s.rig))}`
+  if (location.hash !== hash) history.replaceState(null, '', hash)
+})

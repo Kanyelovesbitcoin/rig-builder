@@ -1,0 +1,72 @@
+[
+  {
+    "id": "claude-fable-5-2",
+    "name": "Claude Fable 5.2",
+    "maker": "Anthropic",
+    "released": "2026-11",
+    "use": [
+      "code",
+      "chat",
+      "reasoning"
+    ],
+    "blurb": "Anthropic's strongest model, built for hard coding jobs and long technical work",
+    "openRival": "kimi-k3",
+    "home": "Anthropic says Claude runs on a mix of Amazon Trainium chips, Google TPUs and Nvidia GPUs"
+  },
+  {
+    "id": "claude-opus-5-5",
+    "name": "Claude Opus 5.5",
+    "maker": "Anthropic",
+    "released": "2026-09",
+    "use": [
+      "code",
+      "chat",
+      "reasoning"
+    ],
+    "blurb": "The Claude that coders and agent builders reach for when the job is big",
+    "openRival": "glm-5-3",
+    "home": "Anthropic says Claude runs on a mix of Amazon Trainium chips, Google TPUs and Nvidia GPUs"
+  },
+  {
+    "id": "gpt-6-3-astra",
+    "name": "GPT-6.3 Astra",
+    "maker": "OpenAI",
+    "released": "2026-12",
+    "use": [
+      "code",
+      "chat",
+      "reasoning",
+      "vision"
+    ],
+    "blurb": "OpenAI's newest flagship, great at coding and it can keep working on one task for a whole day",
+    "openRival": "gpt-oss-120b"
+  },
+  {
+    "id": "gemini-4-carbon",
+    "name": "Gemini 4 Carbon",
+    "maker": "Google",
+    "released": "2026-10",
+    "use": [
+      "chat",
+      "reasoning",
+      "vision",
+      "code"
+    ],
+    "blurb": "Google's strongest model, sitting at the top of the public chat leaderboard",
+    "openRival": "gemma-4-31b",
+    "home": "Built on Google's own TPU chips"
+  },
+  {
+    "id": "grok-4-7",
+    "name": "Grok 4.7",
+    "maker": "xAI",
+    "released": "2026-09",
+    "use": [
+      "chat",
+      "code",
+      "reasoning"
+    ],
+    "blurb": "Elon's flagship, tuned for long coding sessions and knowledge work",
+    "openRival": "deepseek-v4-1-flash"
+  }
+]

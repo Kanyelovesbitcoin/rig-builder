@@ -1,0 +1,556 @@
+import type { Cosmetics, GpuVisual, HardwarePart, LevelId, PersonalForm } from '../types'
+import {
+  defaultServerGpu,
+  fitsInDesktop,
+  gpuByVram,
+  HARDWARE,
+  part,
+  serverGpus,
+  tier,
+  topServerGpu,
+  vramSteps,
+} from './catalog'
+
+export type Base = 'laptop' | 'desktop' | 'mac' | 'minipc' | 'scale'
+
+export interface Rig {
+  base: Base
+  /** laptop GPU, Mac or mini PC part id */
+  machineId: string | null
+  /** desktop graphics cards, 0 to 4 */
+  gpuIds: string[]
+  /** system RAM, or unified memory on Macs / mini PCs */
+  ramGB: number
+  /** big iron */
+  serverGpuId: string | null
+  servers: number
+  /** case fans in a desktop, 0 to 7 */
+  fans: number
+  /** "part" shows the lone graphics card, "rig" shows the whole machine */
+  view: 'part' | 'rig'
+  cosmetics: Cosmetics
+}
+
+export const GPUS_PER_SERVER = 8
+export const MAX_DESKTOP_GPUS = 4
+export const MAX_RACKS_IN_ROOM = 12
+export const MAX_RACKS = 100_000
+export const MAX_RACKS_DRAWN = 10_000
+
+export const DEFAULT_COSMETICS: Cosmetics = { caseColor: '#8d929b', accent: '#3d8bff', rgb: true }
+
+export const START_RIG: Rig = {
+  base: 'laptop',
+  machineId: null,
+  gpuIds: [],
+  ramGB: 8,
+  serverGpuId: null,
+  servers: 0,
+  fans: 3,
+  view: 'rig',
+  cosmetics: DEFAULT_COSMETICS,
+}
+
+export function serversPerRack(): number {
+  return Math.max(1, tier('rack').nodesPerRack ?? 4)
+}
+
+export interface Derived {
+  level: LevelId
+  levelIndex: number
+  /** GPU memory one model can spread across (one machine) */
+  fastGB: number
+  /** biggest single device, for models that cannot split across cards */
+  singleGB: number
+  /** extra system RAM a model can spill into (slow) */
+  slowGB: number
+  /** all AI memory in the whole setup */
+  totalGB: number
+  /** true when GPU and system share one pool */
+  unified: boolean
+  watts: number
+  racks: number
+  title: string
+  form: PersonalForm
+  gpuVisuals: GpuVisual[]
+  parts: HardwarePart[]
+}
+
+function toVisual(p: HardwarePart, i: number): GpuVisual {
+  return {
+    id: `${p.id}`,
+    name: p.name,
+    vendor: p.vendor,
+    memoryGB: p.memoryGB,
+    lengthMm: p.lengthMm ?? 260 + Math.min(100, p.memoryGB * 3),
+    fans: p.fans ?? (i >= 0 ? 2 : 2),
+    slots: p.slots ?? 2,
+    watts: p.watts,
+  }
+}
+
+const LEVELS: LevelId[] = ['laptop', 'desktop', 'multi-gpu', 'server', 'rack', 'datacenter']
+
+export function derive(rig: Rig): Derived {
+  let level: LevelId = 'laptop'
+  let fastGB = 0
+  let singleGB = 0
+  let slowGB = 0
+  let totalGB = 0
+  let unified = false
+  let watts = 0
+  let racks = 0
+  let title = ''
+  let form: PersonalForm = 'laptop'
+  let gpuVisuals: GpuVisual[] = []
+  let parts: HardwarePart[] = []
+
+  if (rig.base === 'scale') {
+    const g = part(rig.serverGpuId) ?? defaultServerGpu()
+    const servers = Math.max(1, rig.servers)
+    const perServer = GPUS_PER_SERVER * g.memoryGB
+    racks = Math.ceil(servers / serversPerRack())
+    level = servers === 1 ? 'server' : racks <= MAX_RACKS_IN_ROOM ? 'rack' : 'datacenter'
+    fastGB = perServer
+    singleGB = g.memoryGB
+    slowGB = 0
+    totalGB = perServer * servers
+    // GPUs plus roughly 30% for CPUs, fans, networking and cooling
+    watts = servers * GPUS_PER_SERVER * g.watts * 1.3
+    title =
+      level === 'server'
+        ? `8x ${g.name} server`
+        : level === 'rack'
+          ? `${racks} ${racks === 1 ? 'rack' : 'racks'} of ${g.name}`
+          : `${racks.toLocaleString()} rack data center`
+    parts = [g]
+  } else if (rig.base === 'mac' || rig.base === 'minipc') {
+    const m = part(rig.machineId)
+    unified = m?.unified ?? true
+    const usable = rig.base === 'mac' ? 0.75 : 0.9
+    form = rig.base === 'minipc' ? 'minipc' : m?.form === 'laptop' ? 'mac-laptop' : 'mac-desktop'
+    level = form === 'mac-laptop' ? 'laptop' : 'desktop'
+    fastGB = unified ? rig.ramGB * usable : (m?.memoryGB ?? 0)
+    singleGB = fastGB
+    slowGB = unified ? 0 : rig.ramGB
+    totalGB = unified ? rig.ramGB : fastGB + rig.ramGB
+    watts = m?.watts ?? 60
+    title = m ? `${m.name} ${rig.ramGB}GB` : 'Mac'
+    parts = m ? [m] : []
+  } else if (rig.base === 'laptop') {
+    const m = part(rig.machineId)
+    form = 'laptop'
+    level = 'laptop'
+    fastGB = m?.memoryGB ?? 0
+    singleGB = fastGB
+    slowGB = rig.ramGB
+    totalGB = fastGB + rig.ramGB
+    watts = (m?.watts ?? 0) + 45
+    title = m ? `${m.name} laptop` : `${rig.ramGB}GB laptop`
+    parts = m ? [m] : []
+  } else {
+    parts = rig.gpuIds.map((id) => part(id)).filter((p): p is HardwarePart => !!p)
+    gpuVisuals = parts.map(toVisual)
+    form = 'desktop'
+    level = parts.length >= 2 ? 'multi-gpu' : 'desktop'
+    fastGB = parts.reduce((s, p) => s + p.memoryGB, 0)
+    singleGB = parts.reduce((s, p) => Math.max(s, p.memoryGB), 0)
+    slowGB = rig.ramGB
+    totalGB = fastGB + rig.ramGB
+    watts = parts.reduce((s, p) => s + p.watts, 0) + 150
+    title =
+      parts.length === 0
+        ? 'Desktop, no graphics card'
+        : parts.every((p) => p.id === parts[0].id)
+          ? `${parts.length > 1 ? `${parts.length}x ` : ''}${parts[0].name}`
+          : parts.map((p) => p.name).join(' + ')
+  }
+
+  return {
+    level,
+    levelIndex: LEVELS.indexOf(level),
+    fastGB,
+    singleGB,
+    slowGB,
+    totalGB,
+    unified,
+    watts,
+    racks,
+    title,
+    form,
+    gpuVisuals,
+    parts,
+  }
+}
+
+// ---------- Applying a part someone searched for ----------
+
+export function applyPart(rig: Rig, p: HardwarePart, memoryGB?: number, count = 1): Rig {
+  const keep = { cosmetics: rig.cosmetics }
+  if (p.kind === 'mac' || p.kind === 'minipc') {
+    return {
+      ...START_RIG,
+      ...keep,
+      base: p.kind,
+      machineId: p.id,
+      ramGB: memoryGB ?? p.memoryGB,
+    }
+  }
+  if (p.kind === 'laptop-gpu') {
+    return { ...START_RIG, ...keep, base: 'laptop', machineId: p.id, ramGB: Math.max(16, rig.base === 'laptop' ? rig.ramGB : 16) }
+  }
+  if (fitsInDesktop(p)) {
+    const n = Math.min(MAX_DESKTOP_GPUS, Math.max(1, count))
+    const ram = rig.base === 'desktop' ? rig.ramGB : 16
+    return {
+      ...START_RIG,
+      ...keep,
+      base: 'desktop',
+      gpuIds: Array(n).fill(p.id),
+      ramGB: Math.max(ram, n > 1 ? 64 : 16),
+      // one card on its own first: the "piece" before the rig is built around it
+      view: n === 1 ? 'part' : 'rig',
+    }
+  }
+  return { ...START_RIG, ...keep, base: 'scale', serverGpuId: p.id, servers: 1 }
+}
+
+// ---------- The level ladder (slider) ----------
+
+export interface Stop {
+  label: string
+  build: (c: Cosmetics) => Rig
+}
+
+function desk(vrams: number[], ram: number) {
+  return (cosmetics: Cosmetics): Rig => ({
+    ...START_RIG,
+    cosmetics,
+    base: 'desktop',
+    gpuIds: vrams.map((v) => gpuByVram(v).id),
+    ramGB: ram,
+  })
+}
+
+function scale(servers: number, big: boolean) {
+  return (cosmetics: Cosmetics): Rig => {
+    const g = big ? topServerGpu() : defaultServerGpu()
+    return { ...START_RIG, cosmetics, base: 'scale', serverGpuId: g?.id ?? null, servers }
+  }
+}
+
+let stopsCache: Stop[] | null = null
+
+export function stops(): Stop[] {
+  if (stopsCache) return stopsCache
+  const spr = serversPerRack()
+  const lap = (ram: number) => (cosmetics: Cosmetics): Rig => ({ ...START_RIG, cosmetics, ramGB: ram })
+  const top = Math.max(...vramSteps())
+  const list: Stop[] = [
+    { label: '8GB laptop', build: lap(8) },
+    { label: '16GB laptop', build: lap(16) },
+    { label: '32GB laptop', build: lap(32) },
+    { label: '8GB card', build: desk([8], 16) },
+    { label: '12GB card', build: desk([12], 32) },
+    { label: '16GB card', build: desk([16], 32) },
+    { label: '24GB card', build: desk([24], 64) },
+    { label: `${top}GB card`, build: desk([top], 64) },
+    { label: '2 cards', build: desk([24, 24], 64) },
+    { label: '2 big cards', build: desk([top, top], 128) },
+    { label: '3 cards', build: desk([top, top, top], 128) },
+    { label: '4 cards', build: desk([top, top, top, top], 256) },
+    { label: 'Server', build: scale(1, false) },
+    { label: 'Top server', build: scale(1, true) },
+    { label: '1 rack', build: scale(spr, true) },
+    { label: '4 racks', build: scale(spr * 4, true) },
+    { label: '12 racks', build: scale(spr * 12, true) },
+    { label: '50 racks', build: scale(spr * 50, true) },
+    { label: '500 racks', build: scale(spr * 500, true) },
+    { label: '2,000 racks', build: scale(spr * 2000, true) },
+    { label: '10,000 racks', build: scale(spr * 10_000, true) },
+    { label: '100,000 racks', build: scale(spr * MAX_RACKS, true) },
+  ]
+  stopsCache = list
+  return list
+}
+
+let stopTotals: number[] | null = null
+
+/** Which ladder stop is closest to this rig, by total AI memory on a log scale */
+export function nearestStop(rig: Rig): number {
+  const list = stops()
+  if (!stopTotals) stopTotals = list.map((s) => Math.log(derive(s.build(DEFAULT_COSMETICS)).totalGB))
+  const d = derive(rig)
+  const target = Math.log(Math.max(1, d.totalGB))
+  let best = 0
+  let bestDiff = Infinity
+  list.forEach((s, i) => {
+    const sd = derive(s.build(DEFAULT_COSMETICS))
+    // stay inside the same level when possible so the thumb matches the badge
+    const penalty = sd.level === d.level ? 0 : 3
+    const diff = Math.abs(stopTotals![i] - target) + penalty
+    if (diff < bestDiff) {
+      bestDiff = diff
+      best = i
+    }
+  })
+  return best
+}
+
+// ---------- Upgrade cards ----------
+
+export interface Upgrade {
+  id: string
+  title: string
+  sub: string
+  apply: (rig: Rig) => Rig
+}
+
+const ORD = ['', '', 'second', 'third', 'fourth']
+
+export function upgradesFor(rig: Rig): Upgrade[] {
+  const d = derive(rig)
+  const out: Upgrade[] = []
+  const toServer: Upgrade = {
+    id: 'go-server',
+    title: 'Go server',
+    sub: `8 data center chips in one box`,
+    apply: (r) => scale(1, false)(r.cosmetics),
+  }
+
+  if (rig.base === 'desktop') {
+    const main = d.parts[0]
+    if (rig.view === 'part' && main) {
+      out.push({
+        id: 'build-pc',
+        title: 'Put it in a PC',
+        sub: 'Build the rig around this card',
+        apply: (r) => ({ ...r, view: 'rig' }),
+      })
+    }
+    if (!main) {
+      const g = gpuByVram(12)
+      out.push({
+        id: 'first-card',
+        title: 'Add a graphics card',
+        sub: `${g.name}, the usual starting point`,
+        apply: (r) => ({ ...r, gpuIds: [g.id], view: 'rig' }),
+      })
+    } else {
+      const next = [8, 12, 16, 24, 32].filter((v) => vramSteps().includes(v)).find((v) => v > d.singleGB)
+      if (next) {
+        const g = gpuByVram(next)
+        out.push({
+          id: 'bigger-card',
+          title: 'More VRAM',
+          sub: `Swap to a ${g.name}`,
+          apply: (r) => ({ ...r, view: 'rig', gpuIds: r.gpuIds.map(() => g.id) }),
+        })
+      }
+      if (rig.gpuIds.length < MAX_DESKTOP_GPUS) {
+        const n = rig.gpuIds.length + 1
+        out.push({
+          id: 'add-card',
+          title: `Add a ${ORD[n]} card`,
+          sub: `Another ${main.name}, ${main.memoryGB}GB more`,
+          apply: (r) => ({
+            ...r,
+            view: 'rig',
+            gpuIds: [...r.gpuIds, main.id],
+            ramGB: Math.max(r.ramGB, 32),
+          }),
+        })
+      }
+    }
+    if (rig.ramGB < 256) {
+      out.push({
+        id: 'more-ram',
+        title: 'More RAM',
+        sub: `${rig.ramGB}GB to ${rig.ramGB * 2}GB`,
+        apply: (r) => ({ ...r, view: 'rig', ramGB: r.ramGB * 2 }),
+      })
+    }
+    if (main && rig.view === 'rig' && rig.fans < 7) {
+      const to = rig.fans < 3 ? 3 : rig.fans < 6 ? 6 : 7
+      out.push({
+        id: 'more-fans',
+        title: 'More fans',
+        sub: to === 7 ? 'A top fan to push the heat out' : to === 6 ? '3 more along the bottom' : '3 on the side to pull air in',
+        apply: (r) => ({ ...r, fans: to }),
+      })
+    }
+    out.push(toServer)
+  } else if (rig.base === 'laptop') {
+    if (rig.ramGB < 64) {
+      out.push({
+        id: 'more-ram',
+        title: 'More RAM',
+        sub: `${rig.ramGB}GB to ${rig.ramGB * 2}GB`,
+        apply: (r) => ({ ...r, ramGB: r.ramGB * 2 }),
+      })
+    }
+    const g = gpuByVram(Math.max(12, d.fastGB + 4))
+    out.push({
+      id: 'to-desktop',
+      title: 'Move to a desktop',
+      sub: `A PC with a ${g.name}`,
+      apply: (r) => ({ ...START_RIG, cosmetics: r.cosmetics, base: 'desktop', gpuIds: [g.id], ramGB: 32 }),
+    })
+    const mac = HARDWARE.filter((p) => p.kind === 'mac' && p.form === 'laptop').sort(
+      (a, b) => b.year - a.year || b.memoryGB - a.memoryGB,
+    )[0]
+    if (mac) {
+      out.push({
+        id: 'to-mac',
+        title: 'Switch to a Mac',
+        sub: `${mac.name} ${mac.memoryGB}GB`,
+        apply: (r) => applyPart(r, mac),
+      })
+    }
+  } else if (rig.base === 'mac' || rig.base === 'minipc') {
+    const m = part(rig.machineId)
+    const more = (m?.memoryOptionsGB ?? []).filter((x) => x > rig.ramGB).sort((a, b) => a - b)[0]
+    if (more) {
+      out.push({
+        id: 'more-mem',
+        title: 'More memory',
+        sub: `${rig.ramGB}GB to ${more}GB`,
+        apply: (r) => ({ ...r, ramGB: more }),
+      })
+    }
+    const maxOf = (p: HardwarePart) => Math.max(p.memoryGB, ...(p.memoryOptionsGB ?? []))
+    const bigger = HARDWARE.filter((p) => p.kind === rig.base && maxOf(p) > (m ? maxOf(m) : 0)).sort(
+      (a, b) => b.year - a.year || maxOf(a) - maxOf(b),
+    )[0]
+    if (bigger) {
+      const mem = [bigger.memoryGB, ...(bigger.memoryOptionsGB ?? [])].filter((x) => x > rig.ramGB).sort((a, b) => a - b)[0]
+      out.push({
+        id: 'bigger-machine',
+        title: rig.base === 'mac' ? 'Bigger Mac' : 'Bigger box',
+        sub: `${bigger.name} ${mem ?? bigger.memoryGB}GB`,
+        apply: (r) => applyPart(r, bigger, mem ?? bigger.memoryGB),
+      })
+    }
+    const g = gpuByVram(24)
+    out.push({
+      id: 'to-desktop',
+      title: 'Build a PC instead',
+      sub: `A tower with a ${g.name}`,
+      apply: (r) => ({ ...START_RIG, cosmetics: r.cosmetics, base: 'desktop', gpuIds: [g.id], ramGB: 64 }),
+    })
+    out.push(toServer)
+  } else {
+    const spr = serversPerRack()
+    const all = serverGpus()
+    const cur = part(rig.serverGpuId) ?? defaultServerGpu()
+    const next = all.find((p) => p.memoryGB > cur.memoryGB)
+    if (next) {
+      out.push({
+        id: 'newer-chips',
+        title: 'More VRAM',
+        sub: `Swap every chip to ${next.name}`,
+        apply: (r) => ({ ...r, serverGpuId: next.id }),
+      })
+    }
+    if (d.level === 'server') {
+      out.push({
+        id: 'fill-rack',
+        title: 'Fill a rack',
+        sub: `${spr} servers stacked in one rack`,
+        apply: (r) => ({ ...r, servers: spr }),
+      })
+    } else if (d.level === 'rack') {
+      const to = Math.min(MAX_RACKS_IN_ROOM, d.racks * 2)
+      if (to > d.racks) {
+        out.push({
+          id: 'add-racks',
+          title: d.racks === 1 ? 'Add a second rack' : 'Double the racks',
+          sub: `${d.racks} to ${to} racks`,
+          apply: (r) => ({ ...r, servers: to * spr }),
+        })
+      }
+      out.push({
+        id: 'build-dc',
+        title: 'Build a data center',
+        sub: '50 racks in their own hall',
+        apply: (r) => ({ ...r, servers: 50 * spr }),
+      })
+    } else if (d.racks < MAX_RACKS) {
+      const to = Math.min(MAX_RACKS, d.racks * 10)
+      out.push({
+        id: 'grow-dc',
+        title: '10x the hall',
+        sub: `${d.racks.toLocaleString()} to ${to.toLocaleString()} racks`,
+        apply: (r) => ({ ...r, servers: to * spr }),
+      })
+    }
+  }
+  return out
+}
+
+// ---------- Share link ----------
+
+export function encodeRig(rig: Rig): string {
+  const c = rig.cosmetics
+  const parts = [
+    rig.base,
+    rig.machineId ?? '',
+    rig.gpuIds.join(','),
+    String(rig.ramGB),
+    rig.serverGpuId ?? '',
+    String(rig.servers),
+    rig.view === 'part' ? 'p' : 'r',
+    c.caseColor.replace('#', ''),
+    c.accent.replace('#', ''),
+    c.rgb ? '1' : '0',
+    String(rig.fans),
+  ]
+  return parts.join('~')
+}
+
+export function decodeRig(s: string): Rig | null {
+  const f = s.split('~')
+  if (f.length < 10) return null
+  const base = f[0] as Base
+  if (!['laptop', 'desktop', 'mac', 'minipc', 'scale'].includes(base)) return null
+  const hex = (x: string, fallback: string) => (/^[0-9a-fA-F]{6}$/.test(x) ? `#${x}` : fallback)
+  const machineId = part(f[1])?.id ?? null
+  const gpuIds = f[2]
+    .split(',')
+    .filter((id) => part(id))
+    .slice(0, MAX_DESKTOP_GPUS)
+  const ramGB = Math.min(2048, Math.max(4, Number(f[3]) || 8))
+  const serverGpuId = part(f[4])?.id ?? null
+  const servers = Math.min(MAX_RACKS * serversPerRack(), Math.max(0, Math.floor(Number(f[5]) || 0)))
+  if ((base === 'mac' || base === 'minipc') && !machineId) return null
+  return {
+    base,
+    machineId,
+    gpuIds,
+    ramGB,
+    serverGpuId,
+    servers,
+    fans: f[10] === undefined ? 3 : Math.min(7, Math.max(0, Math.floor(Number(f[10]) || 0))),
+    view: f[6] === 'p' && gpuIds.length === 1 ? 'part' : 'rig',
+    cosmetics: {
+      caseColor: hex(f[7], DEFAULT_COSMETICS.caseColor),
+      accent: hex(f[8], DEFAULT_COSMETICS.accent),
+      rgb: f[9] !== '0',
+    },
+  }
+}
+
+// ---------- Formatting ----------
+
+export function fmtGB(gb: number): string {
+  if (gb >= 1_000_000) return `${(gb / 1_000_000).toFixed(gb >= 10_000_000 ? 0 : 1)} PB`
+  if (gb >= 1000) return `${(gb / 1000).toFixed(gb >= 10_000 ? 0 : 1)} TB`
+  return `${Math.round(gb)} GB`
+}
+
+export function fmtWatts(w: number): string {
+  if (w >= 1e9) return `${(w / 1e9).toFixed(1)} GW`
+  if (w >= 1e6) return `${(w / 1e6).toFixed(w >= 1e7 ? 0 : 1)} MW`
+  if (w >= 1000) return `${(w / 1000).toFixed(w >= 10_000 ? 0 : 1)} kW`
+  return `${Math.round(w)} W`
+}

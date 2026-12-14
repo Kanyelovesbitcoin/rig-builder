@@ -1,0 +1,1809 @@
+[
+  {
+    "id": "llama-3-2-3b",
+    "name": "Llama 3.2 3B",
+    "maker": "Meta",
+    "params": "3B",
+    "use": [
+      "chat"
+    ],
+    "released": "2024-09",
+    "variants": [
+      {
+        "quant": "Q4_K_M",
+        "sizeGB": 2
+      },
+      {
+        "quant": "Q8_0",
+        "sizeGB": 3.4
+      },
+      {
+        "quant": "fp16",
+        "sizeGB": 6.4
+      }
+    ],
+    "ollama": "llama3.2:3b",
+    "huggingface": "unsloth/Llama-3.2-3B-Instruct-GGUF",
+    "blurb": "A tiny chatbot that runs on almost any laptop, even with no graphics card",
+    "popularity": 4
+  },
+  {
+    "id": "qwen-3-5-4b",
+    "name": "Qwen 3.5 4B",
+    "maker": "Alibaba",
+    "params": "4B",
+    "use": [
+      "chat",
+      "vision"
+    ],
+    "released": "2026-02",
+    "variants": [
+      {
+        "quant": "Q4_K_M",
+        "sizeGB": 3.3
+      },
+      {
+        "quant": "Q8_0",
+        "sizeGB": 5.2
+      },
+      {
+        "quant": "bf16",
+        "sizeGB": 9.3
+      }
+    ],
+    "ollama": "qwen3.5:4b",
+    "huggingface": "unsloth/Qwen3.5-4B-GGUF",
+    "blurb": "Small enough for a basic laptop, and it can read images too",
+    "popularity": 4
+  },
+  {
+    "id": "gemma-4-e4b",
+    "name": "Gemma 4 E4B",
+    "maker": "Google",
+    "params": "4B",
+    "use": [
+      "chat",
+      "vision"
+    ],
+    "released": "2026-03",
+    "variants": [
+      {
+        "quant": "Q4_K_M",
+        "sizeGB": 6.6
+      },
+      {
+        "quant": "Q8_0",
+        "sizeGB": 9
+      },
+      {
+        "quant": "bf16",
+        "sizeGB": 16
+      }
+    ],
+    "ollama": "gemma4:e4b-it-q4_K_M",
+    "huggingface": "unsloth/gemma-4-E4B-it-GGUF",
+    "blurb": "Google's pocket sized model that sees pictures and listens to audio",
+    "popularity": 4
+  },
+  {
+    "id": "llama-3-1-8b",
+    "name": "Llama 3.1 8B",
+    "maker": "Meta",
+    "params": "8B",
+    "use": [
+      "chat"
+    ],
+    "released": "2024-07",
+    "variants": [
+      {
+        "quant": "Q4_K_M",
+        "sizeGB": 4.9
+      },
+      {
+        "quant": "Q8_0",
+        "sizeGB": 8.5
+      },
+      {
+        "quant": "fp16",
+        "sizeGB": 16
+      }
+    ],
+    "ollama": "llama3.1:8b",
+    "huggingface": "bartowski/Meta-Llama-3.1-8B-Instruct-GGUF",
+    "blurb": "The classic starter model that millions of people have already downloaded",
+    "popularity": 4
+  },
+  {
+    "id": "qwen-3-5-9b",
+    "name": "Qwen 3.5 9B",
+    "maker": "Alibaba",
+    "params": "9B",
+    "use": [
+      "chat",
+      "vision",
+      "reasoning"
+    ],
+    "released": "2026-02",
+    "variants": [
+      {
+        "quant": "Q4_K_M",
+        "sizeGB": 6.6
+      },
+      {
+        "quant": "Q8_0",
+        "sizeGB": 10
+      },
+      {
+        "quant": "bf16",
+        "sizeGB": 19
+      }
+    ],
+    "ollama": "qwen3.5:9b",
+    "huggingface": "unsloth/Qwen3.5-9B-GGUF",
+    "blurb": "The best all rounder that fits on a normal gaming card",
+    "popularity": 5
+  },
+  {
+    "id": "gemma-4-12b",
+    "name": "Gemma 4 12B",
+    "maker": "Google",
+    "params": "12B",
+    "use": [
+      "chat",
+      "vision"
+    ],
+    "released": "2026-05",
+    "variants": [
+      {
+        "quant": "Q4_K_M",
+        "sizeGB": 8
+      },
+      {
+        "quant": "Q8_0",
+        "sizeGB": 13
+      },
+      {
+        "quant": "bf16",
+        "sizeGB": 24
+      }
+    ],
+    "ollama": "gemma4:12b-it-q4_K_M",
+    "huggingface": "unsloth/gemma-4-12b-it-GGUF",
+    "blurb": "A friendly all purpose model from Google that also understands images",
+    "popularity": 4
+  },
+  {
+    "id": "qwen-3-8-27b",
+    "name": "Qwen 3.8 27B",
+    "maker": "Alibaba",
+    "params": "27B",
+    "use": [
+      "chat",
+      "reasoning",
+      "vision"
+    ],
+    "released": "2026-08",
+    "variants": [
+      {
+        "quant": "Q4_K_M",
+        "sizeGB": 18
+      },
+      {
+        "quant": "Q8_0",
+        "sizeGB": 30
+      },
+      {
+        "quant": "bf16",
+        "sizeGB": 56
+      }
+    ],
+    "ollama": "qwen3.8:27b-q4_K_M",
+    "huggingface": "unsloth/Qwen3.8-27B-GGUF",
+    "blurb": "The smartest model that still fits on one 24 gig graphics card",
+    "popularity": 5
+  },
+  {
+    "id": "gemma-4-26b-a4b",
+    "name": "Gemma 4 26B A4B",
+    "maker": "Google",
+    "params": "26B",
+    "use": [
+      "chat",
+      "vision"
+    ],
+    "released": "2026-03",
+    "variants": [
+      {
+        "quant": "Q4_K_M",
+        "sizeGB": 18
+      },
+      {
+        "quant": "Q8_0",
+        "sizeGB": 28
+      },
+      {
+        "quant": "bf16",
+        "sizeGB": 52
+      }
+    ],
+    "ollama": "gemma4:26b-a4b-it-q4_K_M",
+    "huggingface": "unsloth/gemma-4-26B-A4B-it-GGUF",
+    "blurb": "Big brain quality but only a small part runs at once, so it answers fast",
+    "popularity": 4
+  },
+  {
+    "id": "gemma-4-31b",
+    "name": "Gemma 4 31B",
+    "maker": "Google",
+    "params": "31B",
+    "use": [
+      "chat",
+      "vision",
+      "reasoning"
+    ],
+    "released": "2026-03",
+    "variants": [
+      {
+        "quant": "Q4_K_M",
+        "sizeGB": 20
+      },
+      {
+        "quant": "Q8_0",
+        "sizeGB": 34
+      },
+      {
+        "quant": "bf16",
+        "sizeGB": 63
+      }
+    ],
+    "ollama": "gemma4:31b-it-q4_K_M",
+    "huggingface": "unsloth/gemma-4-31B-it-GGUF",
+    "blurb": "Google's strongest model you can run at home on a single big card",
+    "popularity": 5
+  },
+  {
+    "id": "qwen-3-6-35b-a3b",
+    "name": "Qwen 3.6 35B A3B",
+    "maker": "Alibaba",
+    "params": "35B",
+    "use": [
+      "chat",
+      "code",
+      "vision"
+    ],
+    "released": "2026-04",
+    "variants": [
+      {
+        "quant": "Q4_K_M",
+        "sizeGB": 24
+      },
+      {
+        "quant": "Q8_0",
+        "sizeGB": 39
+      },
+      {
+        "quant": "bf16",
+        "sizeGB": 72
+      }
+    ],
+    "ollama": "qwen3.6:35b-a3b-q4_K_M",
+    "huggingface": "unsloth/Qwen3.6-35B-A3B-GGUF",
+    "blurb": "Huge knowledge but very quick, even on a Mac with 32 gigs",
+    "popularity": 4
+  },
+  {
+    "id": "qwen-4-35b-a3b",
+    "name": "Qwen 4 35B A3B",
+    "maker": "Alibaba",
+    "params": "35B",
+    "use": [
+      "chat",
+      "code",
+      "vision",
+      "reasoning"
+    ],
+    "released": "2026-12",
+    "variants": [
+      {
+        "quant": "Q4_K_M",
+        "sizeGB": 37
+      },
+      {
+        "quant": "Q8_0",
+        "sizeGB": 60
+      },
+      {
+        "quant": "bf16",
+        "sizeGB": 114
+      }
+    ],
+    "ollama": "qwen4:35b-a3b-q4_K_M",
+    "huggingface": "unsloth/Qwen4-35B-A3B-GGUF",
+    "blurb": "The brand new Qwen that everyone is downloading this week",
+    "popularity": 5
+  },
+  {
+    "id": "gpt-oss-20b",
+    "name": "gpt-oss 20B",
+    "maker": "OpenAI",
+    "params": "20B",
+    "use": [
+      "chat",
+      "reasoning"
+    ],
+    "released": "2025-08",
+    "variants": [
+      {
+        "quant": "Q4_K_M",
+        "sizeGB": 11.6
+      },
+      {
+        "quant": "MXFP4",
+        "sizeGB": 14
+      }
+    ],
+    "ollama": "gpt-oss:20b",
+    "huggingface": "unsloth/gpt-oss-20b-GGUF",
+    "blurb": "OpenAI's free model that thinks before it answers and runs on a 16 gig card",
+    "popularity": 5
+  },
+  {
+    "id": "nemotron-3-5-lightning-30b",
+    "name": "Nemotron 3.5 Lightning 30B",
+    "maker": "NVIDIA",
+    "params": "30B",
+    "use": [
+      "chat",
+      "code",
+      "reasoning"
+    ],
+    "released": "2026-08",
+    "variants": [
+      {
+        "quant": "Q4_K_M",
+        "sizeGB": 25
+      },
+      {
+        "quant": "Q8_0",
+        "sizeGB": 35
+      },
+      {
+        "quant": "bf16",
+        "sizeGB": 66
+      }
+    ],
+    "ollama": "nemotron-3.5-lightning:30b-a3b-q4_K_M",
+    "huggingface": "ggml-org/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-GGUF",
+    "blurb": "A speedy NVIDIA model built to run all day as your personal agent",
+    "popularity": 3
+  },
+  {
+    "id": "llama-3-3-70b",
+    "name": "Llama 3.3 70B",
+    "maker": "Meta",
+    "params": "70B",
+    "use": [
+      "chat"
+    ],
+    "released": "2024-12",
+    "variants": [
+      {
+        "quant": "Q4_K_M",
+        "sizeGB": 43
+      },
+      {
+        "quant": "Q8_0",
+        "sizeGB": 75
+      },
+      {
+        "quant": "fp16",
+        "sizeGB": 141
+      }
+    ],
+    "ollama": "llama3.3:70b",
+    "huggingface": "bartowski/Llama-3.3-70B-Instruct-GGUF",
+    "blurb": "The 70B everyone compares against, a real step up in smarts",
+    "popularity": 4
+  },
+  {
+    "id": "llama-4-scout",
+    "name": "Llama 4 Scout",
+    "maker": "Meta",
+    "params": "109B",
+    "use": [
+      "chat",
+      "vision"
+    ],
+    "released": "2025-04",
+    "variants": [
+      {
+        "quant": "Q4_K_M",
+        "sizeGB": 67
+      },
+      {
+        "quant": "Q8_0",
+        "sizeGB": 117
+      },
+      {
+        "quant": "fp16",
+        "sizeGB": 217
+      }
+    ],
+    "ollama": "llama4:scout",
+    "huggingface": "unsloth/Llama-4-Scout-17B-16E-Instruct-GGUF",
+    "blurb": "Meta can read huge documents and images and fits on a 128 gig Mac",
+    "popularity": 3
+  },
+  {
+    "id": "gpt-oss-120b",
+    "name": "gpt-oss 120B",
+    "maker": "OpenAI",
+    "params": "120B",
+    "use": [
+      "chat",
+      "reasoning"
+    ],
+    "released": "2025-08",
+    "variants": [
+      {
+        "quant": "Q4_K_M",
+        "sizeGB": 62.8
+      },
+      {
+        "quant": "MXFP4",
+        "sizeGB": 65
+      }
+    ],
+    "ollama": "gpt-oss:120b",
+    "huggingface": "unsloth/gpt-oss-120b-GGUF",
+    "blurb": "A near frontier thinking model that runs on a single 80 gig machine",
+    "popularity": 5
+  },
+  {
+    "id": "qwen-3-5-122b-a10b",
+    "name": "Qwen 3.5 122B A10B",
+    "maker": "Alibaba",
+    "params": "122B",
+    "use": [
+      "chat",
+      "vision",
+      "reasoning"
+    ],
+    "released": "2026-02",
+    "variants": [
+      {
+        "quant": "Q4_K_M",
+        "sizeGB": 81
+      },
+      {
+        "quant": "Q8_0",
+        "sizeGB": 129.9
+      },
+      {
+        "quant": "bf16",
+        "sizeGB": 244.3
+      }
+    ],
+    "ollama": "qwen3.5:122b-a10b-q4_K_M",
+    "huggingface": "unsloth/Qwen3.5-122B-A10B-GGUF",
+    "blurb": "Giant model quality that a 128 gig Mac or mini PC can actually hold",
+    "popularity": 4
+  },
+  {
+    "id": "qwen-3-8-flash-next-125b",
+    "name": "Qwen 3.8 Flash Next 125B",
+    "maker": "Alibaba",
+    "params": "125B",
+    "use": [
+      "chat",
+      "code",
+      "reasoning"
+    ],
+    "released": "2026-08",
+    "variants": [
+      {
+        "quant": "Q4_K_M",
+        "sizeGB": 120
+      },
+      {
+        "quant": "Q8_0",
+        "sizeGB": 189
+      },
+      {
+        "quant": "bf16",
+        "sizeGB": 355
+      }
+    ],
+    "ollama": "qwen3.8-flash-next:125b-a6b-q4_K_M",
+    "huggingface": "unsloth/Qwen3.8-Flash-Next-GGUF",
+    "blurb": "A huge fast Qwen that needs a 128 gig machine and feels like a cloud model",
+    "popularity": 4
+  },
+  {
+    "id": "qwen-3-235b-a22b",
+    "name": "Qwen 3 235B A22B",
+    "maker": "Alibaba",
+    "params": "235B",
+    "use": [
+      "chat",
+      "reasoning"
+    ],
+    "released": "2025-07",
+    "variants": [
+      {
+        "quant": "Q4_K_M",
+        "sizeGB": 142
+      },
+      {
+        "quant": "Q8_0",
+        "sizeGB": 250
+      },
+      {
+        "quant": "fp16",
+        "sizeGB": 470
+      }
+    ],
+    "ollama": "qwen3:235b",
+    "huggingface": "unsloth/Qwen3-235B-A22B-Instruct-2507-GGUF",
+    "blurb": "A giant thinking model for people with a 192 gig Mac Studio or a multi card rig",
+    "popularity": 3
+  },
+  {
+    "id": "glm-5-3-flash",
+    "name": "GLM 5.3 Flash",
+    "maker": "Z.ai",
+    "params": "320B",
+    "use": [
+      "chat",
+      "code",
+      "vision",
+      "reasoning"
+    ],
+    "released": "2026-08",
+    "variants": [
+      {
+        "quant": "UD-IQ1_S",
+        "sizeGB": 93.1
+      },
+      {
+        "quant": "UD-Q4_K_XL",
+        "sizeGB": 199.7
+      },
+      {
+        "quant": "Q8_0",
+        "sizeGB": 341
+      }
+    ],
+    "huggingface": "unsloth/GLM-5.3-Flash-GGUF",
+    "blurb": "The newest GLM you can actually download, a coding and agent model that wants a 128 gig machine or more",
+    "popularity": 5
+  },
+  {
+    "id": "llama-3-1-405b",
+    "name": "Llama 3.1 405B",
+    "maker": "Meta",
+    "params": "405B",
+    "use": [
+      "chat"
+    ],
+    "released": "2024-07",
+    "variants": [
+      {
+        "quant": "Q4_K_M",
+        "sizeGB": 243
+      },
+      {
+        "quant": "Q8_0",
+        "sizeGB": 431
+      },
+      {
+        "quant": "fp16",
+        "sizeGB": 812
+      }
+    ],
+    "ollama": "llama3.1:405b",
+    "huggingface": "MaziyarPanahi/Meta-Llama-3.1-405B-Instruct-GGUF",
+    "blurb": "Meta's biggest open model ever, you need a server room to run it",
+    "popularity": 3
+  },
+  {
+    "id": "ornith-1-5-397b",
+    "name": "Ornith 1.5 397B",
+    "maker": "Ornith",
+    "params": "397B",
+    "use": [
+      "chat",
+      "code",
+      "vision"
+    ],
+    "released": "2026-08",
+    "variants": [
+      {
+        "quant": "Q4_K_M",
+        "sizeGB": 242
+      },
+      {
+        "quant": "Q8_0",
+        "sizeGB": 428.5
+      }
+    ],
+    "ollama": "ornith-1.5:397b",
+    "huggingface": "ornith-ai/Ornith-1.5-397B-GGUF",
+    "blurb": "A frontier sized coder that wants a 256 gig machine to itself",
+    "popularity": 3
+  },
+  {
+    "id": "deepseek-v4-1-flash",
+    "name": "DeepSeek V4.1 Flash",
+    "maker": "DeepSeek",
+    "params": "",
+    "use": [
+      "chat",
+      "reasoning",
+      "code"
+    ],
+    "released": "2026-10",
+    "variants": [
+      {
+        "quant": "UD-Q4_K_XL",
+        "sizeGB": 500.7
+      },
+      {
+        "quant": "UD-Q8_K_XL",
+        "sizeGB": 508.4
+      }
+    ],
+    "huggingface": "unsloth/DeepSeek-V4.1-Flash-1017-GGUF",
+    "blurb": "DeepSeek's newest flagship, only for people with half a terabyte of memory",
+    "popularity": 4
+  },
+  {
+    "id": "glm-5-3",
+    "name": "GLM 5.3",
+    "maker": "Z.ai",
+    "params": "753B",
+    "use": [
+      "chat",
+      "code",
+      "reasoning"
+    ],
+    "released": "2026-08",
+    "variants": [
+      {
+        "quant": "UD-IQ1_S",
+        "sizeGB": 216.7
+      },
+      {
+        "quant": "UD-Q4_K_XL",
+        "sizeGB": 467.3
+      },
+      {
+        "quant": "Q8_0",
+        "sizeGB": 801.4
+      }
+    ],
+    "huggingface": "unsloth/GLM-5.3-GGUF",
+    "blurb": "The full size GLM, a giant open model that needs a 256 gig machine even when squeezed hard",
+    "popularity": 3
+  },
+  {
+    "id": "kimi-k3",
+    "name": "Kimi K3",
+    "maker": "Moonshot AI",
+    "params": "",
+    "use": [
+      "chat",
+      "reasoning",
+      "code"
+    ],
+    "released": "2026-06",
+    "variants": [
+      {
+        "quant": "UD-Q1_0",
+        "sizeGB": 466.4
+      },
+      {
+        "quant": "UD-TQ1_0",
+        "sizeGB": 508.9
+      },
+      {
+        "quant": "UD-Q4_K_XL",
+        "sizeGB": 1508.7
+      }
+    ],
+    "huggingface": "unsloth/Kimi-K3-GGUF",
+    "blurb": "One of the biggest open models on earth, a trillion parameter monster",
+    "popularity": 3
+  },
+  {
+    "id": "qwen-2-5-coder-7b",
+    "name": "Qwen 2.5 Coder 7B",
+    "maker": "Alibaba",
+    "params": "7B",
+    "use": [
+      "code"
+    ],
+    "released": "2024-11",
+    "variants": [
+      {
+        "quant": "Q4_K_M",
+        "sizeGB": 4.7
+      },
+      {
+        "quant": "Q8_0",
+        "sizeGB": 8.1
+      },
+      {
+        "quant": "fp16",
+        "sizeGB": 15
+      }
+    ],
+    "ollama": "qwen2.5-coder:7b",
+    "huggingface": "Qwen/Qwen2.5-Coder-7B-Instruct-GGUF",
+    "blurb": "A free coding helper for autocomplete that runs on a basic gaming card",
+    "popularity": 4
+  },
+  {
+    "id": "qwen-3-coder-30b-a3b",
+    "name": "Qwen3 Coder 30B A3B",
+    "maker": "Alibaba",
+    "params": "30B",
+    "use": [
+      "code"
+    ],
+    "released": "2025-07",
+    "variants": [
+      {
+        "quant": "Q4_K_M",
+        "sizeGB": 19
+      },
+      {
+        "quant": "Q8_0",
+        "sizeGB": 32
+      },
+      {
+        "quant": "fp16",
+        "sizeGB": 61
+      }
+    ],
+    "ollama": "qwen3-coder:30b",
+    "huggingface": "unsloth/Qwen3-Coder-30B-A3B-Instruct-GGUF",
+    "blurb": "The local coding model most people reach for first, fast and smart",
+    "popularity": 5
+  },
+  {
+    "id": "devstral-small-2-24b",
+    "name": "Devstral Small 2 24B",
+    "maker": "Mistral AI",
+    "params": "24B",
+    "use": [
+      "code",
+      "vision"
+    ],
+    "released": "2025-12",
+    "variants": [
+      {
+        "quant": "Q4_K_M",
+        "sizeGB": 15
+      },
+      {
+        "quant": "Q8_0",
+        "sizeGB": 26
+      },
+      {
+        "quant": "fp16",
+        "sizeGB": 48
+      }
+    ],
+    "ollama": "devstral-small-2:24b",
+    "huggingface": "unsloth/Devstral-Small-2-24B-Instruct-2512-GGUF",
+    "blurb": "Built to work through a whole codebase and edit lots of files for you",
+    "popularity": 4
+  },
+  {
+    "id": "laguna-xs-2-1",
+    "name": "Laguna XS 2.1",
+    "maker": "Poolside",
+    "params": "33B",
+    "use": [
+      "code",
+      "reasoning"
+    ],
+    "released": "2026-06",
+    "variants": [
+      {
+        "quant": "Q4_K_M",
+        "sizeGB": 20
+      },
+      {
+        "quant": "Q8_0",
+        "sizeGB": 36
+      },
+      {
+        "quant": "bf16",
+        "sizeGB": 67
+      }
+    ],
+    "ollama": "laguna-xs-2.1:q4_K_M",
+    "huggingface": "poolside/Laguna-XS-2.1-GGUF",
+    "blurb": "A coding agent that works on long jobs on your own computer",
+    "popularity": 3
+  },
+  {
+    "id": "qwen-3-coder-next-80b",
+    "name": "Qwen3 Coder Next 80B",
+    "maker": "Alibaba",
+    "params": "80B",
+    "use": [
+      "code"
+    ],
+    "released": "2026-01",
+    "variants": [
+      {
+        "quant": "Q4_K_M",
+        "sizeGB": 52
+      },
+      {
+        "quant": "Q8_0",
+        "sizeGB": 85
+      }
+    ],
+    "ollama": "qwen3-coder-next:q4_K_M",
+    "huggingface": "unsloth/Qwen3-Coder-Next-GGUF",
+    "blurb": "A big coding model that feels close to the paid ones",
+    "popularity": 4
+  },
+  {
+    "id": "devstral-2-123b",
+    "name": "Devstral 2 123B",
+    "maker": "Mistral AI",
+    "params": "123B",
+    "use": [
+      "code"
+    ],
+    "released": "2025-12",
+    "variants": [
+      {
+        "quant": "Q4_K_M",
+        "sizeGB": 75
+      },
+      {
+        "quant": "Q8_0",
+        "sizeGB": 133
+      },
+      {
+        "quant": "fp16",
+        "sizeGB": 250
+      }
+    ],
+    "ollama": "devstral-2:123b",
+    "huggingface": "unsloth/Devstral-2-123B-Instruct-2512-GGUF",
+    "blurb": "A top tier coding agent for a 96 or 128 gig machine",
+    "popularity": 3
+  },
+  {
+    "id": "qwen-3-coder-480b",
+    "name": "Qwen3 Coder 480B",
+    "maker": "Alibaba",
+    "params": "480B",
+    "use": [
+      "code"
+    ],
+    "released": "2025-07",
+    "variants": [
+      {
+        "quant": "Q4_K_M",
+        "sizeGB": 290
+      },
+      {
+        "quant": "Q8_0",
+        "sizeGB": 510
+      },
+      {
+        "quant": "fp16",
+        "sizeGB": 960
+      }
+    ],
+    "ollama": "qwen3-coder:480b",
+    "huggingface": "unsloth/Qwen3-Coder-480B-A35B-Instruct-GGUF",
+    "blurb": "The biggest open coder there is, needs a 512 gig Mac Studio",
+    "popularity": 3
+  },
+  {
+    "id": "deepseek-r1-8b",
+    "name": "DeepSeek R1 0528 Qwen3 8B",
+    "maker": "DeepSeek",
+    "params": "8B",
+    "use": [
+      "reasoning"
+    ],
+    "released": "2025-05",
+    "variants": [
+      {
+        "quant": "Q4_K_M",
+        "sizeGB": 5.2
+      },
+      {
+        "quant": "Q8_0",
+        "sizeGB": 8.9
+      },
+      {
+        "quant": "fp16",
+        "sizeGB": 16
+      }
+    ],
+    "ollama": "deepseek-r1:8b",
+    "huggingface": "unsloth/DeepSeek-R1-0528-Qwen3-8B-GGUF",
+    "blurb": "Thinks out loud step by step, great at math and puzzles on a small card",
+    "popularity": 4
+  },
+  {
+    "id": "deepseek-r1-32b",
+    "name": "DeepSeek R1 Distill 32B",
+    "maker": "DeepSeek",
+    "params": "32B",
+    "use": [
+      "reasoning"
+    ],
+    "released": "2025-01",
+    "variants": [
+      {
+        "quant": "Q4_K_M",
+        "sizeGB": 20
+      },
+      {
+        "quant": "Q8_0",
+        "sizeGB": 35
+      },
+      {
+        "quant": "fp16",
+        "sizeGB": 66
+      }
+    ],
+    "ollama": "deepseek-r1:32b",
+    "huggingface": "unsloth/DeepSeek-R1-Distill-Qwen-32B-GGUF",
+    "blurb": "The famous thinking model squeezed down for a 24 gig card",
+    "popularity": 4
+  },
+  {
+    "id": "deepseek-r1-70b",
+    "name": "DeepSeek R1 Distill 70B",
+    "maker": "DeepSeek",
+    "params": "70B",
+    "use": [
+      "reasoning"
+    ],
+    "released": "2025-01",
+    "variants": [
+      {
+        "quant": "Q4_K_M",
+        "sizeGB": 43
+      },
+      {
+        "quant": "Q8_0",
+        "sizeGB": 75
+      },
+      {
+        "quant": "fp16",
+        "sizeGB": 141
+      }
+    ],
+    "ollama": "deepseek-r1:70b",
+    "huggingface": "unsloth/DeepSeek-R1-Distill-Llama-70B-GGUF",
+    "blurb": "A heavy thinker that rivals paid reasoning models if you have 48 gigs",
+    "popularity": 3
+  },
+  {
+    "id": "deepseek-r1-671b",
+    "name": "DeepSeek R1 671B",
+    "maker": "DeepSeek",
+    "params": "671B",
+    "use": [
+      "reasoning",
+      "chat"
+    ],
+    "released": "2025-05",
+    "variants": [
+      {
+        "quant": "Q4_K_M",
+        "sizeGB": 404
+      },
+      {
+        "quant": "Q8_0",
+        "sizeGB": 713
+      },
+      {
+        "quant": "fp16",
+        "sizeGB": 1300
+      }
+    ],
+    "ollama": "deepseek-r1:671b",
+    "huggingface": "unsloth/DeepSeek-R1-0528-GGUF",
+    "blurb": "The original full size DeepSeek that shook the world, needs 512 gigs and up",
+    "popularity": 4
+  },
+  {
+    "id": "phi-4-reasoning-14b",
+    "name": "Phi-4 Reasoning 14B",
+    "maker": "Microsoft",
+    "params": "14B",
+    "use": [
+      "reasoning"
+    ],
+    "released": "2025-04",
+    "variants": [
+      {
+        "quant": "Q4_K_M",
+        "sizeGB": 11
+      },
+      {
+        "quant": "Q8_0",
+        "sizeGB": 17
+      },
+      {
+        "quant": "fp16",
+        "sizeGB": 29
+      }
+    ],
+    "ollama": "phi4-reasoning:14b",
+    "huggingface": "unsloth/Phi-4-reasoning-GGUF",
+    "blurb": "A mid size thinker that is great at maths and logic problems",
+    "popularity": 2
+  },
+  {
+    "id": "moondream-2",
+    "name": "Moondream 2",
+    "maker": "Vikhyat K",
+    "params": "1.8B",
+    "use": [
+      "vision"
+    ],
+    "released": "2024-03",
+    "variants": [
+      {
+        "quant": "Q4_K_M",
+        "sizeGB": 1.8
+      },
+      {
+        "quant": "Q8_0",
+        "sizeGB": 2.4
+      },
+      {
+        "quant": "fp16",
+        "sizeGB": 3.7
+      }
+    ],
+    "ollama": "moondream:1.8b",
+    "huggingface": "vikhyatk/moondream2",
+    "blurb": "A tiny model that looks at a photo and tells you what is in it",
+    "popularity": 3
+  },
+  {
+    "id": "minicpm-v-4-6",
+    "name": "MiniCPM-V 4.6",
+    "maker": "OpenBMB",
+    "params": "1B",
+    "use": [
+      "vision"
+    ],
+    "released": "2026-04",
+    "variants": [
+      {
+        "quant": "Q4_K_M",
+        "sizeGB": 1.6
+      },
+      {
+        "quant": "Q8_0",
+        "sizeGB": 1.9
+      },
+      {
+        "quant": "f16",
+        "sizeGB": 2.6
+      }
+    ],
+    "ollama": "minicpm-v4.6:1b",
+    "huggingface": "openbmb/MiniCPM-V-4.6-gguf",
+    "blurb": "Understands photos and even video clips while fitting on a phone sized budget",
+    "popularity": 2
+  },
+  {
+    "id": "qwen-3-vl-8b",
+    "name": "Qwen3-VL 8B",
+    "maker": "Alibaba",
+    "params": "8B",
+    "use": [
+      "vision",
+      "chat"
+    ],
+    "released": "2025-10",
+    "variants": [
+      {
+        "quant": "Q4_K_M",
+        "sizeGB": 6.2
+      },
+      {
+        "quant": "Q8_0",
+        "sizeGB": 9.9
+      },
+      {
+        "quant": "bf16",
+        "sizeGB": 18
+      }
+    ],
+    "ollama": "qwen3-vl:8b",
+    "huggingface": "unsloth/Qwen3-VL-8B-Instruct-GGUF",
+    "blurb": "Show it a screenshot, a receipt or a chart and it reads it for you",
+    "popularity": 4
+  },
+  {
+    "id": "llama-3-2-vision-11b",
+    "name": "Llama 3.2 Vision 11B",
+    "maker": "Meta",
+    "params": "11B",
+    "use": [
+      "vision"
+    ],
+    "released": "2024-09",
+    "variants": [
+      {
+        "quant": "Q4_K_M",
+        "sizeGB": 7.8
+      },
+      {
+        "quant": "Q8_0",
+        "sizeGB": 12
+      },
+      {
+        "quant": "fp16",
+        "sizeGB": 21
+      }
+    ],
+    "ollama": "llama3.2-vision:11b",
+    "huggingface": "unsloth/Llama-3.2-11B-Vision-Instruct",
+    "blurb": "A popular image reader from Meta that works well on a 12 gig card",
+    "popularity": 3
+  },
+  {
+    "id": "qwen-3-vl-32b",
+    "name": "Qwen3-VL 32B",
+    "maker": "Alibaba",
+    "params": "32B",
+    "use": [
+      "vision",
+      "reasoning"
+    ],
+    "released": "2025-10",
+    "variants": [
+      {
+        "quant": "Q4_K_M",
+        "sizeGB": 21
+      },
+      {
+        "quant": "Q8_0",
+        "sizeGB": 36
+      },
+      {
+        "quant": "bf16",
+        "sizeGB": 67
+      }
+    ],
+    "ollama": "qwen3-vl:32b",
+    "huggingface": "unsloth/Qwen3-VL-32B-Instruct-GGUF",
+    "blurb": "The sharpest local image understanding model you can run at home",
+    "popularity": 3
+  },
+  {
+    "id": "stable-diffusion-3-5-large",
+    "name": "Stable Diffusion 3.5 Large",
+    "maker": "Stability AI",
+    "params": "8B",
+    "use": [
+      "image"
+    ],
+    "released": "2024-10",
+    "variants": [
+      {
+        "quant": "Q4_0",
+        "sizeGB": 4.77
+      },
+      {
+        "quant": "Q8_0",
+        "sizeGB": 8.78
+      },
+      {
+        "quant": "fp16",
+        "sizeGB": 16.46
+      }
+    ],
+    "huggingface": "city96/stable-diffusion-3.5-large-gguf",
+    "blurb": "The classic open image maker, still loved for art styles",
+    "popularity": 3
+  },
+  {
+    "id": "z-image-turbo",
+    "name": "Z-Image Turbo",
+    "maker": "Alibaba Tongyi",
+    "params": "6B",
+    "use": [
+      "image"
+    ],
+    "released": "2025-11",
+    "variants": [
+      {
+        "quant": "Q4_K_M",
+        "sizeGB": 3.85
+      },
+      {
+        "quant": "Q8_0",
+        "sizeGB": 7.22
+      },
+      {
+        "quant": "bf16",
+        "sizeGB": 12.31
+      }
+    ],
+    "huggingface": "unsloth/Z-Image-Turbo-GGUF",
+    "blurb": "Makes great pictures in seconds, even on an 8 gig card",
+    "popularity": 5
+  },
+  {
+    "id": "flux-3-klein",
+    "name": "FLUX.3 Klein",
+    "maker": "Black Forest Labs",
+    "params": "",
+    "use": [
+      "image"
+    ],
+    "released": "2026-10",
+    "variants": [
+      {
+        "quant": "Q4_K_M",
+        "sizeGB": 3.67
+      },
+      {
+        "quant": "Q8_0",
+        "sizeGB": 6.09
+      },
+      {
+        "quant": "bf16",
+        "sizeGB": 11.1
+      }
+    ],
+    "huggingface": "unsloth/flux-3-image-klein-GGUF",
+    "blurb": "The newest Flux, fast and small enough for a normal gaming card",
+    "popularity": 4
+  },
+  {
+    "id": "flux-1-dev",
+    "name": "FLUX.1 dev",
+    "maker": "Black Forest Labs",
+    "params": "12B",
+    "use": [
+      "image"
+    ],
+    "released": "2024-08",
+    "variants": [
+      {
+        "quant": "Q4_K_S",
+        "sizeGB": 6.81
+      },
+      {
+        "quant": "Q8_0",
+        "sizeGB": 12.71
+      },
+      {
+        "quant": "fp16",
+        "sizeGB": 23.8
+      }
+    ],
+    "huggingface": "city96/FLUX.1-dev-gguf",
+    "blurb": "The model that made local image generation go viral",
+    "popularity": 4
+  },
+  {
+    "id": "flux-2-klein-9b",
+    "name": "FLUX.2 Klein 9B",
+    "maker": "Black Forest Labs",
+    "params": "9B",
+    "use": [
+      "image"
+    ],
+    "released": "2026-01",
+    "variants": [
+      {
+        "quant": "Q4_K_M",
+        "sizeGB": 5.67
+      },
+      {
+        "quant": "Q8_0",
+        "sizeGB": 10.25
+      },
+      {
+        "quant": "bf16",
+        "sizeGB": 18.16
+      }
+    ],
+    "huggingface": "unsloth/FLUX.2-klein-9B-GGUF",
+    "blurb": "Sharp realistic pictures and image editing on a mid range card",
+    "popularity": 4
+  },
+  {
+    "id": "ideogram-4-6-dev",
+    "name": "Ideogram 4.6 dev",
+    "maker": "Ideogram",
+    "params": "",
+    "use": [
+      "image"
+    ],
+    "released": "2026-12",
+    "variants": [
+      {
+        "quant": "Q4_K_M",
+        "sizeGB": 6.18
+      },
+      {
+        "quant": "int8",
+        "sizeGB": 9.59
+      },
+      {
+        "quant": "bf16",
+        "sizeGB": 18.56
+      }
+    ],
+    "huggingface": "Abiray/Ideogram-4.6-dev-GGUF",
+    "blurb": "Brand new and great at putting clean readable text inside pictures",
+    "popularity": 3
+  },
+  {
+    "id": "qwen-image-2-1",
+    "name": "Qwen-Image 2.1",
+    "maker": "Alibaba",
+    "params": "",
+    "use": [
+      "image"
+    ],
+    "released": "2026-09",
+    "variants": [
+      {
+        "quant": "Q4_K_M",
+        "sizeGB": 4.2
+      },
+      {
+        "quant": "Q8_0",
+        "sizeGB": 7.64
+      },
+      {
+        "quant": "fp16",
+        "sizeGB": 14.23
+      }
+    ],
+    "huggingface": "unsloth/Qwen-Image-2.1-GGUF",
+    "blurb": "Top notch pictures with perfect text and a Q4 version for small cards",
+    "popularity": 5
+  },
+  {
+    "id": "krea-2-turbo",
+    "name": "Krea 2 Turbo",
+    "maker": "Krea",
+    "params": "",
+    "use": [
+      "image"
+    ],
+    "released": "2026-06",
+    "variants": [
+      {
+        "quant": "Q4_K_M",
+        "sizeGB": 7.49
+      },
+      {
+        "quant": "Q8_0",
+        "sizeGB": 13.71
+      },
+      {
+        "quant": "bf16",
+        "sizeGB": 26.28
+      }
+    ],
+    "huggingface": "vantagewithai/Krea-2-Turbo-GGUF",
+    "blurb": "Photos that look natural and not plastic, in only a few steps",
+    "popularity": 3
+  },
+  {
+    "id": "flux-2-dev",
+    "name": "FLUX.2 dev",
+    "maker": "Black Forest Labs",
+    "params": "32B",
+    "use": [
+      "image"
+    ],
+    "released": "2025-11",
+    "variants": [
+      {
+        "quant": "Q4_K_M",
+        "sizeGB": 19.96
+      },
+      {
+        "quant": "Q8_0",
+        "sizeGB": 35
+      },
+      {
+        "quant": "bf16",
+        "sizeGB": 64.45
+      }
+    ],
+    "huggingface": "unsloth/FLUX.2-dev-GGUF",
+    "blurb": "The big Flux with the best detail, for a 24 gig card or a big Mac",
+    "popularity": 4
+  },
+  {
+    "id": "minimax-h3-image",
+    "name": "MiniMax H3 Image",
+    "maker": "MiniMax",
+    "params": "",
+    "use": [
+      "image"
+    ],
+    "released": "2026-11",
+    "variants": [
+      {
+        "quant": "Q4_K_M",
+        "sizeGB": 11.43
+      },
+      {
+        "quant": "Q8_0",
+        "sizeGB": 21.45
+      },
+      {
+        "quant": "bf16",
+        "sizeGB": 40.23
+      }
+    ],
+    "huggingface": "Hearthscale/MiniMax-H3-Image-GGUF",
+    "blurb": "A huge new image model that rivals the paid ones",
+    "popularity": 3
+  },
+  {
+    "id": "wan-2-2-ti2v-5b",
+    "name": "Wan 2.2 TI2V 5B",
+    "maker": "Alibaba",
+    "params": "5B",
+    "use": [
+      "video"
+    ],
+    "released": "2025-07",
+    "variants": [
+      {
+        "quant": "Q4_K_M",
+        "sizeGB": 3.43
+      },
+      {
+        "quant": "Q8_0",
+        "sizeGB": 5.4
+      },
+      {
+        "quant": "fp16",
+        "sizeGB": 10
+      }
+    ],
+    "huggingface": "QuantStack/Wan2.2-TI2V-5B-GGUF",
+    "blurb": "Makes short video clips on a normal gaming card",
+    "popularity": 4
+  },
+  {
+    "id": "hunyuanvideo-1-5",
+    "name": "HunyuanVideo 1.5",
+    "maker": "Tencent",
+    "params": "8.3B",
+    "use": [
+      "video"
+    ],
+    "released": "2025-11",
+    "variants": [
+      {
+        "quant": "fp8",
+        "sizeGB": 8.33
+      },
+      {
+        "quant": "fp16",
+        "sizeGB": 16.65
+      }
+    ],
+    "huggingface": "Comfy-Org/Hunyuan-Video-1.5",
+    "blurb": "Smooth movie style clips from text or a single photo",
+    "popularity": 3
+  },
+  {
+    "id": "ltx-2-5-22b",
+    "name": "LTX-2.5 22B",
+    "maker": "Lightricks",
+    "params": "22B",
+    "use": [
+      "video"
+    ],
+    "released": "2026-07",
+    "variants": [
+      {
+        "quant": "Q4_K_M",
+        "sizeGB": 13.58
+      },
+      {
+        "quant": "Q8_0",
+        "sizeGB": 22.78
+      },
+      {
+        "quant": "bf16",
+        "sizeGB": 42.03
+      }
+    ],
+    "huggingface": "unsloth/LTX-2.5-GGUF",
+    "blurb": "Video with sound made right on your PC, one of the most talked about",
+    "popularity": 5
+  },
+  {
+    "id": "wan-2-2-14b",
+    "name": "Wan 2.2 14B",
+    "maker": "Alibaba",
+    "params": "14B",
+    "use": [
+      "video"
+    ],
+    "released": "2025-07",
+    "variants": [
+      {
+        "quant": "Q4_K_M",
+        "sizeGB": 19.3
+      },
+      {
+        "quant": "fp8",
+        "sizeGB": 28.58
+      },
+      {
+        "quant": "Q8_0",
+        "sizeGB": 30.8
+      },
+      {
+        "quant": "fp16",
+        "sizeGB": 57.16
+      }
+    ],
+    "huggingface": "QuantStack/Wan2.2-T2V-A14B-GGUF",
+    "blurb": "The go to open video model for cinematic clips and image to video",
+    "popularity": 4
+  },
+  {
+    "id": "minimax-h3-video",
+    "name": "MiniMax H3",
+    "maker": "MiniMax",
+    "params": "",
+    "use": [
+      "video"
+    ],
+    "released": "2026-07",
+    "variants": [
+      {
+        "quant": "Q4_K",
+        "sizeGB": 11.42
+      },
+      {
+        "quant": "Q8_0",
+        "sizeGB": 21.44
+      },
+      {
+        "quant": "bf16 pruned",
+        "sizeGB": 40.23
+      },
+      {
+        "quant": "bf16",
+        "sizeGB": 66.28
+      }
+    ],
+    "huggingface": "unsloth/MiniMax-H3-GGUF",
+    "blurb": "Movie quality video with talking and sound, the new king of home video",
+    "popularity": 5
+  },
+  {
+    "id": "whisper-small",
+    "name": "Whisper Small",
+    "maker": "OpenAI",
+    "params": "244M",
+    "use": [
+      "voice"
+    ],
+    "released": "2022-09",
+    "variants": [
+      {
+        "quant": "Q8_0",
+        "sizeGB": 0.26
+      },
+      {
+        "quant": "fp16",
+        "sizeGB": 0.49
+      }
+    ],
+    "huggingface": "ggerganov/whisper.cpp",
+    "blurb": "Turns speech into text on any computer, even an old laptop",
+    "popularity": 3
+  },
+  {
+    "id": "whisper-large-v3-turbo",
+    "name": "Whisper Large v3 Turbo",
+    "maker": "OpenAI",
+    "params": "809M",
+    "use": [
+      "voice"
+    ],
+    "released": "2024-10",
+    "variants": [
+      {
+        "quant": "Q5_0",
+        "sizeGB": 0.57
+      },
+      {
+        "quant": "Q8_0",
+        "sizeGB": 0.87
+      },
+      {
+        "quant": "fp16",
+        "sizeGB": 1.62
+      }
+    ],
+    "huggingface": "ggerganov/whisper.cpp",
+    "blurb": "Fast and accurate captions and transcripts, the default pick for most people",
+    "popularity": 5
+  },
+  {
+    "id": "whisper-large-v3",
+    "name": "Whisper Large v3",
+    "maker": "OpenAI",
+    "params": "1.5B",
+    "use": [
+      "voice"
+    ],
+    "released": "2023-11",
+    "variants": [
+      {
+        "quant": "Q5_0",
+        "sizeGB": 1.08
+      },
+      {
+        "quant": "fp16",
+        "sizeGB": 3.1
+      }
+    ],
+    "huggingface": "ggerganov/whisper.cpp",
+    "blurb": "The most accurate Whisper for tricky accents and many languages",
+    "popularity": 4
+  },
+  {
+    "id": "cohere-transcribe-2-0",
+    "name": "Cohere Transcribe 2.0",
+    "maker": "Cohere",
+    "params": "",
+    "use": [
+      "voice"
+    ],
+    "released": "2026-12",
+    "variants": [
+      {
+        "quant": "Q4_K_M",
+        "sizeGB": 1.4
+      },
+      {
+        "quant": "Q8_0",
+        "sizeGB": 2.35
+      },
+      {
+        "quant": "bf16",
+        "sizeGB": 4.34
+      }
+    ],
+    "huggingface": "handy-computer/cohere-transcribe-2.0-gguf",
+    "blurb": "A brand new speech to text model that is topping the accuracy charts",
+    "popularity": 3
+  },
+  {
+    "id": "parakeet-tdt-0-6b-v3",
+    "name": "Parakeet TDT 0.6B v3",
+    "maker": "NVIDIA",
+    "params": "0.6B",
+    "use": [
+      "voice"
+    ],
+    "released": "2025-08",
+    "variants": [
+      {
+        "quant": "Q8_0",
+        "sizeGB": 0.71
+      },
+      {
+        "quant": "fp32",
+        "sizeGB": 2.51
+      }
+    ],
+    "huggingface": "nvidia/parakeet-tdt-0.6b-v3",
+    "blurb": "Transcribes an hour of audio in seconds on a gaming card",
+    "popularity": 3
+  },
+  {
+    "id": "kokoro-82m",
+    "name": "Kokoro 82M",
+    "maker": "hexgrad",
+    "params": "82M",
+    "use": [
+      "voice"
+    ],
+    "released": "2024-12",
+    "variants": [
+      {
+        "quant": "int8",
+        "sizeGB": 0.09
+      },
+      {
+        "quant": "fp16",
+        "sizeGB": 0.16
+      },
+      {
+        "quant": "fp32",
+        "sizeGB": 0.33
+      }
+    ],
+    "huggingface": "onnx-community/Kokoro-82M-v1.0-ONNX",
+    "blurb": "Natural sounding text to speech that runs on anything",
+    "popularity": 5
+  },
+  {
+    "id": "phonon",
+    "name": "Phonon",
+    "maker": "Gradium",
+    "params": "40M",
+    "use": [
+      "voice"
+    ],
+    "released": "2026-10",
+    "variants": [
+      {
+        "quant": "31M English",
+        "sizeGB": 0.1
+      },
+      {
+        "quant": "40M English",
+        "sizeGB": 0.13
+      },
+      {
+        "quant": "40M Multilingual",
+        "sizeGB": 0.15
+      }
+    ],
+    "ollama": "phonon:40m-multilingual",
+    "huggingface": "gradium/phonon-40m-multilingual",
+    "blurb": "A tiny voice that reads text out loud as it types, in many languages",
+    "popularity": 3
+  },
+  {
+    "id": "qwen-3-tts-1-7b",
+    "name": "Qwen3 TTS 1.7B",
+    "maker": "Alibaba",
+    "params": "1.7B",
+    "use": [
+      "voice"
+    ],
+    "released": "2026-01",
+    "variants": [
+      {
+        "quant": "Q4_K_M",
+        "sizeGB": 1.43
+      },
+      {
+        "quant": "Q8_0",
+        "sizeGB": 2.33
+      },
+      {
+        "quant": "bf16",
+        "sizeGB": 4.2
+      }
+    ],
+    "huggingface": "Serveurperso/Qwen3-TTS-GGUF",
+    "blurb": "Clone any voice or design a new one from a text description",
+    "popularity": 4
+  }
+]
