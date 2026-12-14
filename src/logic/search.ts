@@ -122,3 +122,57 @@ export function closestByMemory(gb: number, n = 3): HardwarePart[] {
     .sort((a, b) => Math.abs(a.memoryGB - gb) - Math.abs(b.memoryGB - gb) || b.year - a.year)
     .slice(0, n)
 }
+
+// ---------- A whole setup in one go ----------
+
+export interface SetupPart {
+  part: HardwarePart
+  memoryGB?: number
+  count: number
+}
+
+export interface Setup {
+  parts: SetupPart[]
+  ramGB?: number
+  fans?: number
+  /** plain words for what was understood, for the suggestion row */
+  label: string
+}
+
+/**
+ * "2x rtx 3090, 64gb ram, 6 fans" or "rtx 3080 + 4070 with 32gb ram".
+ * Returns null unless the text names at least two things (or a fan count),
+ * so a plain "rtx 3080" still goes through the normal part search.
+ */
+export function parseSetup(raw: string): Setup | null {
+  let text = ` ${raw.toLowerCase()} `
+  let ramGB: number | undefined
+  let fans: number | undefined
+
+  text = text.replace(/(\d{1,4})\s*(?:gb|gigs?|g)\s*(?:of\s+)?(?:system\s+)?(?:ram|memory|ddr\d?)/, (_, n) => {
+    ramGB = Math.min(2048, Math.max(4, Number(n)))
+    return ' , '
+  })
+  text = text.replace(/(\d)\s*(?:case\s+)?fans?/, (_, n) => {
+    fans = Math.min(7, Number(n))
+    return ' , '
+  })
+
+  const parts: SetupPart[] = []
+  for (const piece of text.split(/,|\+|&|\n|;|\band\b|\bwith\b|\bplus\b/)) {
+    const p = piece.trim()
+    if (p.length < 2) continue
+    const top = search(p, 1)[0]
+    if (top && top.type === 'part' && top.score >= 40) {
+      parts.push({ part: top.part, memoryGB: top.memoryGB, count: top.count })
+    }
+  }
+
+  const things = parts.length + (ramGB ? 1 : 0) + (fans !== undefined ? 1 : 0)
+  if (things < 2 && fans === undefined) return null
+
+  const bits = parts.map((s) => `${s.count > 1 ? `${s.count}x ` : ''}${s.part.name}${s.memoryGB ? ` ${s.memoryGB}GB` : ''}`)
+  if (ramGB) bits.push(`${ramGB}GB RAM`)
+  if (fans !== undefined) bits.push(`${fans} fans`)
+  return { parts, ramGB, fans, label: bits.join(' · ') }
+}

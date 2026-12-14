@@ -1,9 +1,9 @@
 import { useMemo, useRef, useState } from 'react'
 import { gpuByVram } from '../logic/catalog'
-import { search, type Suggestion } from '../logic/search'
+import { parseSetup, search, type Suggestion } from '../logic/search'
 import { useStore } from '../store'
 
-const EXAMPLES = ['RTX 3080', 'M4 Max 64GB', '16GB laptop', '2x 3090']
+const EXAMPLES = ['RTX 3080', '2x 3090, 64GB RAM, 6 fans', 'M4 Max 64GB', '16GB laptop']
 
 const KIND_LABEL: Record<string, string> = {
   gpu: 'Graphics card',
@@ -21,8 +21,21 @@ export function SearchBox() {
   const choosePart = useStore((s) => s.choosePart)
   const setRam = useStore((s) => s.setRam)
 
-  const results = useMemo(() => search(q), [q])
-  const nothing = q.trim().length >= 2 && results.length === 0
+  const buildSetup = useStore((s) => s.buildSetup)
+  const setup = useMemo(() => parseSetup(q), [q])
+  const results = useMemo(() => (setup ? [] : search(q)), [q, setup])
+  const nothing = q.trim().length >= 2 && results.length === 0 && !setup
+
+  const close = () => {
+    setQ('')
+    setOpen(false)
+    input.current?.blur()
+  }
+  const build = () => {
+    if (!setup) return
+    buildSetup(setup)
+    close()
+  }
 
   const pick = (s: Suggestion) => {
     if (s.type === 'ram') setRam(s.gb)
@@ -33,6 +46,8 @@ export function SearchBox() {
   }
 
   const tryExample = (text: string) => {
+    const whole = parseSetup(text)
+    if (whole) return buildSetup(whole)
     const top = search(text)[0]
     if (top) pick(top)
   }
@@ -51,12 +66,12 @@ export function SearchBox() {
           id="part-search"
           ref={input}
           value={q}
-          placeholder="Type your graphics card or Mac"
+          placeholder="Type your setup, like RTX 3080, 32GB RAM"
           autoComplete="off"
           spellCheck={false}
           enterKeyHint="go"
           role="combobox"
-          aria-expanded={open && results.length > 0}
+          aria-expanded={open && (results.length > 0 || !!setup)}
           aria-controls="part-results"
           onChange={(e) => {
             setQ(e.target.value)
@@ -72,6 +87,9 @@ export function SearchBox() {
             } else if (e.key === 'ArrowUp') {
               e.preventDefault()
               setActive((a) => Math.max(0, a - 1))
+            } else if (e.key === 'Enter' && setup) {
+              e.preventDefault()
+              build()
             } else if (e.key === 'Enter' && results[active]) {
               e.preventDefault()
               pick(results[active])
@@ -81,6 +99,15 @@ export function SearchBox() {
           }}
         />
       </div>
+
+      {open && setup && (
+        <div className="results" id="part-results">
+          <button type="button" className="result active setup" onMouseDown={(e) => e.preventDefault()} onClick={build}>
+            <span className="result-name">{setup.label}</span>
+            <span className="result-meta">Build this setup</span>
+          </button>
+        </div>
+      )}
 
       {open && results.length > 0 && (
         <ul className="results" id="part-results" role="listbox">

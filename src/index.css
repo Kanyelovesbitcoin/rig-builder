@@ -1251,3 +1251,105 @@ ol {
     flex: none;
   }
 }
+
+/* ---------- Setup pickers + upgrade prompt ---------- */
+
+select.part.pick {
+  appearance: none;
+  font: inherit;
+  font-size: 12px;
+  color: inherit;
+  cursor: pointer;
+  padding-right: 24px;
+  background-image: linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(135deg, currentColor 50%, transparent 50%);
+  background-position: calc(100% - 13px) 50%, calc(100% - 9px) 50%;
+  background-size: 4px 4px;
+  background-repeat: no-repeat;
+}
+
+select.part.pick:hover,
+select.part.pick:focus-visible {
+  border-color: var(--accent);
+}
+
+select.part.pick option {
+  background: var(--panel);
+  color: var(--text, #e8eaf0);
+}
+
+.result.setup {
+  width: 100%;
+}
+
+.prompt {
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+  display: grid;
+  gap: 12px;
+}
+
+.prompt-head h3 {
+  font-family: var(--display);
+  font-size: 15px;
+  font-weight: 600;
+  margin: 0;
+}
+
+.prompt-head p {
+  margin: 2px 0 0;
+  font-size: 13px;
+  color: var(--dim);
+}
+
+.prompt-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.prompt-row .btn {
+  flex: none;
+  padding-inline: 18px;
+}
+
+.prompt details summary {
+  cursor: pointer;
+  font-size: 13px;
+  color: var(--dim);
+  width: fit-content;
+  padding-block: 4px;
+}
+
+.prompt pre {
+  margin: 8px 0 0;
+  padding: 12px;
+  max-height: 280px;
+  overflow: auto;
+  white-space: pre-wrap;
+  font: 12px/1.55 ui-monospace, Consolas, monospace;
+  color: var(--dim);
+  background: var(--panel-2);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+@media (pointer: coarse) {
+  select.part.pick {
+    min-height: 36px;
+  }
+
+  .prompt-row .seg {
+    overflow-x: auto;
+    max-width: 100%;
+  }
+}

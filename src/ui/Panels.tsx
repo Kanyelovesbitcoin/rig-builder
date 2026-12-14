@@ -12,6 +12,7 @@ import {
   type Derived,
   type Rig,
 } from '../logic/rig'
+import { BUDGETS, upgradePrompt } from '../logic/prompt'
 import { useStore } from '../store'
 
 // ---------- Level badge + ladder slider ----------
@@ -101,7 +102,10 @@ export function Stats({ d }: { d: Derived }) {
 export function Loadout({ rig, d }: { rig: Rig; d: Derived }) {
   const removeGpu = useStore((s) => s.removeGpu)
   const set = useStore((s) => s.set)
+  const setRam = useStore((s) => s.setRam)
+  const setFans = useStore((s) => s.setFans)
   if (rig.base !== 'desktop') return null
+  const rams = [...new Set([8, 16, 32, 64, 128, 256, 512, rig.ramGB])].sort((a, b) => a - b)
   return (
     <section className="loadout" aria-label="Parts">
       {d.parts.map((p, i) => (
@@ -112,8 +116,20 @@ export function Loadout({ rig, d }: { rig: Rig; d: Derived }) {
           </button>
         </span>
       ))}
-      <span className="part plain">{rig.ramGB}GB RAM</span>
-      {rig.view === 'rig' && <span className="part plain">{rig.fans} fans</span>}
+      <select className="part pick" aria-label="System RAM" value={rig.ramGB} onChange={(e) => setRam(Number(e.target.value))}>
+        {rams.map((gb) => (
+          <option key={gb} value={gb}>
+            {gb}GB RAM
+          </option>
+        ))}
+      </select>
+      <select className="part pick" aria-label="Case fans" value={rig.fans} onChange={(e) => setFans(Number(e.target.value))}>
+        {[0, 1, 2, 3, 4, 5, 6, 7].map((n) => (
+          <option key={n} value={n}>
+            {n} {n === 1 ? 'fan' : 'fans'}
+          </option>
+        ))}
+      </select>
       {d.parts.length === 1 && (
         <span className="seg" role="group" aria-label="View">
           <button type="button" className={rig.view === 'part' ? 'on' : ''} onClick={() => set((r) => ({ ...r, view: 'part' }))}>
@@ -149,7 +165,57 @@ export function Upgrades({ rig, d }: { rig: Rig; d: Derived }) {
           </button>
         ))}
       </div>
+      <UpgradePrompt rig={rig} d={d} />
     </section>
+  )
+}
+
+function UpgradePrompt({ rig, d }: { rig: Rig; d: Derived }) {
+  const [budget, setBudget] = useState<string>(BUDGETS[1])
+  const [copied, setCopied] = useState(false)
+  const text = useMemo(() => upgradePrompt(rig, d, budget), [rig, d, budget])
+
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(text)
+    } catch {
+      const ta = document.createElement('textarea')
+      ta.value = text
+      document.body.appendChild(ta)
+      ta.select()
+      document.execCommand('copy')
+      ta.remove()
+    }
+    setCopied(true)
+    setTimeout(() => setCopied(false), 1800)
+  }
+
+  return (
+    <div className="prompt">
+      <div className="prompt-head">
+        <h3>Upgrade prompt</h3>
+        <p>Built from this rig. Paste it into any AI and get a buying plan</p>
+      </div>
+      <div className="prompt-row">
+        <div className="seg" role="group" aria-label="Budget">
+          {BUDGETS.map((b) => (
+            <button key={b} type="button" className={b === budget ? 'on' : ''} aria-pressed={b === budget} onClick={() => setBudget(b)}>
+              {b}
+            </button>
+          ))}
+        </div>
+        <button type="button" className="btn" onClick={copy}>
+          {copied ? 'Copied' : 'Copy prompt'}
+        </button>
+      </div>
+      <details>
+        <summary>Read it first</summary>
+        <pre>{text}</pre>
+      </details>
+      <span className="sr-only" aria-live="polite">
+        {copied ? 'Prompt copied' : ''}
+      </span>
+    </div>
   )
 }
 

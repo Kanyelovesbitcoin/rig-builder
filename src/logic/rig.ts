@@ -215,6 +215,33 @@ export function applyPart(rig: Rig, p: HardwarePart, memoryGB?: number, count = 
   return { ...START_RIG, ...keep, base: 'scale', serverGpuId: p.id, servers: 1 }
 }
 
+/** Build a rig from a whole typed setup: cards, RAM and fans together */
+export function applySetup(
+  rig: Rig,
+  setup: { parts: { part: HardwarePart; memoryGB?: number; count: number }[]; ramGB?: number; fans?: number },
+): Rig {
+  const cards = setup.parts.filter((s) => fitsInDesktop(s.part))
+  let next = rig
+  if (cards.length) {
+    const ids = cards.flatMap((s) => Array(Math.max(1, s.count)).fill(s.part.id) as string[]).slice(0, MAX_DESKTOP_GPUS)
+    next = {
+      ...START_RIG,
+      cosmetics: rig.cosmetics,
+      base: 'desktop',
+      gpuIds: ids,
+      ramGB: Math.max(rig.base === 'desktop' ? rig.ramGB : 16, ids.length > 1 ? 64 : 16),
+      fans: rig.fans,
+      view: 'rig',
+    }
+  } else if (setup.parts.length) {
+    const first = setup.parts[0]
+    next = applyPart(rig, first.part, first.memoryGB, first.count)
+  }
+  if (setup.ramGB && (next.base === 'desktop' || next.base === 'laptop')) next = { ...next, ramGB: setup.ramGB }
+  if (setup.fans !== undefined && next.base === 'desktop') next = { ...next, fans: setup.fans, view: 'rig' }
+  return next
+}
+
 // ---------- The level ladder (slider) ----------
 
 export interface Stop {

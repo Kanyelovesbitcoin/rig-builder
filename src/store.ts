@@ -1,6 +1,6 @@
 import { create } from 'zustand'
 import type { Cosmetics, HardwarePart } from './types'
-import { applyPart, decodeRig, encodeRig, START_RIG, stops, type Rig } from './logic/rig'
+import { applyPart, applySetup, decodeRig, encodeRig, START_RIG, stops, type Rig } from './logic/rig'
 
 interface Store {
   rig: Rig
@@ -9,6 +9,8 @@ interface Store {
   set: (next: Rig | ((r: Rig) => Rig)) => void
   choosePart: (p: HardwarePart, memoryGB?: number, count?: number) => void
   setRam: (gb: number) => void
+  setFans: (n: number) => void
+  buildSetup: (setup: Parameters<typeof applySetup>[1]) => void
   goToStop: (i: number) => void
   removeGpu: (index: number) => void
   setCosmetics: (c: Partial<Cosmetics>) => void
@@ -38,6 +40,8 @@ export const useStore = create<Store>((set, get) => ({
       if (r.base === 'desktop') return { ...r, ramGB: gb, view: 'rig' }
       return { ...r, ramGB: gb }
     }),
+  setFans: (n) => get().set((r) => ({ ...r, fans: Math.min(7, Math.max(0, n)), view: 'rig' })),
+  buildSetup: (setup) => get().set((r) => applySetup(r, setup)),
   goToStop: (i) => get().set((r) => stops()[i].build(r.cosmetics)),
   removeGpu: (index) =>
     get().set((r) => ({ ...r, view: 'rig', gpuIds: r.gpuIds.filter((_, i) => i !== index) })),
