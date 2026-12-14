@@ -20,7 +20,16 @@ export interface StageProps {
   frameKey: string
   /** tints the rim light and one studio light panel */
   accent?: string
+  /** CSS px of the canvas covered by interface along the top and bottom; the model is fitted into the space between */
+  safeArea?: SafeArea
 }
+
+export interface SafeArea {
+  top: number
+  bottom: number
+}
+
+const NO_INSETS: SafeArea = { top: 0, bottom: 0 }
 
 const FOG_COLOR = '#0a0b0f'
 const DEFAULT_AZ = 0.62
@@ -36,7 +45,7 @@ interface FrameInfo {
   fitDistance: number
 }
 
-export function Stage({ children, frameKey, accent = '#4cc9ff' }: StageProps) {
+export function Stage({ children, frameKey, accent = '#4cc9ff', safeArea = NO_INSETS }: StageProps) {
   const [onScreen, setOnScreen] = useState(true)
   const io = useRef<IntersectionObserver | null>(null)
   useEffect(() => () => io.current?.disconnect(), [])
@@ -55,14 +64,14 @@ export function Stage({ children, frameKey, accent = '#4cc9ff' }: StageProps) {
       camera={{ fov: 35, near: 0.01, far: 200, position: [2.5, 1.6, 3.5] }}
       style={{ width: '100%', height: '100%', display: 'block' }}
     >
-      <StageScene frameKey={frameKey} accent={accent}>
+      <StageScene frameKey={frameKey} accent={accent} safeArea={safeArea}>
         {children}
       </StageScene>
     </Canvas>
   )
 }
 
-function StageScene({ children, frameKey, accent }: { children: ReactNode; frameKey: string; accent: string }) {
+function StageScene({ children, frameKey, accent, safeArea }: { children: ReactNode; frameKey: string; accent: string; safeArea: SafeArea }) {
   useSharedUniforms()
   const modelRef = useRef<THREE.Group>(null)
   const controlsRef = useRef<OrbitImpl>(null)
@@ -121,7 +130,7 @@ function StageScene({ children, frameKey, accent }: { children: ReactNode; frame
         autoRotate={spin}
         autoRotateSpeed={0.45}
       />
-      <CameraRig frameKey={frameKey} modelRef={modelRef} controlsRef={controlsRef} fogRef={fogRef} onFrame={setFrame} frame={frame} />
+      <CameraRig frameKey={frameKey} safeArea={safeArea} modelRef={modelRef} controlsRef={controlsRef} fogRef={fogRef} onFrame={setFrame} frame={frame} />
     </>
   )
 }
@@ -170,13 +179,15 @@ function dirFrom(az: number, el: number, out: THREE.Vector3) {
 }
 
 /** Smallest camera distance along (az, el) that keeps all 8 box corners on screen */
-function fitDistance(box: THREE.Box3, center: THREE.Vector3, az: number, el: number, fovDeg: number, aspect: number) {
+function fitDistance(box: THREE.Box3, center: THREE.Vector3, az: number, el: number, fovDeg: number, aspect: number, vFrac = 1) {
   const back = dirFrom(az, el, new THREE.Vector3())
   const fwd = back.clone().negate()
   const right = new THREE.Vector3().crossVectors(fwd, new THREE.Vector3(0, 1, 0)).normalize()
   const up = new THREE.Vector3().crossVectors(right, fwd).normalize()
-  const tanV = Math.tan(THREE.MathUtils.degToRad(fovDeg) / 2) * 0.84
-  const tanH = tanV * aspect
+  const tanHalf = Math.tan(THREE.MathUtils.degToRad(fovDeg) / 2)
+  // the interface around the free band already gives breathing room, so fill more of it
+  const tanV = tanHalf * vFrac * (vFrac < 1 ? 0.94 : 0.84)
+  const tanH = tanHalf * aspect * 0.84
   let d = 0
   for (let i = 0; i < 8; i++) {
     _v.set(i & 1 ? box.max.x : box.min.x, i & 2 ? box.max.y : box.min.y, i & 4 ? box.max.z : box.min.z).sub(center)
@@ -198,6 +209,7 @@ interface Pose {
 
 interface CameraRigProps {
   frameKey: string
+  safeArea: SafeArea
   modelRef: RefObject<THREE.Group | null>
   controlsRef: RefObject<OrbitImpl | null>
   fogRef: RefObject<THREE.Fog | null>
@@ -205,9 +217,12 @@ interface CameraRigProps {
   onFrame: (f: FrameInfo) => void
 }
 
-function CameraRig({ frameKey, modelRef, controlsRef, fogRef, frame, onFrame }: CameraRigProps) {
+function CameraRig({ frameKey, safeArea, modelRef, controlsRef, fogRef, frame, onFrame }: CameraRigProps) {
   const camera = useThree((s) => s.camera) as THREE.PerspectiveCamera
   const size = useThree((s) => s.size)
+  const safe = useRef(safeArea)
+  safe.current = safeArea
+  const applied = useRef({ w: 0, h: 0, shift: NaN })
   const pending = useRef<{ wait: number; tries: number } | null>({ wait: 2, tries: 0 })
   const flight = useRef<{ t: number; dur: number; from: Pose; to: Pose; grow: boolean; minD: number; maxD: number } | null>(null)
   const current = useRef<FrameInfo | null>(null)
@@ -216,9 +231,10 @@ function CameraRig({ frameKey, modelRef, controlsRef, fogRef, frame, onFrame }: 
   const scratch = useMemo(() => ({ box: new THREE.Box3(), off: new THREE.Vector3(), dir: new THREE.Vector3() }), [])
   current.current = frame
 
+  const insetKey = `${Math.round(safeArea.top / 12)}:${Math.round(safeArea.bottom / 12)}`
   useEffect(() => {
     pending.current = { wait: 2, tries: 0 }
-  }, [frameKey])
+  }, [frameKey, insetKey])
 
   // pause auto-rotate while the user is touching, resume a few seconds after
   useEffect(() => {
@@ -248,6 +264,18 @@ function CameraRig({ frameKey, modelRef, controlsRef, fogRef, frame, onFrame }: 
     const model = modelRef.current
     if (!controls || !model) return
 
+    // 0. centre the picture in the space the interface leaves free
+    const sa = safe.current
+    const shift = Math.round((sa.top - sa.bottom) / 2)
+    const a = applied.current
+    if (a.shift !== shift || a.w !== size.width || a.h !== size.height) {
+      a.shift = shift
+      a.w = size.width
+      a.h = size.height
+      if (shift === 0) camera.clearViewOffset()
+      else camera.setViewOffset(size.width, size.height, 0, -shift, size.width, size.height)
+    }
+
     // 1. measure after the new children have mounted
     const p = pending.current
     if (p) {
@@ -269,7 +297,8 @@ function CameraRig({ frameKey, modelRef, controlsRef, fogRef, frame, onFrame }: 
     // 2. fly
     const f = flight.current
     if (f) {
-      f.t += Math.min(dt, 0.05)
+      // generous cap so a slow phone still lands on time, small enough to skip a hidden-tab jump
+      f.t += Math.min(dt, 0.12)
       const k = Math.min(1, f.t / f.dur)
       const e = easeInOutCubic(k)
       const target = scratch.off.copy(f.from.target).lerp(f.to.target, e)
@@ -321,7 +350,9 @@ function CameraRig({ frameKey, modelRef, controlsRef, fogRef, frame, onFrame }: 
     const az = view?.azimuth ?? DEFAULT_AZ
     const el = view?.elevation ?? THREE.MathUtils.lerp(DEFAULT_EL, 0.6, hall)
     const aspect = Math.max(0.3, size.width / Math.max(1, size.height))
-    const dist = fitDistance(box, center, az, el, camera.fov, aspect)
+    const sa = safe.current
+    const vFrac = THREE.MathUtils.clamp((size.height - sa.top - sa.bottom) / Math.max(1, size.height), 0.35, 1)
+    const dist = fitDistance(box, center, az, el, camera.fov, aspect, vFrac)
     const target = center.clone()
     target.y = THREE.MathUtils.lerp(center.y, box.min.y + sz.y * 0.4, 0.5)
 
