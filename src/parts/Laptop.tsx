@@ -1,5 +1,6 @@
 // Open laptop: a thin gaming / creator laptop, or a generic aluminium "mac" laptop.
 // Keyboard faces +y, user sits at +z, hinge at the back (-z). Lid swings open on mount.
+import { motion } from '../motion'
 import { useEffect, useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
@@ -148,7 +149,7 @@ export function Laptop({ mac, cosmetics }: { mac: boolean; cosmetics: Cosmetics 
   useFrame((_, dt) => {
     const g = lid.current
     if (!g || t.current >= 0.8) return
-    t.current += Math.min(dt, 0.05)
+    t.current = motion.still ? 0.8 : t.current + Math.min(dt, 0.05)
     const k = Math.min(1, Math.max(0, t.current / 0.8))
     const e = 1 - Math.pow(1 - k, 3)
     g.rotation.x = Math.PI / 2 + (-angle - Math.PI / 2) * e

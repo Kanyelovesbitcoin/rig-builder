@@ -1,6 +1,7 @@
 // Level "server": one 8U, 8-GPU class AI server on a low plinth.
 // Deep 19 inch chassis, honeycomb bezel over a wall of spinning fans, drive
 // bays, status LEDs, and a glass lid so the accelerator cards are on show.
+import { motion } from '../motion'
 import { useLayoutEffect, useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import { RoundedBox } from '@react-three/drei'
@@ -221,6 +222,7 @@ export function GpuServer({ gpus, accent, rgb, stand = true }: GpuServerProps) {
     const mesh = rotorRef.current
     if (!mesh) return
     const st = fanState
+    if (motion.still) return
     const step = Math.min(dt, 0.05)
     for (let i = 0; i < st.pos.length; i++) {
       st.angle[i] += st.speed[i] * step

@@ -14,6 +14,7 @@ import {
 } from '../logic/rig'
 import { BUDGETS, upgradePrompt } from '../logic/prompt'
 import { useStore } from '../store'
+import { setSpin, useSpin } from '../motion'
 
 // ---------- Level badge + ladder slider ----------
 
@@ -284,5 +285,29 @@ export function Looks({ rig }: { rig: Rig }) {
         </button>
       </div>
     </section>
+  )
+}
+
+// ---------- Turntable play / pause ----------
+
+export function SpinToggle() {
+  const spin = useSpin()
+  return (
+    <button
+      type="button"
+      className="spin-toggle"
+      aria-pressed={!spin}
+      aria-label={spin ? 'Pause the spinning rig' : 'Spin the rig'}
+      onClick={() => setSpin(!spin)}
+    >
+      <svg viewBox="0 0 16 16" aria-hidden="true">
+        {spin ? (
+          <path d="M4.5 3h2.5v10H4.5zM9 3h2.5v10H9z" fill="currentColor" />
+        ) : (
+          <path d="M5 2.8v10.4L13.2 8z" fill="currentColor" />
+        )}
+      </svg>
+      {spin ? 'Pause' : 'Spin'}
+    </button>
   )
 }

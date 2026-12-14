@@ -73,6 +73,8 @@ export function SearchBox() {
           role="combobox"
           aria-expanded={open && (results.length > 0 || !!setup)}
           aria-controls="part-results"
+          aria-autocomplete="list"
+          aria-activedescendant={open && setup ? 'part-setup' : open && results[active] ? `part-opt-${active}` : undefined}
           onChange={(e) => {
             setQ(e.target.value)
             setOpen(true)
@@ -101,8 +103,8 @@ export function SearchBox() {
       </div>
 
       {open && setup && (
-        <div className="results" id="part-results">
-          <button type="button" className="result active setup" onMouseDown={(e) => e.preventDefault()} onClick={build}>
+        <div className="results" id="part-results" role="listbox" aria-label="Your setup">
+          <button type="button" id="part-setup" role="option" aria-selected="true" className="result active setup" onMouseDown={(e) => e.preventDefault()} onClick={build}>
             <span className="result-name">{setup.label}</span>
             <span className="result-meta">Build this setup</span>
           </button>
@@ -110,11 +112,12 @@ export function SearchBox() {
       )}
 
       {open && results.length > 0 && (
-        <ul className="results" id="part-results" role="listbox">
+        <ul className="results" id="part-results" role="listbox" aria-label="Matching parts">
           {results.map((s, i) => (
-            <li key={s.type === 'ram' ? `ram-${s.gb}` : s.part.id} role="option" aria-selected={i === active}>
+            <li key={s.type === 'ram' ? `ram-${s.gb}` : s.part.id} id={`part-opt-${i}`} role="option" aria-selected={i === active}>
               <button
                 type="button"
+                tabIndex={-1}
                 className={i === active ? 'result active' : 'result'}
                 onMouseDown={(e) => e.preventDefault()}
                 onMouseEnter={() => setActive(i)}
@@ -145,7 +148,7 @@ export function SearchBox() {
       )}
 
       {open && nothing && (
-        <div className="results fallback">
+        <div className="results fallback" role="status">
           <p>I don't have that one yet. Pick how much memory your card has and I'll match it</p>
           <div className="chips">
             {[6, 8, 12, 16, 24].map((gb) => (

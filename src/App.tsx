@@ -3,7 +3,7 @@ import { fitAll } from './logic/fit'
 import { derive } from './logic/rig'
 import { useStore } from './store'
 import { ModelList } from './ui/ModelList'
-import { LevelBar, Loadout, Looks, Stats, Upgrades } from './ui/Panels'
+import { LevelBar, Loadout, Looks, Stats, Upgrades, SpinToggle } from './ui/Panels'
 import { SearchBox } from './ui/SearchBox'
 
 const RigScene = lazy(() => import('./ui/RigScene'))
@@ -36,6 +36,7 @@ export default function App() {
             <RigScene rig={rig} d={d} />
           </Suspense>
         </div>
+        <SpinToggle />
         <div className="stage-hud">
           <Stats d={d} />
           <Loadout rig={rig} d={d} />

@@ -9,6 +9,10 @@ import { backdropTexture } from './textures'
 import { useSharedUniforms } from './LedField'
 import { easeInOutCubic } from './shared'
 import type { FrameView } from './ScaleRig'
+import { motion, useSpin } from '../motion'
+
+// phones: 1.5x is visually the same at arm's length and draws ~45% fewer pixels than 2x
+const MAX_DPR = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches ? 1.5 : 2
 
 export interface StageProps {
   children: ReactNode
@@ -33,9 +37,20 @@ interface FrameInfo {
 }
 
 export function Stage({ children, frameKey, accent = '#4cc9ff' }: StageProps) {
+  const [onScreen, setOnScreen] = useState(true)
+  const io = useRef<IntersectionObserver | null>(null)
+  useEffect(() => () => io.current?.disconnect(), [])
   return (
     <Canvas
-      dpr={[1, 2]}
+      onCreated={({ gl }) => {
+        // stop drawing while the stage is scrolled out of view (saves battery while reading the list)
+        if (typeof IntersectionObserver === 'undefined') return
+        io.current?.disconnect()
+        io.current = new IntersectionObserver(([e]) => setOnScreen(e.isIntersecting), { threshold: 0.02 })
+        io.current.observe(gl.domElement)
+      }}
+      frameloop={onScreen ? 'always' : 'never'}
+      dpr={[1, MAX_DPR]}
       gl={{ antialias: true, powerPreference: 'high-performance', alpha: false }}
       camera={{ fov: 35, near: 0.01, far: 200, position: [2.5, 1.6, 3.5] }}
       style={{ width: '100%', height: '100%', display: 'block' }}
@@ -53,6 +68,7 @@ function StageScene({ children, frameKey, accent }: { children: ReactNode; frame
   const controlsRef = useRef<OrbitImpl>(null)
   const fogRef = useRef<THREE.Fog>(null)
   const [frame, setFrame] = useState<FrameInfo | null>(null)
+  const spin = useSpin()
   const rimColor = useMemo(() => '#' + new THREE.Color('#ffffff').lerp(new THREE.Color(accent), 0.55).getHexString(), [accent])
 
   return (
@@ -102,7 +118,7 @@ function StageScene({ children, frameKey, accent }: { children: ReactNode; frame
         panSpeed={0.8}
         minPolarAngle={0.05}
         maxPolarAngle={Math.PI / 2 - 0.04}
-        autoRotate
+        autoRotate={spin}
         autoRotateSpeed={0.45}
       />
       <CameraRig frameKey={frameKey} modelRef={modelRef} controlsRef={controlsRef} fogRef={fogRef} onFrame={setFrame} frame={frame} />
@@ -215,7 +231,7 @@ function CameraRig({ frameKey, modelRef, controlsRef, fogRef, frame, onFrame }: 
     const end = () => {
       window.clearTimeout(resumeTimer.current)
       resumeTimer.current = window.setTimeout(() => {
-        c.autoRotate = true
+        c.autoRotate = motion.spin
       }, 3500)
     }
     c.addEventListener('start', start)

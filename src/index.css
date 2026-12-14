@@ -1,4 +1,9 @@
 :root {
+  --fs-xs: 0.75rem;
+  --fs-sm: 0.9375rem;
+  --fs-md: 1.1875rem;
+  --fs-lg: 1.5rem;
+  --fs-xl: 1.875rem;
   --bg: #07080b;
   --panel: #0e1014;
   --panel-2: #14171d;
@@ -32,7 +37,7 @@ body {
   background: var(--bg);
   color: var(--text);
   font-family: var(--body);
-  font-size: 15px;
+  font-size: var(--fs-sm);
   line-height: 1.4;
   -webkit-font-smoothing: antialiased;
   overscroll-behavior-y: none;
@@ -123,7 +128,7 @@ ol {
   font-family: var(--display);
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  font-size: 12px;
+  font-size: var(--fs-xs);
   color: var(--faint);
   animation: pulse 1.4s ease-in-out infinite;
 }
@@ -183,7 +188,7 @@ ol {
 .search-label {
   display: block;
   font-family: var(--display);
-  font-size: 11px;
+  font-size: var(--fs-xs);
   font-weight: 600;
   letter-spacing: 0.16em;
   text-transform: uppercase;
@@ -198,8 +203,7 @@ ol {
   gap: 10px;
   height: 50px;
   padding: 0 14px;
-  background: color-mix(in srgb, var(--panel-2) 88%, transparent);
-  backdrop-filter: blur(10px);
+  background: var(--panel-2);
   border: 1px solid var(--line-2);
   border-radius: 12px;
   transition: border-color 0.15s, box-shadow 0.15s;
@@ -224,7 +228,7 @@ ol {
   background: none;
   border: 0;
   outline: 0;
-  font-size: 16px;
+  font-size: 1rem;
 }
 
 .search-field input::placeholder {
@@ -269,7 +273,7 @@ ol {
 }
 
 .result-meta {
-  font-size: 12.5px;
+  font-size: var(--fs-xs);
   color: var(--dim);
   white-space: nowrap;
 }
@@ -295,7 +299,7 @@ ol {
 }
 
 .chips-lead {
-  font-size: 12.5px;
+  font-size: var(--fs-xs);
   color: var(--faint);
   margin-right: 2px;
 }
@@ -304,7 +308,7 @@ ol {
   padding: 5px 11px;
   border: 1px solid var(--line-2);
   border-radius: 999px;
-  font-size: 13px;
+  font-size: var(--fs-xs);
   color: var(--dim);
   background: color-mix(in srgb, var(--panel) 80%, transparent);
   transition: color 0.15s, border-color 0.15s;
@@ -320,7 +324,7 @@ ol {
 .rig-title {
   font-family: var(--display);
   font-weight: 700;
-  font-size: clamp(22px, 2.6vw, 34px);
+  font-size: clamp(var(--fs-lg), 2.6vw, var(--fs-xl));
   line-height: 1.05;
   letter-spacing: -0.01em;
   text-wrap: balance;
@@ -335,7 +339,7 @@ ol {
 
 .stats dt {
   font-family: var(--display);
-  font-size: 10.5px;
+  font-size: var(--fs-xs);
   font-weight: 600;
   letter-spacing: 0.14em;
   text-transform: uppercase;
@@ -345,14 +349,14 @@ ol {
 .stats dd {
   font-family: var(--display);
   font-weight: 600;
-  font-size: 22px;
+  font-size: var(--fs-lg);
   font-variant-numeric: tabular-nums;
   margin-top: 1px;
 }
 
 .stats dd i {
   font-style: normal;
-  font-size: 14px;
+  font-size: var(--fs-sm);
   color: var(--faint);
 }
 
@@ -363,7 +367,7 @@ ol {
 .fact {
   margin-top: 10px;
   max-width: 34ch;
-  font-size: 13.5px;
+  font-size: var(--fs-xs);
   color: var(--dim);
   text-shadow: 0 1px 10px var(--bg);
 }
@@ -380,7 +384,7 @@ ol {
   align-items: center;
   gap: 6px;
   padding: 4px 6px 4px 10px;
-  font-size: 12.5px;
+  font-size: var(--fs-xs);
   border-radius: 7px;
   background: color-mix(in srgb, var(--panel-2) 85%, transparent);
   border: 1px solid var(--line-2);
@@ -413,7 +417,7 @@ ol {
 
 .seg button {
   padding: 4px 11px;
-  font-size: 12.5px;
+  font-size: var(--fs-xs);
   color: var(--dim);
   background: color-mix(in srgb, var(--panel-2) 85%, transparent);
 }
@@ -435,7 +439,7 @@ ol {
 
 .level-num {
   font-family: var(--display);
-  font-size: 11px;
+  font-size: var(--fs-xs);
   font-weight: 600;
   letter-spacing: 0.16em;
   text-transform: uppercase;
@@ -450,7 +454,7 @@ ol {
 .level-name {
   font-family: var(--display);
   font-weight: 700;
-  font-size: 20px;
+  font-size: var(--fs-md);
 }
 
 .pips {
@@ -488,7 +492,7 @@ ol {
 
 .ladder-label {
   display: block;
-  font-size: 12.5px;
+  font-size: var(--fs-xs);
   color: var(--dim);
   margin-bottom: 4px;
 }
@@ -537,7 +541,7 @@ ol {
 .ladder-ends {
   display: flex;
   justify-content: space-between;
-  font-size: 11.5px;
+  font-size: var(--fs-xs);
   color: var(--faint);
 }
 
@@ -550,7 +554,7 @@ ol {
 .upgrades h2,
 .models h2 {
   font-family: var(--display);
-  font-size: 11px;
+  font-size: var(--fs-xs);
   font-weight: 600;
   letter-spacing: 0.16em;
   text-transform: uppercase;
@@ -599,7 +603,7 @@ ol {
 .card-title {
   font-family: var(--display);
   font-weight: 700;
-  font-size: 16px;
+  font-size: var(--fs-sm);
 }
 
 .card-title::before {
@@ -610,7 +614,7 @@ ol {
 }
 
 .card-sub {
-  font-size: 12.5px;
+  font-size: var(--fs-xs);
   color: var(--dim);
 }
 
@@ -618,7 +622,7 @@ ol {
   margin-top: auto;
   padding-top: 6px;
   font-family: var(--display);
-  font-size: 12px;
+  font-size: var(--fs-xs);
   font-weight: 600;
   color: var(--great);
 }
@@ -639,13 +643,13 @@ ol {
 
 .models-count {
   margin-top: 4px;
-  font-size: 14px;
+  font-size: var(--fs-sm);
   color: var(--dim);
 }
 
 .models-count strong {
   font-family: var(--display);
-  font-size: 19px;
+  font-size: var(--fs-md);
   color: var(--text);
 }
 
@@ -661,16 +665,16 @@ ol {
   border-radius: 999px;
   font-family: var(--display);
   font-weight: 700;
-  font-size: 13px;
+  font-size: var(--fs-xs);
   color: #04130b;
   background: var(--great);
   box-shadow: 0 0 22px color-mix(in srgb, var(--great) 60%, transparent);
-  animation: pop 0.45s cubic-bezier(0.2, 1.6, 0.4, 1);
+  animation: pop 0.35s cubic-bezier(0.25, 1, 0.5, 1);
 }
 
 @keyframes pop {
   from {
-    transform: scale(0.5);
+    transform: translateY(6px) scale(0.92);
     opacity: 0;
   }
 }
@@ -686,7 +690,7 @@ ol {
 .tab {
   padding: 6px 11px;
   border-radius: 8px;
-  font-size: 13.5px;
+  font-size: var(--fs-xs);
   color: var(--dim);
   white-space: nowrap;
 }
@@ -769,20 +773,20 @@ ol {
   margin-left: 8px;
   font-style: normal;
   font-family: var(--display);
-  font-size: 10.5px;
+  font-size: var(--fs-xs);
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--great);
 }
 
 .model-meta {
-  font-size: 12.5px;
+  font-size: var(--fs-xs);
   color: var(--faint);
 }
 
 .verdict {
   flex: none;
-  font-size: 12px;
+  font-size: var(--fs-xs);
   font-weight: 600;
   padding: 3px 9px;
   border-radius: 999px;
@@ -813,17 +817,17 @@ ol {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  font-size: 14px;
+  font-size: var(--fs-sm);
 }
 
 .model-body .note {
   color: var(--dim);
-  font-size: 13px;
+  font-size: var(--fs-xs);
 }
 
 .model-body .fine {
   color: var(--faint);
-  font-size: 12px;
+  font-size: var(--fs-xs);
 }
 
 .get {
@@ -840,7 +844,7 @@ ol {
   background: #05060a;
   border: 1px solid var(--line);
   font-family: ui-monospace, 'Cascadia Code', Consolas, monospace;
-  font-size: 12.5px;
+  font-size: var(--fs-xs);
   overflow-x: auto;
   white-space: nowrap;
 }
@@ -853,7 +857,7 @@ ol {
   background: var(--accent);
   color: var(--on-accent);
   font-weight: 600;
-  font-size: 13px;
+  font-size: var(--fs-xs);
   text-decoration: none;
 }
 
@@ -868,7 +872,7 @@ ol {
   width: 100%;
   border: 1px dashed var(--line-2);
   border-radius: 10px;
-  font-size: 13px;
+  font-size: var(--fs-xs);
   color: var(--dim);
 }
 
@@ -900,7 +904,7 @@ ol {
 
 .swatches > span {
   width: 38px;
-  font-size: 12.5px;
+  font-size: var(--fs-xs);
   color: var(--dim);
 }
 
@@ -919,7 +923,7 @@ ol {
 .sw.off {
   width: auto;
   padding: 0 9px;
-  font-size: 12px;
+  font-size: var(--fs-xs);
   color: var(--dim);
 }
 
@@ -993,11 +997,11 @@ ol {
   .brand-name {
     font-family: var(--display);
     font-weight: 700;
-    font-size: 17px;
+    font-size: var(--fs-md);
   }
 
   .brand-tag {
-    font-size: 12.5px;
+    font-size: var(--fs-xs);
     color: var(--faint);
   }
 
@@ -1023,7 +1027,7 @@ ol {
   }
 
   .rig-title {
-    font-size: 20px;
+    font-size: var(--fs-md);
   }
 
   .stats dl {
@@ -1032,11 +1036,11 @@ ol {
   }
 
   .stats dd {
-    font-size: 17px;
+    font-size: var(--fs-md);
   }
 
   .stats dt {
-    font-size: 9.5px;
+    font-size: var(--fs-xs);
   }
 
   .fact {
@@ -1091,13 +1095,13 @@ ol {
 .frontier-group h3 {
   margin: 0 4px;
   font-family: var(--display);
-  font-size: 15px;
+  font-size: var(--fs-sm);
   font-weight: 700;
 }
 
 .frontier-group > p {
   margin: 2px 4px 8px;
-  font-size: 13px;
+  font-size: var(--fs-xs);
   color: var(--dim);
 }
 
@@ -1119,7 +1123,7 @@ ol {
   border-radius: 10px;
   border: 1px solid var(--line-2);
   background: var(--panel-2);
-  font-size: 16px;
+  font-size: 1rem;
   outline: 0;
 }
 
@@ -1175,7 +1179,7 @@ ol {
     width: 36px;
     height: 36px;
     margin: -4px -4px -4px 0;
-    font-size: 18px;
+    font-size: var(--fs-md);
   }
 
   .ladder input {
@@ -1205,12 +1209,12 @@ ol {
   }
 
   .stats dd {
-    font-size: 14px;
+    font-size: var(--fs-sm);
     color: var(--dim);
   }
 
   .stats dd::after {
-    font-size: 11px;
+    font-size: var(--fs-xs);
     color: var(--faint);
     margin-left: 4px;
   }
@@ -1257,7 +1261,7 @@ ol {
 select.part.pick {
   appearance: none;
   font: inherit;
-  font-size: 12px;
+  font-size: var(--fs-xs);
   color: inherit;
   cursor: pointer;
   padding-right: 24px;
@@ -1291,14 +1295,14 @@ select.part.pick option {
 
 .prompt-head h3 {
   font-family: var(--display);
-  font-size: 15px;
+  font-size: var(--fs-sm);
   font-weight: 600;
   margin: 0;
 }
 
 .prompt-head p {
   margin: 2px 0 0;
-  font-size: 13px;
+  font-size: var(--fs-xs);
   color: var(--dim);
 }
 
@@ -1316,7 +1320,7 @@ select.part.pick option {
 
 .prompt details summary {
   cursor: pointer;
-  font-size: 13px;
+  font-size: var(--fs-xs);
   color: var(--dim);
   width: fit-content;
   padding-block: 4px;
@@ -1351,5 +1355,81 @@ select.part.pick option {
   .prompt-row .seg {
     overflow-x: auto;
     max-width: 100%;
+  }
+}
+
+/* ---------- Turntable play / pause ---------- */
+
+.spin-toggle {
+  position: absolute;
+  right: 16px;
+  bottom: 16px;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid var(--line-2);
+  background: var(--panel-2);
+  color: var(--dim);
+  font: inherit;
+  font-size: var(--fs-xs);
+  cursor: pointer;
+}
+
+.spin-toggle svg {
+  width: 12px;
+  height: 12px;
+}
+
+.spin-toggle:hover {
+  color: var(--text);
+  border-color: var(--accent);
+}
+
+@media (max-width: 899px) {
+  .spin-toggle {
+    top: 10px;
+    bottom: auto;
+    right: 14px;
+  }
+}
+
+@media (pointer: coarse) {
+  .spin-toggle {
+    min-height: 44px;
+    padding: 0 16px;
+  }
+}
+
+/* 'Read it first' gets a full-size target */
+.prompt details summary {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding-block: 0;
+}
+
+/* phones: the turntable button is a round icon in the top right, and the title makes room for it */
+@media (max-width: 899px) {
+  .spin-toggle {
+    width: 44px;
+    height: 44px;
+    min-height: 44px;
+    padding: 0;
+    justify-content: center;
+    font-size: 0;
+    gap: 0;
+  }
+
+  .spin-toggle svg {
+    width: 14px;
+    height: 14px;
+  }
+
+  .stage-hud .rig-title {
+    padding-right: 52px;
   }
 }

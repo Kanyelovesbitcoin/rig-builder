@@ -4,6 +4,7 @@
 // main chamber is a PSU basement whose top is a three-fan tray.
 // Up to 7 case fans: 3 front intakes (top to bottom), 3 floor intakes (front to rear), 1 top exhaust.
 // Grows into a taller, wider workstation tower for 3+ cards or 256 GB+ of RAM.
+import { motion } from '../motion'
 import { useEffect, useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
@@ -432,7 +433,7 @@ function Shell({ l, cosmetics, fans }: { l: Layout; cosmetics: Cosmetics; fans: 
   const accLight = useRef<THREE.PointLight>(null)
   useFrame(({ clock }) => {
     const a = accLight.current
-    if (a) a.intensity = cosmetics.rgb ? 0.035 * (0.75 + 0.25 * Math.sin(clock.elapsedTime * 1.2)) : 0
+    if (a) a.intensity = cosmetics.rgb ? 0.035 * (motion.still ? 0.9 : 0.75 + 0.25 * Math.sin(clock.elapsedTime * 1.2)) : 0
   })
 
   const ih = H - floorY

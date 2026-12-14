@@ -2,6 +2,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, type ReactNode } from 'react'
 import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
+import { motion } from '../motion'
 
 const easeOutCubic = (t: number) => 1 - Math.pow(1 - t, 3)
 
@@ -70,6 +71,7 @@ const clamp01 = (v: number) => (v < 0 ? 0 : v > 1 ? 1 : v)
 
 /** Shared mount curve: eased 0..1 progress for time t (negative t = still waiting) */
 export function mountEase(t: number, duration: number): number {
+  if (motion.still) return t > 0 ? 1 : 0
   return easeOutCubic(clamp01(t / duration))
 }
 /** Shared mount scale: hidden while waiting, then grows from 82% to full size */
@@ -192,7 +194,7 @@ export function FanArray({
 
   useLayoutEffect(write)
   useFrame((_, dt) => {
-    angle.current += Math.min(dt, 0.1) * speed
+    if (!motion.still) angle.current += Math.min(dt, 0.1) * speed
     write()
   })
 
@@ -317,7 +319,7 @@ export function FanSlots({
 
   useLayoutEffect(() => write(0))
   useFrame((_, dt) => {
-    angle.current += Math.min(dt, 0.1) * speed
+    if (!motion.still) angle.current += Math.min(dt, 0.1) * speed
     write(Math.min(dt, 1 / 20))
   })
 
@@ -380,6 +382,10 @@ export function useGlow(color: string, on: boolean, base = 2.2, speed = 1.2): TH
   }, [m, color, on, base])
   useFrame(({ clock }) => {
     if (!on) return
+    if (motion.still) {
+      m.emissiveIntensity = base * 0.85
+      return
+    }
     m.emissiveIntensity = base * (0.7 + 0.3 * Math.sin(clock.elapsedTime * speed))
   })
   return m
