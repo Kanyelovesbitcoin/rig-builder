@@ -1,7 +1,7 @@
 // The showroom every rig sits in: canvas, procedural studio lighting, ground
 // disc, contact shadow, orbit controls and a camera that flies to frame the
 // model whenever `frameKey` changes (0.3 m laptop up to a 300 m data hall).
-import { useEffect, useMemo, useRef, useState, type ComponentRef, type ReactNode, type RefObject } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ComponentRef, type ReactNode, type RefObject } from 'react'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { ContactShadows, Environment, Lightformer, OrbitControls } from '@react-three/drei'
 import * as THREE from 'three'
@@ -10,9 +10,20 @@ import { useSharedUniforms } from './LedField'
 import { easeInOutCubic } from './shared'
 import type { FrameView } from './ScaleRig'
 import { motion, useSpin } from '../motion'
+import { softFalloffTexture } from '../parts/surface'
 
 // phones: 1.5x is visually the same at arm's length and draws ~45% fewer pixels than 2x
 const MAX_DPR = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches ? 1.5 : 2
+
+// Neutral tone mapping keeps product colours (anodised greys, painted reds) true and rolls
+// highlights off gently, like a studio photograph; ACES would push darks to black and tint them.
+const GL_PROPS = {
+  antialias: true,
+  powerPreference: 'high-performance' as const,
+  alpha: false,
+  toneMapping: THREE.NeutralToneMapping,
+  toneMappingExposure: 1.05,
+}
 
 export interface StageProps {
   children: ReactNode
@@ -60,7 +71,7 @@ export function Stage({ children, frameKey, accent = '#4cc9ff', safeArea = NO_IN
       }}
       frameloop={onScreen ? 'always' : 'never'}
       dpr={[1, MAX_DPR]}
-      gl={{ antialias: true, powerPreference: 'high-performance', alpha: false }}
+      gl={GL_PROPS}
       camera={{ fov: 35, near: 0.01, far: 200, position: [2.5, 1.6, 3.5] }}
       style={{ width: '100%', height: '100%', display: 'block' }}
     >
@@ -78,26 +89,35 @@ function StageScene({ children, frameKey, accent, safeArea }: { children: ReactN
   const fogRef = useRef<THREE.Fog>(null)
   const [frame, setFrame] = useState<FrameInfo | null>(null)
   const spin = useSpin()
-  const rimColor = useMemo(() => '#' + new THREE.Color('#ffffff').lerp(new THREE.Color(accent), 0.55).getHexString(), [accent])
+  const rimColor = useMemo(() => '#' + new THREE.Color('#ffffff').lerp(new THREE.Color(accent), 0.4).getHexString(), [accent])
 
   return (
     <>
       <primitive attach="background" object={backdropTexture()} />
       <fog ref={fogRef} attach="fog" args={[FOG_COLOR, 20, 200]} />
 
-      <hemisphereLight args={['#5d6878', '#040405', 0.45]} />
-      <directionalLight position={[-4, 7, 5]} intensity={2.1} color="#fff2e2" />
-      <directionalLight position={[5, 4, -6]} intensity={2.4} color={rimColor} />
-      <directionalLight position={[6, 1.2, 4]} intensity={0.35} color="#9cc2ff" />
+      {/* studio: soft key high front-left, accent rim behind right, cool fill from the camera side */}
+      <hemisphereLight args={['#66717f', '#060607', 0.32]} />
+      <directionalLight position={[-3.5, 6.5, 4.5]} intensity={2.3} color="#fff3e4" />
+      <directionalLight position={[4.5, 3.5, -6]} intensity={2.6} color={rimColor} />
+      <directionalLight position={[5.5, 1.4, 4.5]} intensity={0.45} color="#b8cdf2" />
 
-      <Environment key={accent} resolution={256} frames={1} environmentIntensity={0.95}>
-        <color attach="background" args={['#020203']} />
-        <Lightformer form="rect" intensity={2.6} color="#ffffff" position={[0, 6, 0]} rotation-x={Math.PI / 2} scale={[7, 7, 1]} />
-        <Lightformer form="rect" intensity={1.6} color="#eef3ff" position={[-6, 2, 1]} rotation-y={Math.PI / 2} scale={[2.5, 9, 1]} />
-        <Lightformer form="rect" intensity={1.2} color="#ffffff" position={[6, 2.5, -1]} rotation-y={-Math.PI / 2} scale={[2, 9, 1]} />
-        <Lightformer form="rect" intensity={0.7} color="#ffffff" position={[0, 1, 8]} rotation-y={Math.PI} scale={[12, 1.5, 1]} />
-        <Lightformer form="ring" intensity={2.2} color={accent} position={[-4, 3, -6]} scale={3} target={[0, 0, 0]} />
-        <Lightformer form="rect" intensity={1.8} color={accent} position={[6, 0.6, -6]} scale={[10, 0.35, 1]} target={[0, 0, 0]} />
+      {/* reflections: a dim graded studio with soft boxes and strip lights, rendered once */}
+      <Environment key={accent} resolution={256} frames={1} environmentIntensity={1}>
+        <StudioDome />
+        {/* overhead softbox, key softbox front left, two strip lights behind for edge rims */}
+        <Softbox intensity={2.6} position={[0, 7, 0.5]} scale={[9, 6]} />
+        <Softbox intensity={2.4} color="#fff3e6" position={[-5, 3.6, 4.5]} scale={[4.5, 5.5]} target={[0, 0.6, 0]} />
+        <Softbox intensity={5.5} color="#f2f6ff" position={[-6, 2.6, -3.5]} scale={[1.2, 8]} target={[0, 1, 0]} />
+        <Softbox intensity={4.2} position={[6.2, 2.6, -2.5]} scale={[1.2, 8]} target={[0, 1, 0]} />
+        {/* big low front fill: what flat faces turned to the camera reflect */}
+        <Softbox intensity={1.6} color="#fff8f0" position={[-2.5, -1.8, 6.5]} scale={[10, 6]} />
+        <Softbox intensity={1.1} position={[5.5, -0.6, 5.5]} scale={[7, 5]} />
+        <Softbox intensity={0.9} position={[0, 0.3, 8]} scale={[14, 2.4]} target={[0, 0.3, 0]} />
+        {/* dim fill behind, so backplates and rear panels are not a void when the model turns */}
+        <Softbox intensity={0.8} position={[-1.5, -1.5, -7]} scale={[12, 6]} />
+        <Lightformer form="ring" intensity={1.8} color={accent} position={[-4, 3, -6]} scale={3} target={[0, 0, 0]} />
+        <Softbox intensity={2} color={accent} position={[6, 0.6, -6]} scale={[10, 0.5]} />
       </Environment>
 
       <group ref={modelRef}>{children}</group>
@@ -392,6 +412,82 @@ function CameraRig({ frameKey, safeArea, modelRef, controlsRef, fogRef, frame, o
   }
 
   return null
+}
+
+// ---------------- studio dome (environment only) ----------------
+/**
+ * The dim room around the soft boxes: a little light from above, a darker horizon and an
+ * almost black floor, so metal and glass reflect a graded studio instead of a void.
+ */
+let domeGeo: THREE.SphereGeometry | null = null
+function studioDomeGeometry() {
+  if (domeGeo) return domeGeo
+  const g = new THREE.SphereGeometry(40, 32, 16)
+  const pos = g.attributes.position as THREE.BufferAttribute
+  const col = new Float32Array(pos.count * 3)
+  const top = new THREE.Color(0.07, 0.074, 0.082)
+  const mid = new THREE.Color(0.028, 0.029, 0.032)
+  const low = new THREE.Color(0.012, 0.012, 0.013)
+  const c = new THREE.Color()
+  for (let i = 0; i < pos.count; i++) {
+    const y = pos.getY(i) / 40
+    if (y >= 0) c.copy(mid).lerp(top, Math.pow(y, 0.7))
+    else c.copy(mid).lerp(low, Math.min(1, -y * 3))
+    col[i * 3] = c.r
+    col[i * 3 + 1] = c.g
+    col[i * 3 + 2] = c.b
+  }
+  g.setAttribute('color', new THREE.BufferAttribute(col, 3))
+  domeGeo = g
+  return g
+}
+
+let planeGeo: THREE.PlaneGeometry | null = null
+
+/**
+ * Soft-edged light panel for the environment: a plane with a falloff map, added on top of the
+ * dome (additive), so its dark border never shows as a hard rectangle in reflections.
+ */
+function Softbox({
+  color = '#ffffff',
+  intensity = 1,
+  position,
+  scale,
+  target = [0, 0, 0],
+}: {
+  color?: string
+  intensity?: number
+  position: [number, number, number]
+  scale: [number, number]
+  target?: [number, number, number]
+}) {
+  const ref = useRef<THREE.Mesh>(null)
+  const material = useMemo(
+    () =>
+      new THREE.MeshBasicMaterial({
+        color: new THREE.Color(color).multiplyScalar(intensity),
+        map: softFalloffTexture(),
+        side: THREE.DoubleSide,
+        transparent: true,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false,
+        toneMapped: false,
+      }),
+    [color, intensity],
+  )
+  useEffect(() => () => material.dispose(), [material])
+  const [tx, ty, tz] = target
+  useLayoutEffect(() => {
+    ref.current?.lookAt(tx, ty, tz)
+  }, [tx, ty, tz])
+  planeGeo ??= new THREE.PlaneGeometry(1, 1)
+  return <mesh ref={ref} geometry={planeGeo} material={material} position={position} scale={[scale[0], scale[1], 1]} />
+}
+
+function StudioDome() {
+  const material = useMemo(() => new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide, toneMapped: false, depthWrite: false }), [])
+  useEffect(() => () => material.dispose(), [material])
+  return <mesh geometry={studioDomeGeometry()} material={material} renderOrder={-10} />
 }
 
 // ---------------- ground disc ----------------

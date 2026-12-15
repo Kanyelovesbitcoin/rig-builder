@@ -4,6 +4,15 @@ import * as THREE from 'three'
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import type { Vendor } from '../types'
+import {
+  brushedNormalTexture,
+  brushedRoughTexture,
+  edgeContactTexture,
+  grainNormalTexture,
+  projectUV,
+  softFalloffTexture,
+  withProjectedUV,
+} from './surface'
 
 export const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v))
 export const lerp = (a: number, b: number, t: number) => a + (b - a) * t
@@ -69,8 +78,15 @@ export function mat(
 
 export type Part = [THREE.BufferGeometry, THREE.Matrix4]
 
-/** Merge transformed copies of geometries into one buffer (one draw call). Caller owns the result */
-export function merge(parts: Part[]): THREE.BufferGeometry {
+/** Meters per UV unit for box-projected UVs (see surface.ts) */
+export const UV_UNIT = 0.05
+
+/**
+ * Merge transformed copies of geometries into one buffer (one draw call). Caller owns the result.
+ * By default the result gets box-projected, world-scale UVs so grain textures keep one size
+ * across every part; pass uv = 'keep' to keep the parts' own UVs (decals, light bars).
+ */
+export function merge(parts: Part[], uv: 'project' | 'keep' = 'project'): THREE.BufferGeometry {
   if (!parts.length) return new THREE.BufferGeometry()
   const list = parts.map(([g, m]) => {
     const c = g.index ? g.toNonIndexed() : g.clone()
@@ -87,7 +103,13 @@ export function merge(parts: Part[]): THREE.BufferGeometry {
   })
   const out = mergeGeometries(list, false)
   list.forEach((c) => c.dispose())
-  return out ?? new THREE.BufferGeometry()
+  if (!out) return new THREE.BufferGeometry()
+  return uv === 'project' ? projectUV(out, UV_UNIT) : out
+}
+
+/** Cached copy of a shared geometry with world-scale UVs, for meshes that use grain textures */
+export function P<T extends THREE.BufferGeometry>(g: T): THREE.BufferGeometry {
+  return withProjectedUV(g, UV_UNIT)
 }
 
 /** A thin bar between two points in the xy plane, at depth z */
@@ -115,45 +137,118 @@ export function roundedRectShape(x0: number, y0: number, x1: number, y1: number,
 
 // ---------------------------------------------------------------- fan parts (unit size, axis +z)
 
-/** Swept fan rotor, outer radius 0.9, hub depth 0.36, centered on z = 0 */
-export function fanRotorGeo(blades = 9): THREE.BufferGeometry {
-  return cachedGeo(`rotor|${blades}`, () => {
-    const parts: Part[] = []
-    const hub = new THREE.CylinderGeometry(0.3, 0.3, 0.36, 24)
-    hub.rotateX(Math.PI / 2)
-    parts.push([hub, new THREE.Matrix4()])
-    const cap = new THREE.CylinderGeometry(0.22, 0.27, 0.04, 24)
-    cap.rotateX(Math.PI / 2)
-    parts.push([cap, mat(0, 0, 0.19)])
+/**
+ * One fan blade as a thin solid: swept forward along the span, twisted (steep pitch at the
+ * root, flatter at the tip), cambered across the chord and thinner at its edges.
+ * Rotation is +z (counter-clockwise seen from the front); the leading edge sits at +theta.
+ */
+function bladeGeo(blades: number): THREE.BufferGeometry {
+  const NT = 7
+  const NC = 4
+  const spacing = (Math.PI * 2) / blades
+  type V = [number, number, number]
+  const top: V[][] = []
+  const bot: V[][] = []
+  for (let i = 0; i <= NT; i++) {
+    const t = i / NT
+    const r = lerp(0.27, 0.915, t)
+    const sweep = 0.42 * Math.pow(t, 1.5)
+    const halfW = spacing * lerp(0.34, 0.45, t)
+    const pitch = lerp(0.95, 0.48, t)
+    const chord = r * 2 * halfW
+    const thick = lerp(0.034, 0.02, t)
+    const rowT: V[] = []
+    const rowB: V[] = []
+    for (let j = 0; j <= NC; j++) {
+      const c = j / NC
+      const th = sweep + halfW * (1 - 2 * c)
+      const z = (0.5 - c) * chord * Math.sin(pitch) + 0.1 * chord * 4 * c * (1 - c)
+      const h = thick * (0.3 + 0.7 * Math.sin(Math.PI * c)) * 0.5
+      const x = r * Math.cos(th)
+      const y = r * Math.sin(th)
+      rowT.push([x, y, z + h])
+      rowB.push([x, y, z - h])
+    }
+    top.push(rowT)
+    bot.push(rowB)
+  }
+  const pos: number[] = []
+  const idx: number[] = []
+  const tri = (a: number, b: number, c: number, hint: V) => {
+    const p = (k: number) => [pos[k * 3], pos[k * 3 + 1], pos[k * 3 + 2]] as V
+    const A = p(a)
+    const B = p(b)
+    const C = p(c)
+    const u: V = [B[0] - A[0], B[1] - A[1], B[2] - A[2]]
+    const v: V = [C[0] - A[0], C[1] - A[1], C[2] - A[2]]
+    const n: V = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]]
+    if (n[0] * hint[0] + n[1] * hint[1] + n[2] * hint[2] < 0) idx.push(a, c, b)
+    else idx.push(a, b, c)
+  }
+  // a surface patch from a grid of points, with its own vertices (hard edge to its neighbours)
+  const patch = (grid: V[][], hint: (p: V) => V) => {
+    const base = pos.length / 3
+    const rows = grid.length
+    const cols = grid[0].length
+    for (const row of grid) for (const p of row) pos.push(p[0], p[1], p[2])
+    for (let i = 0; i < rows - 1; i++)
+      for (let j = 0; j < cols - 1; j++) {
+        const a = base + i * cols + j
+        const b = a + 1
+        const c = a + cols
+        const d = c + 1
+        const p = grid[i][j]
+        tri(a, c, b, hint(p))
+        tri(b, c, d, hint(p))
+      }
+  }
+  const radial = (p: V): V => {
+    const l = Math.hypot(p[0], p[1]) || 1
+    return [p[0] / l, p[1] / l, 0]
+  }
+  const tangent = (p: V, s: number): V => {
+    const l = Math.hypot(p[0], p[1]) || 1
+    return [(-p[1] / l) * s, (p[0] / l) * s, 0]
+  }
+  patch(top, () => [0, 0, 1])
+  patch(bot, () => [0, 0, -1])
+  // leading edge (c = 0), trailing edge (c = 1), tip (t = 1)
+  patch(
+    top.map((row, i) => [row[0], bot[i][0]]),
+    (p) => tangent(p, 1),
+  )
+  patch(
+    top.map((row, i) => [row[NC], bot[i][NC]]),
+    (p) => tangent(p, -1),
+  )
+  patch([top[NT], bot[NT]], (p) => radial(p))
+  const g = new THREE.BufferGeometry()
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3))
+  g.setIndex(idx)
+  g.computeVertexNormals()
+  return g
+}
 
-    // one curved, pitched blade
-    const shape = new THREE.Shape()
-    const P = (r: number, a: number) => [r * Math.cos(a), r * Math.sin(a)] as const
-    const steps = 8
-    let [x, y] = P(0.27, -0.32)
-    shape.moveTo(x, y)
-    for (let i = 1; i <= steps; i++) {
-      const t = i / steps
-      ;[x, y] = P(lerp(0.27, 0.9, t), lerp(-0.32, 0.12, t) + Math.sin(t * Math.PI) * 0.12)
-      shape.lineTo(x, y)
-    }
-    for (let i = 1; i <= 4; i++) {
-      ;[x, y] = P(0.9, lerp(0.12, 0.62, i / 4))
-      shape.lineTo(x, y)
-    }
-    for (let i = 1; i <= steps; i++) {
-      const t = 1 - i / steps
-      ;[x, y] = P(lerp(0.27, 0.9, t), lerp(0.22, 0.62, t) + Math.sin(t * Math.PI) * 0.08)
-      shape.lineTo(x, y)
-    }
-    const blade = new THREE.ExtrudeGeometry(shape, { depth: 0.035, bevelEnabled: false, curveSegments: 4 })
-    blade.translate(0, 0, -0.0175)
-    const axis = new THREE.Vector3(Math.cos(0.15), Math.sin(0.15), 0).normalize()
-    blade.applyMatrix4(new THREE.Matrix4().makeRotationAxis(axis, 0.42))
+/** Fan rotor: hub with a domed cap and label disc, curved twisted blades. Radius 0.915, depth 0.36 */
+export function fanRotorGeo(blades = 9): THREE.BufferGeometry {
+  return cachedGeo(`rotor2|${blades}`, () => {
+    const parts: Part[] = []
+    const hub = new THREE.CylinderGeometry(0.3, 0.3, 0.31, 36)
+    hub.rotateX(Math.PI / 2)
+    parts.push([hub, mat(0, 0, -0.025)])
+    // rounded front cap, slightly smaller than the hub, with a raised label disc
+    const cap = new THREE.CylinderGeometry(0.262, 0.3, 0.05, 36)
+    cap.rotateX(Math.PI / 2)
+    parts.push([cap, mat(0, 0, 0.155)])
+    const label = new THREE.CylinderGeometry(0.205, 0.215, 0.012, 36)
+    label.rotateX(Math.PI / 2)
+    parts.push([label, mat(0, 0, 0.186)])
+    const blade = bladeGeo(blades)
     for (let i = 0; i < blades; i++) parts.push([blade, mat(0, 0, 0, 0, 0, (i / blades) * Math.PI * 2)])
     const g = merge(parts)
     hub.dispose()
     cap.dispose()
+    label.dispose()
     blade.dispose()
     return g
   })
@@ -179,15 +274,18 @@ export function blowerRotorGeo(): THREE.BufferGeometry {
   })
 }
 
-/** Square case-fan frame with round opening, half width 1, depth 0.42 */
+/**
+ * Square case-fan frame with round opening, half width 1, depth 0.42: four stator struts and
+ * the motor hub on the back face, rubber corner pads front and back.
+ */
 export function fanFrameGeo(): THREE.BufferGeometry {
-  return cachedGeo('fanframe', () => {
+  return cachedGeo('fanframe2', () => {
     // bevel grows the outline by 0.015 and shrinks the opening to about 0.95
     const s = roundedRectShape(-0.985, -0.985, 0.985, 0.985, 0.16)
     const hole = new THREE.Path()
     hole.absarc(0, 0, 0.965, 0, Math.PI * 2, true)
     s.holes.push(hole)
-    const g = new THREE.ExtrudeGeometry(s, {
+    const shell = new THREE.ExtrudeGeometry(s, {
       depth: 0.36,
       bevelEnabled: true,
       bevelThickness: 0.03,
@@ -195,7 +293,59 @@ export function fanFrameGeo(): THREE.BufferGeometry {
       bevelSegments: 2,
       curveSegments: 28,
     })
-    g.translate(0, 0, -0.18)
+    shell.translate(0, 0, -0.18)
+    const parts: Part[] = [[shell, new THREE.Matrix4()]]
+    const motor = new THREE.CylinderGeometry(0.31, 0.31, 0.06, 32)
+    motor.rotateX(Math.PI / 2)
+    parts.push([motor, mat(0, 0, -0.18)])
+    for (let i = 0; i < 4; i++) {
+      const a = Math.PI / 4 + (i * Math.PI) / 2 + 0.12
+      const r = 0.64
+      parts.push([box(0.68, 0.06, 0.05), mat(Math.cos(a) * r, Math.sin(a) * r, -0.18, 0, 0, a + 0.12)])
+    }
+    // anti-vibration pads in the corners
+    for (const sx of [-1, 1]) for (const sy of [-1, 1]) for (const sz of [-1, 1]) {
+      parts.push([rbox(0.2, 0.2, 0.03, 0.012), mat(sx * 0.86, sy * 0.86, sz * 0.205)])
+    }
+    const g = merge(parts)
+    shell.dispose()
+    motor.dispose()
+    return g
+  })
+}
+
+/**
+ * Heatsink fin plate with baked ambient occlusion in vertex colors: bright at the open
+ * edges, darker deep in the stack. `axis` is the plate's thin direction.
+ * open: which edges face open air, as [ -a, +a, -b, +b ] weights for the two in-plane axes.
+ */
+export function finGeo(
+  axis: 'x' | 'z',
+  t: number,
+  w: number,
+  h: number,
+  open: [number, number, number, number],
+  floor = 0.22,
+): THREE.BufferGeometry {
+  return cachedGeo(`fin|${axis}|${k4(t)}|${k4(w)}|${k4(h)}|${open.join(',')}|${floor}`, () => {
+    // plate spans a (in-plane, first axis) by b (in-plane, second axis = y)
+    const g =
+      axis === 'x' ? new THREE.BoxGeometry(t, h, w, 1, 4, 2) : new THREE.BoxGeometry(w, h, t, 4, 5, 1)
+    const pos = g.attributes.position as THREE.BufferAttribute
+    const col = new Float32Array(pos.count * 3)
+    for (let i = 0; i < pos.count; i++) {
+      const a = (axis === 'x' ? pos.getZ(i) : pos.getX(i)) / w + 0.5
+      const b = pos.getY(i) / h + 0.5
+      const e = Math.max(
+        open[0] * Math.pow(1 - a, 3),
+        open[1] * Math.pow(a, 3),
+        open[2] * Math.pow(1 - b, 3),
+        open[3] * Math.pow(b, 3),
+      )
+      const v = floor + (1 - floor) * Math.min(1, e)
+      col[i * 3] = col[i * 3 + 1] = col[i * 3 + 2] = v
+    }
+    g.setAttribute('color', new THREE.BufferAttribute(col, 3))
     return g
   })
 }
@@ -297,6 +447,57 @@ export function mixHex(a: string, b: string, t: number): string {
   return '#' + new THREE.Color(a).lerp(new THREE.Color(b), t).getHexString()
 }
 
+// ---------------------------------------------------------------- baked contact shadows
+
+/**
+ * Soft contact shadows and corner occlusion as flat decals: each one is a 9-slice quad with a
+ * solid core and a soft border (corners round off through the falloff texture), with its own
+ * strength in vertex alpha. Many decals merge into one mesh, so they cost one draw call.
+ */
+export class ShadowDecals {
+  private pos: number[] = []
+  private uv: number[] = []
+  private col: number[] = []
+  private idx: number[] = []
+
+  /**
+   * Decal in the plane facing `axis`, centred at c. Core w x h, soft border s, strength 0..1.
+   * In-plane axes: facing z: (x, y). Facing y: (x, z). Facing x: (z, y).
+   */
+  add(axis: 'x' | 'y' | 'z', c: [number, number, number], w: number, h: number, s: number, strength: number) {
+    if (w < 0 || h < 0 || s <= 0 || strength <= 0) return this
+    const as = [-w / 2 - s, -w / 2, w / 2, w / 2 + s]
+    const bs = [-h / 2 - s, -h / 2, h / 2, h / 2 + s]
+    const ts = [0, 0.5, 0.5, 1]
+    const base = this.pos.length / 3
+    for (let j = 0; j < 4; j++)
+      for (let i = 0; i < 4; i++) {
+        const a = as[i]
+        const b = bs[j]
+        if (axis === 'z') this.pos.push(c[0] + a, c[1] + b, c[2])
+        else if (axis === 'y') this.pos.push(c[0] + a, c[1], c[2] + b)
+        else this.pos.push(c[0], c[1] + b, c[2] + a)
+        this.uv.push(ts[i], ts[j])
+        this.col.push(0, 0, 0, strength)
+      }
+    for (let j = 0; j < 3; j++)
+      for (let i = 0; i < 3; i++) {
+        const a = base + j * 4 + i
+        this.idx.push(a, a + 1, a + 4, a + 1, a + 5, a + 4)
+      }
+    return this
+  }
+
+  build(): THREE.BufferGeometry {
+    const g = new THREE.BufferGeometry()
+    g.setAttribute('position', new THREE.Float32BufferAttribute(this.pos, 3))
+    g.setAttribute('uv', new THREE.Float32BufferAttribute(this.uv, 2))
+    g.setAttribute('color', new THREE.Float32BufferAttribute(this.col, 4))
+    g.setIndex(this.idx)
+    return g
+  }
+}
+
 // ---------------------------------------------------------------- static materials
 
 const matCache = new Map<string, THREE.Material>()
@@ -309,48 +510,168 @@ function cm<T extends THREE.Material>(key: string, make: () => T): T {
   return m
 }
 
-const std = (color: string, metalness: number, roughness: number) =>
-  new THREE.MeshStandardMaterial({ color, metalness, roughness })
+// ---------------------------------------------------------------- surface finishes
+
+/** Shared texture clone with a repeat matching a physical tile size (GPU image is shared) */
+const repCache = new Map<string, THREE.Texture>()
+function repeated(t: THREE.Texture, tileMeters: number): THREE.Texture {
+  const key = `${t.uuid}|${tileMeters}`
+  let c = repCache.get(key)
+  if (!c) {
+    c = t.clone()
+    c.repeat.setScalar(UV_UNIT / tileMeters)
+    c.needsUpdate = true
+    repCache.set(key, c)
+  }
+  return c
+}
+
+export type Finish = 'smooth' | 'brushed' | 'grain' | 'fine'
+
+export interface Look {
+  color: string
+  metal: number
+  rough: number
+  /** micro surface: brushed streaks, bead blast grain, very fine grain (paint), or none */
+  finish?: Finish
+  /** normal map strength */
+  bump?: number
+  /** stretched highlights along the grain (brushed metal), needs a physical material */
+  aniso?: number
+  /** lacquer / gloss layer on top */
+  coat?: number
+  coatRough?: number
+  /** less environment light for parts that sit deep inside a case */
+  env?: number
+  vertexColors?: boolean
+}
+
+/**
+ * Apply a finish to an existing material. Meshes using a finish need world-scale UVs:
+ * merged geometry has them, shared geometry goes through P().
+ */
+export function applyFinish(m: THREE.MeshStandardMaterial, finish: Finish | undefined, bump?: number) {
+  if (finish === 'brushed') {
+    m.normalMap = repeated(brushedNormalTexture(), 0.06)
+    m.roughnessMap = repeated(brushedRoughTexture(), 0.06)
+    m.normalScale.setScalar(bump ?? 0.35)
+  } else if (finish === 'grain') {
+    m.normalMap = repeated(grainNormalTexture(), 0.016)
+    m.normalScale.setScalar(bump ?? 0.3)
+  } else if (finish === 'fine') {
+    m.normalMap = repeated(grainNormalTexture(), 0.006)
+    m.normalScale.setScalar(bump ?? 0.12)
+  }
+}
+
+/** Build a material from a look. Physical only when it needs anisotropy or a clear coat */
+export function makeMat(l: Look): THREE.MeshStandardMaterial {
+  const physical = (l.aniso ?? 0) > 0 || (l.coat ?? 0) > 0
+  const base = {
+    color: l.color,
+    metalness: l.metal,
+    roughness: l.rough,
+    envMapIntensity: l.env ?? 1,
+    vertexColors: !!l.vertexColors,
+  }
+  const m = physical
+    ? new THREE.MeshPhysicalMaterial({
+        ...base,
+        anisotropy: l.aniso ?? 0,
+        clearcoat: l.coat ?? 0,
+        clearcoatRoughness: l.coatRough ?? 0.08,
+      })
+    : new THREE.MeshStandardMaterial(base)
+  applyFinish(m, l.finish, l.bump)
+  return m
+}
+
+const look = (key: string, l: Look) => () => cm(key, () => makeMat(l))
+
+/**
+ * Glass that reads as glass without real transmission: the environment reflection (with Fresnel,
+ * so edges and grazing angles light up) is added at full strength, and whatever is behind is only
+ * dimmed by `darken`. A dark tint colour adds a faint cast. Cheap enough for phones.
+ */
+export function makeGlass({ tint = '#0a0f15', darken = 0.1, rough = 0.03, env = 2.2, ior = 1.5 } = {}) {
+  const m = new THREE.MeshPhysicalMaterial({
+    color: tint,
+    metalness: 0,
+    roughness: rough,
+    ior,
+    transparent: true,
+    opacity: darken,
+    depthWrite: false,
+    envMapIntensity: env,
+  })
+  m.blending = THREE.CustomBlending
+  m.blendEquation = THREE.AddEquation
+  m.blendSrc = THREE.OneFactor
+  m.blendDst = THREE.OneMinusSrcAlphaFactor
+  return m
+}
 
 export const M = {
-  pcb: () => cm('pcb', () => std('#121417', 0.25, 0.55)),
-  board: () => cm('board', () => std('#17191d', 0.35, 0.5)),
-  gold: () => cm('gold', () => std('#d9ad45', 1, 0.28)),
-  silver: () => cm('silver', () => std('#d2d5da', 1, 0.22)),
-  alu: () => cm('alu', () => std('#aeb3ba', 0.95, 0.32)),
-  nickel: () => cm('nickel', () => std('#a4a9b0', 1, 0.3)),
-  copper: () => cm('copper', () => std('#c27a46', 1, 0.28)),
-  darkMetal: () => cm('darkMetal', () => std('#1c1e22', 0.7, 0.42)),
-  graphite: () => cm('graphite', () => std('#2a2d32', 0.72, 0.38)),
-  black: () => cm('black', () => std('#0c0d0f', 0.1, 0.55)),
-  rubber: () => cm('rubber', () => std('#09090a', 0, 0.9)),
-  rotor: () => cm('rotor', () => std('#141518', 0.15, 0.42)),
-  keys: () => cm('keys', () => std('#111214', 0.05, 0.5)),
-  bezel: () => cm('bezel', () => std('#050506', 0.2, 0.12)),
+  /** solder mask: glossy, near black */
+  pcb: look('pcb', { color: '#0e1012', metal: 0, rough: 0.34, finish: 'fine', bump: 0.08 }),
+  board: look('board', { color: '#121417', metal: 0, rough: 0.38, finish: 'fine', bump: 0.08, env: 0.75 }),
+  /** PCIe edge contacts: gold pads on solder mask (texture), needs fingerUV geometry */
+  fingers: () =>
+    cm('fingers', () => {
+      const m = new THREE.MeshStandardMaterial({ color: '#ffffff', map: edgeContactTexture(), metalness: 0.85, roughness: 0.26 })
+      return m
+    }),
+  gold: look('gold', { color: '#e0b25a', metal: 1, rough: 0.24 }),
+  silver: look('silver', { color: '#d4d7dc', metal: 1, rough: 0.26, finish: 'brushed', bump: 0.3, env: 0.85 }),
+  /** slot covers, brackets: plated steel */
+  alu: look('alu', { color: '#b8bcc2', metal: 1, rough: 0.3, finish: 'brushed', bump: 0.3 }),
+  /** card I/O bracket: bright nickel plating, fine brushing */
+  bracket: look('bracket', { color: '#cfd3d8', metal: 1, rough: 0.24, finish: 'brushed', bump: 0.25 }),
+  /** heatsink fins with baked AO in vertex colours */
+  fin: look('fin', { color: '#aeb3ba', metal: 1, rough: 0.38, vertexColors: true }),
+  finDim: look('finDim', { color: '#8f949b', metal: 1, rough: 0.42, vertexColors: true, env: 0.6 }),
+  nickel: look('nickel', { color: '#b3b8bf', metal: 1, rough: 0.2 }),
+  copper: look('copper', { color: '#c8804c', metal: 1, rough: 0.24 }),
+  darkMetal: look('darkMetal', { color: '#3a3d42', metal: 1, rough: 0.42, finish: 'brushed', bump: 0.35 }),
+  graphite: look('graphite', { color: '#43464c', metal: 0.9, rough: 0.42, finish: 'grain', bump: 0.22 }),
+  black: look('black', { color: '#0e0f11', metal: 0, rough: 0.55, finish: 'grain', bump: 0.15 }),
+  /** screw heads, small fasteners */
+  screw: look('screw', { color: '#2a2c30', metal: 1, rough: 0.3 }),
+  rubber: look('rubber', { color: '#0a0a0b', metal: 0, rough: 0.9 }),
+  /** fan blades: satin moulded plastic */
+  rotor: look('rotor', { color: '#141518', metal: 0, rough: 0.42 }),
+  keys: look('keys', { color: '#16171a', metal: 0, rough: 0.52, finish: 'fine', bump: 0.25 }),
+  bezel: look('bezel', { color: '#050506', metal: 0, rough: 0.1 }),
   led: () => cm('led', () => new THREE.MeshBasicMaterial({ color: '#eaf6ff' })),
   /** satin anodised heatsink: bright enough to read on a dark board under a dark sky */
-  heatsink: () => cm('heatsink', () => std('#b7bcc4', 0.6, 0.36)),
+  heatsink: look('heatsink', { color: '#b4b9c1', metal: 0.9, rough: 0.34, finish: 'brushed', bump: 0.35, env: 0.85 }),
   /** case fan frame: dark but not black, so the square reads against the tray */
-  fanFrame: () => cm('fanFrame', () => std('#24272c', 0.25, 0.48)),
+  fanFrame: look('fanFrame', { color: '#1e2125', metal: 0, rough: 0.5, finish: 'grain', bump: 0.2 }),
   /** braided sleeve */
-  sleeve: () => cm('sleeve', () => std('#16171a', 0.15, 0.62)),
+  sleeve: look('sleeve', { color: '#17181b', metal: 0, rough: 0.62, finish: 'grain', bump: 0.45 }),
   /** in-tower heat pipe ends: dull so they stop reading as white arcs through the glass */
-  pipeDim: () => cm('pipeDim', () => std('#3f434a', 0.7, 0.5)),
+  pipeDim: look('pipeDim', { color: '#5a5f66', metal: 1, rough: 0.45, env: 0.6 }),
   /** glass edge print */
-  glassPrint: () => cm('glassPrint', () => std('#0d0e10', 0.1, 0.3)),
-  glass: () =>
+  glassPrint: look('glassPrint', { color: '#0b0c0e', metal: 0, rough: 0.3 }),
+  glass: () => cm('glass', () => makeGlass()),
+  /** screen cover glass: no darkening, just the reflection on top of the panel */
+  screenGlass: () => cm('screenGlass', () => makeGlass({ darken: 0, env: 1.2, rough: 0.02 })),
+  /** baked contact shadow decals (ShadowDecals): black, alpha from vertex alpha x soft falloff */
+  shadow: () =>
     cm(
-      'glass',
+      'shadow',
       () =>
-        new THREE.MeshPhysicalMaterial({
-          color: '#d6e6ff',
-          metalness: 0,
-          roughness: 0.04,
+        new THREE.MeshBasicMaterial({
+          color: '#000000',
+          vertexColors: true,
+          alphaMap: softFalloffTexture(),
           transparent: true,
-          opacity: 0.16,
-          clearcoat: 1,
-          clearcoatRoughness: 0.04,
           depthWrite: false,
+          side: THREE.DoubleSide,
+          polygonOffset: true,
+          polygonOffsetFactor: -2,
+          polygonOffsetUnits: -2,
+          toneMapped: false,
         }),
     ),
 }
@@ -358,12 +679,12 @@ export const M = {
 // ---------------------------------------------------------------- vendor looks
 
 export interface VendorLook {
-  shroud: string
-  shroudMetal: number
-  shroudRough: number
-  accent: string
-  accentMetal: number
-  accentRough: number
+  /** cooler shroud: anodised metal (brushed) or textured plastic (grain) */
+  shroud: Look
+  /** trim: frame, stripes */
+  accent: Look
+  /** metal backplate */
+  backplate: Look
   /** null = use cosmetics.accent */
   glow: string | null
   pipes: 'nickel' | 'copper'
@@ -371,52 +692,39 @@ export interface VendorLook {
 
 export const VENDOR_LOOK: Record<Vendor, VendorLook> = {
   nvidia: {
-    shroud: '#2c2f34',
-    shroudMetal: 0.8,
-    shroudRough: 0.34,
-    accent: '#d4d7dc',
-    accentMetal: 1,
-    accentRough: 0.2,
-    glow: '#6dff3c',
+    // dark gunmetal anodised aluminium body, bright machined frame
+    shroud: { color: '#70757d', metal: 1, rough: 0.38, finish: 'brushed', bump: 0.3 },
+    accent: { color: '#d3d6db', metal: 1, rough: 0.2, finish: 'brushed', bump: 0.22 },
+    backplate: { color: '#5e6269', metal: 1, rough: 0.38, finish: 'brushed', bump: 0.3 },
+    glow: '#f2f5ff',
     pipes: 'nickel',
   },
   amd: {
-    shroud: '#121214',
-    shroudMetal: 0.45,
-    shroudRough: 0.48,
-    accent: '#d3202b',
-    accentMetal: 0.4,
-    accentRough: 0.35,
+    // matte textured black shroud, red painted stripes
+    shroud: { color: '#151517', metal: 0.1, rough: 0.52, finish: 'grain', bump: 0.22 },
+    accent: { color: '#b51c26', metal: 0.3, rough: 0.32, coat: 0.6, coatRough: 0.15 },
+    backplate: { color: '#3e4146', metal: 1, rough: 0.44, finish: 'brushed', bump: 0.32 },
     glow: '#ff2a2a',
     pipes: 'copper',
   },
   intel: {
-    shroud: '#1b1e25',
-    shroudMetal: 0.6,
-    shroudRough: 0.4,
-    accent: '#2f7dff',
-    accentMetal: 0.5,
-    accentRough: 0.3,
+    shroud: { color: '#1b1d22', metal: 0.2, rough: 0.48, finish: 'grain', bump: 0.22 },
+    accent: { color: '#2f7dff', metal: 0.4, rough: 0.3, coat: 0.5 },
+    backplate: { color: '#3f4248', metal: 1, rough: 0.42, finish: 'brushed', bump: 0.3 },
     glow: '#3b8cff',
     pipes: 'nickel',
   },
   apple: {
-    shroud: '#3a3d42',
-    shroudMetal: 0.85,
-    shroudRough: 0.3,
-    accent: '#c9ccd1',
-    accentMetal: 1,
-    accentRough: 0.25,
+    shroud: { color: '#3a3d42', metal: 1, rough: 0.34, finish: 'grain', bump: 0.15 },
+    accent: { color: '#c9ccd1', metal: 1, rough: 0.25, finish: 'brushed', bump: 0.2 },
+    backplate: { color: '#2c2e32', metal: 1, rough: 0.4, finish: 'brushed', bump: 0.3 },
     glow: null,
     pipes: 'nickel',
   },
   other: {
-    shroud: '#383b41',
-    shroudMetal: 0.7,
-    shroudRough: 0.4,
-    accent: '#8f959d',
-    accentMetal: 0.9,
-    accentRough: 0.3,
+    shroud: { color: '#2f3237', metal: 0.25, rough: 0.5, finish: 'grain', bump: 0.22 },
+    accent: { color: '#9399a1', metal: 1, rough: 0.28, finish: 'brushed', bump: 0.25 },
+    backplate: { color: '#3f4248', metal: 1, rough: 0.42, finish: 'brushed', bump: 0.3 },
     glow: null,
     pipes: 'copper',
   },
@@ -424,11 +732,15 @@ export const VENDOR_LOOK: Record<Vendor, VendorLook> = {
 
 export function vendorShroudMat(v: Vendor) {
   const l = VENDOR_LOOK[v] ?? VENDOR_LOOK.other
-  return cm(`shroud|${v}`, () => std(l.shroud, l.shroudMetal, l.shroudRough))
+  return cm(`shroud|${v}`, () => makeMat(l.shroud))
 }
 export function vendorAccentMat(v: Vendor) {
   const l = VENDOR_LOOK[v] ?? VENDOR_LOOK.other
-  return cm(`accent|${v}`, () => std(l.accent, l.accentMetal, l.accentRough))
+  return cm(`accent|${v}`, () => makeMat(l.accent))
+}
+export function vendorBackplateMat(v: Vendor) {
+  const l = VENDOR_LOOK[v] ?? VENDOR_LOOK.other
+  return cm(`backplate|${v}`, () => makeMat(l.backplate))
 }
 
 /** Perceived brightness 0..1 of a hex color */

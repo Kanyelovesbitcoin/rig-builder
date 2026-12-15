@@ -6,7 +6,7 @@ import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
 import type { Cosmetics } from '../types'
 import { MountIn, StaticInstances, useGlow, useOwnedGeo, usePaint } from './anim'
-import { M, cylY, luminance, mat, merge, rbox, type Part } from './lib'
+import { M, P, cachedGeo, cylY, luminance, mat, merge, mixHex, rbox, roundedRectShape, type Part } from './lib'
 import { screenTexture } from './screen'
 
 interface Spec {
@@ -64,6 +64,28 @@ const ROWS: number[][] = [
 ]
 
 const KEY = 0.016
+const KEY_H = 0.0016
+
+/** Keycap: flat top, softly rounded corners, a small chamfer round the top edge. Centred, KEY x KEY_H x KEY */
+function keyGeo(): THREE.BufferGeometry {
+  return cachedGeo('laptopKey', () => {
+    const bev = 0.00035
+    const h = KEY / 2 - bev
+    const g = new THREE.ExtrudeGeometry(roundedRectShape(-h, -h, h, h, 0.0016), {
+      depth: KEY_H - bev,
+      bevelEnabled: true,
+      bevelThickness: bev,
+      bevelSize: bev,
+      bevelOffset: 0,
+      bevelSegments: 2,
+      curveSegments: 4,
+    })
+    // the bottom bevel is hidden in the key well: shift so the base sits at -KEY_H / 2
+    g.rotateX(-Math.PI / 2)
+    g.translate(0, -KEY_H / 2, 0)
+    return P(g)
+  })
+}
 
 function keyMatrices(s: Spec, zStart: number, y: number): THREE.Matrix4[] {
   const p = s.kbW / 15
@@ -93,7 +115,10 @@ export function Laptop({ mac, cosmetics }: { mac: boolean; cosmetics: Cosmetics 
   const zf = zc + Dp / 2
 
   const bodyColor = mac ? (luminance(cosmetics.caseColor) < 0.004 ? '#2e3034' : '#c5c8cd') : cosmetics.caseColor
-  const body = usePaint(bodyColor, mac ? 0.9 : 0.35, mac ? 0.3 : 0.42)
+  // bead-blasted aluminium (mac) or soft-touch textured shell (gaming)
+  const body = usePaint(bodyColor, mac ? 0.9 : 0.3, mac ? 0.34 : 0.46, mac ? { finish: 'fine', bump: 0.22 } : { finish: 'fine', bump: 0.3 })
+  // glass trackpad: same tone as the body, smoother
+  const pad = usePaint(mixHex(bodyColor, '#000000', 0.08), mac ? 0.75 : 0.2, mac ? 0.22 : 0.18)
   const glow = useGlow(cosmetics.accent, cosmetics.rgb && !mac, 1.8, 1.0)
 
   const kbZ = zb + (mac ? 0.016 : 0.019)
@@ -112,6 +137,7 @@ export function Laptop({ mac, cosmetics }: { mac: boolean; cosmetics: Cosmetics 
   const padW = mac ? 0.15 : 0.12
   const padD = mac ? 0.09 : 0.072
   const padGeo = rbox(padW, 0.0006, padD, 0.004)
+  const glassMat = M.screenGlass()
 
   // gaming: under-key glow + front light bar. mac: none
   const glowGeo = useOwnedGeo(() => {
@@ -157,10 +183,10 @@ export function Laptop({ mac, cosmetics }: { mac: boolean; cosmetics: Cosmetics 
 
   return (
     <MountIn from={[0, 0.06, 0]}>
-      <mesh geometry={rbox(W, tb, Dp, mac ? 0.0042 : 0.005, 3)} material={body} position={[0, tb / 2, zc]} />
+      <mesh geometry={P(rbox(W, tb, Dp, mac ? 0.0042 : 0.005, 3))} material={body} position={[0, tb / 2, zc]} />
       <mesh geometry={wellGeo} material={M.black()} />
-      <StaticInstances geo={rbox(KEY, 0.0016, KEY, 0.0022)} material={M.keys()} matrices={keyMats} />
-      <mesh geometry={padGeo} material={mac ? M.graphite() : M.bezel()} position={[0, tb + 0.0001, zf - 0.012 - padD / 2]} />
+      <StaticInstances geo={keyGeo()} material={M.keys()} matrices={keyMats} />
+      <mesh geometry={padGeo} material={mac ? pad : M.bezel()} position={[0, tb + 0.0001, zf - 0.012 - padD / 2]} />
       {!mac && <mesh geometry={glowGeo} material={glow} />}
       <StaticInstances geo={holeGeo} material={M.rubber()} matrices={holeMats} />
       {/* rubber feet */}
@@ -168,7 +194,7 @@ export function Laptop({ mac, cosmetics }: { mac: boolean; cosmetics: Cosmetics 
       <mesh geometry={rbox(W * 0.8, 0.0016, 0.006, 0.0008)} material={M.rubber()} position={[0, 0.0008, zf - 0.02]} />
 
       <group ref={lid} position={[0, tb, zb]} rotation={[Math.PI / 2, 0, 0]}>
-        <mesh geometry={rbox(W, Hl, tl, mac ? 0.0022 : 0.003, 3)} material={body} position={[0, Hl / 2, -tl / 2]} />
+        <mesh geometry={P(rbox(W, Hl, tl, mac ? 0.0022 : 0.003, 3))} material={body} position={[0, Hl / 2, -tl / 2]} />
         <mesh geometry={rbox(W - 0.002, Hl - 0.002, 0.0008, 0.0025)} material={M.bezel()} position={[0, Hl / 2, 0.0002]} />
         <mesh position={[0, bb + dispH / 2, 0.00075]} material={screenMat}>
           <planeGeometry args={[dispW, dispH]} />
@@ -176,6 +202,10 @@ export function Laptop({ mac, cosmetics }: { mac: boolean; cosmetics: Cosmetics 
         {mac && (
           <mesh geometry={rbox(0.032, 0.0065, 0.0004, 0.0018)} material={M.bezel()} position={[0, Hl - bt - 0.0028, 0.001]} />
         )}
+        {/* cover glass over bezel and panel: adds only the studio reflection */}
+        <mesh position={[0, Hl / 2, 0.0013]} material={glassMat} renderOrder={2}>
+          <planeGeometry args={[W - 0.003, Hl - 0.003]} />
+        </mesh>
         {!mac && (
           // lid accent line on the back cover
           <mesh geometry={rbox(W * 0.5, 0.0018, 0.0012, 0.0005)} material={glow} position={[0, Hl * 0.22, -tl - 0.0003]} />

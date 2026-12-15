@@ -3,7 +3,7 @@ import { useMemo } from 'react'
 import * as THREE from 'three'
 import type { Cosmetics } from '../types'
 import { MountIn, StaticInstances, useGlow, useOwnedGeo, usePaint } from './anim'
-import { M, clamp, cylY, cylZ, lerp, luminance, mat, merge, rbox, ringGeo, type Part } from './lib'
+import { M, P, clamp, cylY, cylZ, lerp, luminance, mat, merge, rbox, ringGeo, type Part } from './lib'
 
 // ---------------------------------------------------------------- mac desktop
 
@@ -17,7 +17,7 @@ export function MacDesktop({ ramGB, cosmetics }: { ramGB: number; cosmetics: Cos
   const [Wm, Hm] = macDesktopSize(ramGB)
   const studio = Hm > 0.075
   const alu = luminance(cosmetics.caseColor) < 0.004 ? '#2e3034' : '#c9ccd1'
-  const body = usePaint(alu, 0.92, 0.3)
+  const body = usePaint(alu, 0.92, 0.32, { finish: 'fine', bump: 0.2 })
   const led = useGlow(cosmetics.accent, cosmetics.rgb, 2.5, 0.9)
   const foot = 0.004
   const bodyH = Hm - foot
@@ -46,7 +46,7 @@ export function MacDesktop({ ramGB, cosmetics }: { ramGB: number; cosmetics: Cos
 
   return (
     <MountIn key={studio ? 'studio' : 'mini'} from={[0, 0.06, 0]}>
-      <mesh geometry={rbox(Wm, bodyH, Wm, Math.min(0.022, Hm * 0.24), 4)} material={body} position={[0, yc, 0]} />
+      <mesh geometry={P(rbox(Wm, bodyH, Wm, Math.min(0.022, Hm * 0.24), 4))} material={body} position={[0, yc, 0]} />
       <mesh geometry={portsGeo} material={M.black()} />
       <mesh
         geometry={cylZ(0.0011, 0.0008, 12)}
@@ -70,7 +70,7 @@ export function MiniPc({ ramGB, cosmetics }: { ramGB: number; cosmetics: Cosmeti
   const [W, Htot, D] = miniPcSize(ramGB)
   const foot = 0.003
   const H = Htot - foot
-  const body = usePaint(cosmetics.caseColor, 0.35, 0.4)
+  const body = usePaint(cosmetics.caseColor, 0.4, 0.38, { finish: 'fine', bump: 0.2 })
   const glow = useGlow(cosmetics.accent, cosmetics.rgb, 2.4)
 
   const darkGeo = useOwnedGeo(() => {
@@ -122,10 +122,10 @@ export function MiniPc({ ramGB, cosmetics }: { ramGB: number; cosmetics: Cosmeti
 
   return (
     <MountIn from={[0, 0.06, 0]}>
-      <mesh geometry={rbox(W, H, D, 0.009, 3)} material={body} position={[0, foot + H / 2, 0]} />
+      <mesh geometry={P(rbox(W, H, D, 0.009, 3))} material={body} position={[0, foot + H / 2, 0]} />
       <mesh geometry={darkGeo} material={M.black()} />
       {/* top inset panel */}
-      <mesh geometry={rbox(W - 0.014, 0.0012, D - 0.014, 0.005)} material={M.graphite()} position={[0, foot + H, 0]} />
+      <mesh geometry={P(rbox(W - 0.014, 0.0012, D - 0.014, 0.005))} material={M.graphite()} position={[0, foot + H, 0]} />
       <mesh geometry={glowGeo} material={glow} />
       <StaticInstances geo={cylY(0.0017, 0.0012, 8)} material={M.rubber()} matrices={holeMats} />
       <StaticInstances geo={rbox(0.0012, H * 0.5, 0.0028, 0.0005)} material={M.rubber()} matrices={slotMats} />

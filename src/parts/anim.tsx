@@ -3,6 +3,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, type ReactNode } from 'rea
 import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
 import { motion } from '../motion'
+import { applyFinish, type Finish } from './lib'
 
 const easeOutCubic = (t: number) => 1 - Math.pow(1 - t, 3)
 
@@ -360,15 +361,23 @@ export function useMeshMat(color: string, alphaMap: THREE.Texture): THREE.MeshSt
  * Emissive RGB material. Breathes slowly while `on`; fully dark when off.
  * One material per call site, disposed on unmount.
  */
-export function useGlow(color: string, on: boolean, base = 2.2, speed = 1.2): THREE.MeshStandardMaterial {
+export function useGlow(
+  color: string,
+  on: boolean,
+  base = 2.2,
+  speed = 1.2,
+  /** optional emissive falloff (frosted diffuser look); the geometry keeps its own UVs */
+  map?: THREE.Texture,
+): THREE.MeshStandardMaterial {
   const m = useMemo(
     () =>
       new THREE.MeshStandardMaterial({
         color: '#1a1b1e',
         metalness: 0,
-        roughness: 0.45,
+        roughness: 0.35,
         emissive: new THREE.Color(color),
         emissiveIntensity: 0,
+        emissiveMap: map ?? null,
       }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [],
@@ -376,10 +385,11 @@ export function useGlow(color: string, on: boolean, base = 2.2, speed = 1.2): TH
   useEffect(() => () => m.dispose(), [m])
   useEffect(() => {
     m.emissive.set(color)
-    if (on) m.color.set(color).multiplyScalar(0.35)
+    // lit diffuser when on, smoked dark plastic when off
+    if (on) m.color.set(color).multiplyScalar(map ? 0.55 : 0.35)
     else m.color.set('#1a1b1e')
     m.emissiveIntensity = on ? base : 0
-  }, [m, color, on, base])
+  }, [m, color, on, base, map])
   useFrame(({ clock }) => {
     if (!on) return
     if (motion.still) {
@@ -391,10 +401,31 @@ export function useGlow(color: string, on: boolean, base = 2.2, speed = 1.2): TH
   return m
 }
 
-/** Painted / anodised body material following a hex color */
-export function usePaint(color: string, metalness = 0.55, roughness = 0.38): THREE.MeshStandardMaterial {
+/**
+ * Painted / anodised body material following a hex color. `finish` adds micro surface detail
+ * (the mesh needs world-scale UVs: merged geometry or P()); `coat` adds a clear lacquer layer.
+ */
+export function usePaint(
+  color: string,
+  metalness = 0.55,
+  roughness = 0.38,
+  finish?: { finish?: Finish; bump?: number; coat?: number; coatRough?: number; aniso?: number; env?: number },
+): THREE.MeshStandardMaterial {
   const m = useMemo(
-    () => new THREE.MeshStandardMaterial({ color, metalness, roughness }),
+    () => {
+      const physical = (finish?.coat ?? 0) > 0 || (finish?.aniso ?? 0) > 0
+      const p = { color, metalness, roughness, envMapIntensity: finish?.env ?? 1 }
+      const out = physical
+        ? new THREE.MeshPhysicalMaterial({
+            ...p,
+            clearcoat: finish?.coat ?? 0,
+            clearcoatRoughness: finish?.coatRough ?? 0.1,
+            anisotropy: finish?.aniso ?? 0,
+          })
+        : new THREE.MeshStandardMaterial(p)
+      applyFinish(out, finish?.finish, finish?.bump)
+      return out
+    },
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [],
   )

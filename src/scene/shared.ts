@@ -46,12 +46,37 @@ export function cachedMat<T extends THREE.Material>(key: string, make: () => T):
 const std = (color: string, metalness: number, roughness: number, extra: THREE.MeshStandardMaterialParameters = {}) =>
   new THREE.MeshStandardMaterial({ color, metalness, roughness, ...extra })
 
+/**
+ * Glass without real transmission: the environment reflection (with Fresnel) is added at full
+ * strength and whatever is behind is only dimmed by `darken`, so it reads as glass on phones too.
+ */
+function studioGlass(tint: string, darken: number, env: number) {
+  const m = new THREE.MeshPhysicalMaterial({
+    color: tint,
+    metalness: 0,
+    roughness: 0.04,
+    ior: 1.5,
+    transparent: true,
+    opacity: darken,
+    envMapIntensity: env,
+    depthWrite: false,
+    side: THREE.DoubleSide,
+  })
+  m.blending = THREE.CustomBlending
+  m.blendEquation = THREE.AddEquation
+  m.blendSrc = THREE.OneFactor
+  m.blendDst = THREE.OneMinusSrcAlphaFactor
+  return m
+}
+
+// Dark parts are powder-coated or painted steel: dielectric, so they keep a soft white sheen
+// from the studio softboxes instead of turning into flat navy (dark metal reflects almost nothing).
 export const MAT = {
-  chassis: std('#17191d', 0.78, 0.36),
-  graphite: std('#262a31', 0.72, 0.42),
-  black: std('#0b0c0e', 0.45, 0.62),
-  satin: std('#121417', 0.6, 0.5),
-  rack: std('#14161a', 0.6, 0.48),
+  chassis: std('#1b1d22', 0.35, 0.4),
+  graphite: std('#2b2f36', 0.55, 0.42),
+  black: std('#0c0d0f', 0.1, 0.6),
+  satin: std('#15171a', 0.25, 0.46),
+  rack: std('#17191d', 0.15, 0.46),
   blank: std('#0a0b0d', 0.3, 0.8),
   fin: std('#8d949d', 1, 0.3),
   aluminum: std('#b9bfc7', 1, 0.24),
@@ -63,29 +88,9 @@ export const MAT = {
   cableYellow: std('#c99a1c', 0.1, 0.55),
   cableBlack: std('#121316', 0.1, 0.7),
   pipeSupply: std('#2b6fb8', 0.35, 0.45),
-  tray: std('#3a3f47', 0.85, 0.35),
-  glass: new THREE.MeshPhysicalMaterial({
-    color: '#a9c2da',
-    metalness: 0,
-    roughness: 0.05,
-    transparent: true,
-    opacity: 0.14,
-    clearcoat: 1,
-    clearcoatRoughness: 0.05,
-    envMapIntensity: 1.6,
-    depthWrite: false,
-    side: THREE.DoubleSide,
-  }),
-  containment: new THREE.MeshPhysicalMaterial({
-    color: '#9fb6cc',
-    metalness: 0.1,
-    roughness: 0.15,
-    transparent: true,
-    opacity: 0.12,
-    envMapIntensity: 1.2,
-    depthWrite: false,
-    side: THREE.DoubleSide,
-  }),
+  tray: std('#5a5f67', 0.9, 0.34),
+  glass: studioGlass('#0b1118', 0.16, 1.3),
+  containment: studioGlass('#0d141c', 0.1, 1.1),
 }
 
 /** Glowing accent material (RGB on) or a dark trim (RGB off). Cached by color */

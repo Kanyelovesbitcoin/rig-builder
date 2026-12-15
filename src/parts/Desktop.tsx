@@ -22,9 +22,11 @@ import {
   type FanSlot,
   type FanSpot,
 } from './anim'
-import { GpuCard, SLOT_PITCH, gpuMetrics, powerPlugCount } from './GpuModel'
+import { GpuCard, SLOT_PITCH, gpuMetrics, powerPlugCount, powerPlugXs, usesSixteenPin } from './GpuModel'
 import {
   M,
+  P,
+  ShadowDecals,
   box,
   cachedGeo,
   clamp,
@@ -32,6 +34,7 @@ import {
   cylZ,
   fanFrameGeo,
   fanRotorGeo,
+  finGeo,
   luminance,
   mat,
   merge,
@@ -252,12 +255,12 @@ function useCaseLook(caseColor: string) {
   const lum = luminance(caseColor)
   const dark = lum < 0.2
   return {
-    // anodised body: moderate metalness so it keeps its color under a dark sky
-    paint: usePaint(caseColor, dark ? 0.3 : 0.45, dark ? 0.5 : 0.36),
-    // lighter, shinier edge trim: keeps the silhouette visible even for a black case
-    trim: usePaint(mixHex(caseColor, '#ffffff', dark ? 0.3 : 0.2), 0.7, dark ? 0.3 : 0.26),
-    // powder-coated interior tray, always lighter than the parts on it
-    tray: usePaint(mixHex(caseColor, '#d6dae0', dark ? 0.42 : 0.5), 0.15, 0.62),
+    // powder-coated steel body: fine orange-peel grain under a thin satin sheen
+    paint: usePaint(caseColor, dark ? 0.25 : 0.3, dark ? 0.46 : 0.4, { finish: 'fine', bump: 0.2 }),
+    // brushed aluminium edge trim: keeps the silhouette visible even for a black case
+    trim: usePaint(mixHex(caseColor, '#ffffff', dark ? 0.3 : 0.2), 0.85, dark ? 0.3 : 0.28, { finish: 'brushed', bump: 0.25 }),
+    // matte powder-coated interior tray, a little lighter than the parts on it
+    tray: usePaint(mixHex(caseColor, dark ? '#c4c8ce' : '#2a2d33', dark ? 0.3 : 0.16), 0.1, 0.58, { finish: 'fine', bump: 0.16, env: 0.75 }),
     meshColor: mixHex(caseColor, '#000000', dark ? 0.2 : 0.42),
   }
 }
@@ -430,6 +433,37 @@ function Shell({ l, cosmetics, fans }: { l: Layout; cosmetics: Cosmetics; fans: 
 
   const slots = useMemo(() => caseFanSlots(l), [l])
 
+  // baked occlusion: soft dark bands in the inside corners where the tray meets the case
+  const shadowGeo = useOwnedGeo(() => {
+    const d = new ShadowDecals()
+    const zT = zt + 0.0015 + 0.0004
+    const x0 = -D / 2 + 0.0085
+    const x1 = xf - 0.001
+    const xm = (x0 + x1) / 2
+    const len = x1 - x0
+    const yTop = H - PANEL
+    const ym = (shroudTop + yTop) / 2
+    const zm = (zT + zIn) / 2
+    const zLen = zIn - zT
+    // on the tray, along the top panel, the basement top and the rear panel
+    d.add('z', [xm, yTop, zT], len, 0, 0.03, 0.5)
+    d.add('z', [xm, shroudTop, zT], len, 0, 0.026, 0.45)
+    d.add('z', [x0, ym, zT], 0, yTop - shroudTop, 0.026, 0.45)
+    // on the basement top, the top panel and the rear panel, along the tray
+    d.add('y', [xm, shroudTop + 0.0004, zT], len, 0, 0.03, 0.45)
+    d.add('y', [xm, yTop - 0.0004, zT], len, 0, 0.03, 0.4)
+    d.add('x', [x0 + 0.0004, ym, zT], 0, yTop - shroudTop, 0.03, 0.4)
+    // where the rear panel meets the basement and the top
+    d.add('x', [x0 + 0.0004, shroudTop, zm], zLen, 0, 0.022, 0.32)
+    d.add('x', [x0 + 0.0004, yTop, zm], zLen, 0, 0.022, 0.3)
+    d.add('y', [x0, shroudTop + 0.0004, zm], 0, zLen, 0.026, 0.32)
+    d.add('y', [x0, yTop - 0.0004, zm], 0, zLen, 0.026, 0.28)
+    // the PSU sitting on the basement floor (seen through the cable-side glass)
+    const pz0 = -W / 2 + GLASS_IN + 0.004
+    d.add('y', [l.xPsu - PSU_L / 2, floorY + PANEL + 0.0004, pz0 + PSU_D / 2], PSU_L, PSU_D, 0.012, 0.6)
+    return d.build()
+  }, [W, D, H, xf, zt, zIn, shroudTop, floorY, l.xPsu])
+
   const accLight = useRef<THREE.PointLight>(null)
   useFrame(({ clock }) => {
     const a = accLight.current
@@ -453,6 +487,7 @@ function Shell({ l, cosmetics, fans }: { l: Layout; cosmetics: Cosmetics; fans: 
       <mesh geometry={rearGeo} material={M.graphite()} />
       <mesh geometry={glowGeo} material={glow} />
       <mesh geometry={barGeo} material={barMat} />
+      <mesh geometry={shadowGeo} material={M.shadow()} renderOrder={1} />
       <FanSlots
         slots={slots}
         count={fans}
@@ -515,9 +550,43 @@ function Shell({ l, cosmetics, fans }: { l: Layout; cosmetics: Cosmetics; fans: 
 
 // ---------------------------------------------------------------- motherboard
 
-function Board({ l, cosmetics }: { l: Layout; cosmetics: Cosmetics }) {
+function Board({ l, cosmetics, cards }: { l: Layout; cosmetics: Cosmetics; cards: GpuVisual[] }) {
   const { xr, Bw, bb, bt, zb, cx, cy, x0, slot0Y, slotCount, slotIdx, shroudTop } = l
   const glow = useGlow(cosmetics.accent, cosmetics.rgb, 2.2)
+
+  // baked contact shadows: the board on its standoffs, cooler, RAM, and each card over the board
+  const cardSig = cards.map((g, i) => `${g.id}:${g.lengthMm}:${g.slots}:${slotIdx[i]}`).join('|')
+  const shadowGeo = useOwnedGeo(() => {
+    const d = new ShadowDecals()
+    const zT = l.zt + 0.0015 + 0.0005
+    const zB = zb + 0.0004
+    const Bh = bt - bb
+    d.add('z', [xr + Bw / 2, bb + Bh / 2, zT], Bw - 0.012, Bh - 0.012, 0.014, 0.6)
+    d.add('z', [cx, cy, zB], 0.05, 0.11, 0.024, 0.42)
+    const rx = l.ram.both ? cx : cx + 0.062 + 1.5 * 0.0095
+    const rw = l.ram.both ? 2 * (0.062 + 3 * 0.0095) : 3 * 0.0095
+    d.add('z', [rx, cy, zB], rw, 0.13, 0.01, 0.35)
+    const xbEnd = xr + Bw
+    cards.forEach((gpu, i) => {
+      const m = gpuMetrics(gpu)
+      const y = slot0Y - slotIdx[i] * SLOT_PITCH
+      const yLo = y - m.zFront - 0.012
+      const yHi = y - m.zBack
+      const xa = x0 + 0.01
+      const xb = Math.min(x0 + m.L, xbEnd - 0.006)
+      d.add('z', [(xa + xb) / 2, (yLo + yHi) / 2, zB], xb - xa, yHi - yLo, 0.012, 0.6)
+      // past the board's edge the card's shade falls on the tray
+      if (x0 + m.L > xbEnd + 0.01) d.add('z', [(xbEnd + x0 + m.L) / 2, (yLo + yHi) / 2 - 0.003, zT], x0 + m.L - xbEnd, yHi - yLo, 0.018, 0.45)
+      // the basement top under a card that hangs low over it
+      const gap = y - m.zFront - shroudTop
+      if (gap < 0.12) {
+        const zc = zb + 0.011 + m.Hs / 2
+        d.add('y', [x0 + m.L / 2, shroudTop + 0.0006, zc], m.L - 0.02, m.Hs - 0.02, 0.03, clamp(0.5 - gap * 3.5, 0.1, 0.45))
+      }
+    })
+    return d.build()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [xr, Bw, bb, bt, zb, cx, cy, x0, slot0Y, shroudTop, l.zt, l.ram.both, cardSig])
 
   // graphite bodies: VRM blocks, rear I/O shroud, chipset base
   const bodyGeo = useOwnedGeo(() => {
@@ -597,14 +666,15 @@ function Board({ l, cosmetics }: { l: Layout; cosmetics: Cosmetics }) {
   const Bh = bt - bb
   return (
     <group>
-      <mesh geometry={rbox(Bw, Bh, 0.0016, 0.0006)} material={M.board()} position={[xr + Bw / 2, bb + Bh / 2, zb - 0.0008]} />
+      <mesh geometry={P(rbox(Bw, Bh, 0.0016, 0.0006))} material={M.board()} position={[xr + Bw / 2, bb + Bh / 2, zb - 0.0008]} />
       <mesh geometry={bodyGeo} material={M.graphite()} />
       <mesh geometry={silverGeo} material={M.heatsink()} />
       <mesh geometry={darkGeo} material={M.black()} />
       <mesh geometry={glowGeo} material={glow} />
-      <StaticInstances geo={box(0.09, 0.0065, 0.011)} material={M.black()} matrices={slotMats} />
-      <StaticInstances geo={box(0.0915, 0.0074, 0.0034)} material={M.silver()} matrices={armorMats} />
-      <StaticInstances geo={box(0.0012, SLOT_PITCH - 0.0008, 0.118)} material={M.alu()} matrices={coverMats} />
+      <StaticInstances geo={P(box(0.09, 0.0065, 0.011))} material={M.black()} matrices={slotMats} />
+      <StaticInstances geo={P(box(0.0915, 0.0074, 0.0034))} material={M.silver()} matrices={armorMats} />
+      <StaticInstances geo={P(box(0.0012, SLOT_PITCH - 0.0008, 0.118))} material={M.alu()} matrices={coverMats} />
+      <mesh geometry={shadowGeo} material={M.shadow()} renderOrder={1} />
     </group>
   )
 }
@@ -643,7 +713,7 @@ function Cooler({ l, cosmetics }: { l: Layout; cosmetics: Cosmetics }) {
   const ringMat = useGlow(cosmetics.accent, cosmetics.rgb, 2.6, 1.2)
   return (
     <group>
-      <StaticInstances geo={box(0.052, 0.124, 0.0005)} material={M.alu()} matrices={finMats} />
+      <StaticInstances geo={finGeo('z', 0.0005, 0.052, 0.124, [0.75, 0.9, 0.6, 0.6], 0.3)} material={M.fin()} matrices={finMats} />
       <StaticInstances geo={cylZ(0.003, pipeLen, 10)} material={M.nickel()} matrices={pipeMats} />
       <mesh geometry={capGeo} material={M.graphite()} />
       <mesh geometry={glowGeo} material={glow} />
@@ -684,9 +754,9 @@ function Ram({ l, cosmetics }: { l: Layout; cosmetics: Cosmetics }) {
   const barMats = useMemo(() => used.map((x) => mat(x, cy, zb + 0.006 + h + 0.0016)), [used, cy, zb, h])
   return (
     <group>
-      <StaticInstances geo={box(0.0062, 0.142, 0.007)} material={M.black()} matrices={slotMats} />
+      <StaticInstances geo={P(box(0.0062, 0.142, 0.007))} material={M.black()} matrices={slotMats} />
       <StaticInstances
-        geo={rbox(t, 0.133, h, 0.0015)}
+        geo={P(rbox(t, 0.133, h, 0.0015))}
         material={ram.tall ? M.silver() : M.heatsink()}
         matrices={stickMats}
       />
@@ -862,7 +932,9 @@ function Cables({ l, cards }: { l: Layout; cards: GpuVisual[] }) {
  */
 function CardCable({ l, gpu, seat }: { l: Layout; gpu: GpuVisual; seat: V3 }) {
   const m = gpuMetrics(gpu)
-  const n = powerPlugCount(gpu)
+  const xs = powerPlugXs(gpu)
+  const n = xs.length
+  const fat = usesSixteenPin(gpu)
   const sx = seat[0]
   const sz = seat[2]
   const geo = useOwnedGeo(() => {
@@ -872,7 +944,7 @@ function CardCable({ l, gpu, seat }: { l: Layout; gpu: GpuVisual; seat: V3 }) {
     const plugTop = m.Hs + 0.0075
     const trayZ = l.zt - 0.0175 - sz
     for (let i = 0; i < n; i++) {
-      const px = m.L / 2 - 0.03 - i * 0.024
+      const px = xs[i]
       const rise = plugTop + 0.006 + i * 0.0052
       const lane = l.xLane + i * 0.0052 - sx
       strands.push(
@@ -883,13 +955,14 @@ function CardCable({ l, gpu, seat }: { l: Layout; gpu: GpuVisual; seat: V3 }) {
             [lane, y, rise],
             [lane, y, trayZ],
           ],
-          STRAND_R * 1.1,
+          STRAND_R * (fat ? 1.5 : 1.1),
           0.008,
         ),
       )
     }
     return mergeStrands(strands)
-  }, [n, m.L, m.Hs, l.zt, l.xLane, sx, sz])
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [xs.join(), fat, m.L, m.Hs, l.zt, l.xLane, sx, sz])
   return <mesh geometry={geo} material={M.sleeve()} />
 }
 
@@ -927,7 +1000,7 @@ export function Desktop({
         <Shell l={l} cosmetics={cosmetics} fans={fans} />
       </MountIn>
       <MountIn key={caseKey + 'b'} from={[0, 0.08, 0.04]} delay={0.1}>
-        <Board l={l} cosmetics={cosmetics} />
+        <Board l={l} cosmetics={cosmetics} cards={cards} />
       </MountIn>
       <MountIn key={caseKey + 'c'} from={[0, 0.07, 0.08]} delay={0.18}>
         <Cooler l={l} cosmetics={cosmetics} />
