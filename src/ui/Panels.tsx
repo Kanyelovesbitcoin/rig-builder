@@ -1,6 +1,6 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { LEVEL_ORDER, MODELS, tier } from '../logic/catalog'
-import { countGreat } from '../logic/fit'
+import { countGreat, fitModel } from '../logic/fit'
 import {
   derive,
   fmtGB,
@@ -15,6 +15,7 @@ import {
 import { BUDGETS, upgradePrompt } from '../logic/prompt'
 import { useStore } from '../store'
 import { setSpin, useSpin } from '../motion'
+import { buildCard } from '../share/card'
 
 // ---------- Level badge + ladder slider ----------
 
@@ -105,7 +106,22 @@ export function Loadout({ rig, d }: { rig: Rig; d: Derived }) {
   const set = useStore((s) => s.set)
   const setRam = useStore((s) => s.setRam)
   const setFans = useStore((s) => s.setFans)
-  if (rig.base !== 'desktop') return null
+  const setRamType = useStore((s) => s.setRamType)
+  const setBasalt = useStore((s) => s.setBasalt)
+  const basaltChip = d.basalt && (
+    <span className="part engine">
+      Basalt on
+      <button type="button" aria-label="Turn Basalt off" onClick={() => setBasalt(false)}>
+        ×
+      </button>
+    </span>
+  )
+  if (rig.base !== 'desktop')
+    return basaltChip ? (
+      <section className="loadout" aria-label="Parts">
+        {basaltChip}
+      </section>
+    ) : null
   const rams = [...new Set([8, 16, 32, 64, 128, 256, 512, rig.ramGB])].sort((a, b) => a - b)
   return (
     <section className="loadout" aria-label="Parts">
@@ -124,6 +140,14 @@ export function Loadout({ rig, d }: { rig: Rig; d: Derived }) {
           </option>
         ))}
       </select>
+      <span className="seg" role="group" aria-label="RAM type">
+        {(['ddr4', 'ddr5'] as const).map((t) => (
+          <button key={t} type="button" className={d.ramType === t ? 'on' : ''} aria-pressed={d.ramType === t} onClick={() => setRamType(t)}>
+            {t.toUpperCase()}
+          </button>
+        ))}
+      </span>
+      {basaltChip}
       <select className="part pick" aria-label="Case fans" value={rig.fans} onChange={(e) => setFans(Number(e.target.value))}>
         {[0, 1, 2, 3, 4, 5, 6, 7].map((n) => (
           <option key={n} value={n}>
@@ -151,7 +175,10 @@ export function Upgrades({ rig, d }: { rig: Rig; d: Derived }) {
   const set = useStore((s) => s.set)
   const cards = useMemo(() => {
     const base = countGreat(d)
-    return upgradesFor(rig).map((u) => ({ ...u, gain: countGreat(derive(u.apply(rig))) - base }))
+    return upgradesFor(rig).map((u) => {
+      const next = derive(u.apply(rig))
+      return { ...u, gain: countGreat(next) - base, faster: u.id === 'basalt' ? speedup(d, next) : 0 }
+    })
   }, [rig, d])
 
   return (
@@ -162,13 +189,29 @@ export function Upgrades({ rig, d }: { rig: Rig; d: Derived }) {
           <button type="button" key={u.id} className="card" onClick={() => set(u.apply)}>
             <span className="card-title">{u.title}</span>
             <span className="card-sub">{u.sub}</span>
-            {u.gain > 0 && <span className="card-gain">+{u.gain} models</span>}
+            {(u.gain > 0 || u.faster >= 1.5) && (
+              <span className="card-gain">
+                {[u.gain > 0 ? `+${u.gain} model${u.gain === 1 ? '' : 's'}` : '', u.faster >= 1.5 ? `up to ${Math.round(u.faster)}x faster` : ''].filter(Boolean).join(', ')}
+              </span>
+            )}
           </button>
         ))}
       </div>
       <UpgradePrompt rig={rig} d={d} />
     </section>
   )
+}
+
+/** Biggest speed jump among the models that run on both rigs (Basalt mostly speeds up the big MoE ones) */
+function speedup(before: Derived, after: Derived): number {
+  let best = 0
+  for (const m of MODELS) {
+    if (!m.basalt?.length) continue
+    const a = fitModel(m, before)
+    const b = fitModel(m, after)
+    if (a.tps && b.tps && a.verdict !== 'no' && b.verdict !== 'no') best = Math.max(best, b.tps / a.tps)
+  }
+  return best
 }
 
 function UpgradePrompt({ rig, d }: { rig: Rig; d: Derived }) {
@@ -225,23 +268,51 @@ function UpgradePrompt({ rig, d }: { rig: Rig; d: Derived }) {
 const CASES = ['#8d929b', '#17181c', '#e9eaee', '#5b1f2a', '#1d3a5f', '#4a4f3a']
 const GLOWS = ['#3d8bff', '#37e08b', '#ff3d6e', '#b56bff', '#ffb547', '#ffffff']
 
+/** The link without the protocol, for printing on the card */
+const shortLink = () => `${location.host}${location.pathname === '/' ? '' : location.pathname}`
+
 export function Looks({ rig }: { rig: Rig }) {
   const setCosmetics = useStore((s) => s.setCosmetics)
   const reset = useStore((s) => s.reset)
   const [copied, setCopied] = useState(false)
+  const [card, setCard] = useState<{ url: string; file: File } | null>(null)
+  const [busy, setBusy] = useState(false)
   const c = rig.cosmetics
+  const d = useMemo(() => derive(rig), [rig])
 
-  const share = async () => {
+  // a new rig means a new card
+  useEffect(() => setCard(null), [rig])
+  useEffect(() => () => void (card && URL.revokeObjectURL(card.url)), [card])
+
+  const make = async () => {
+    setBusy(true)
     try {
-      if (navigator.share && matchMedia('(pointer: coarse)').matches) {
-        await navigator.share({ title: 'My AI rig', url: location.href })
-      } else {
-        await navigator.clipboard.writeText(location.href)
-        setCopied(true)
-        setTimeout(() => setCopied(false), 1800)
-      }
+      const blob = await buildCard(rig, d, shortLink())
+      setCard({ url: URL.createObjectURL(blob), file: new File([blob], 'my-ai-rig.png', { type: 'image/png' }) })
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const canShareFile = !!card && typeof navigator.canShare === 'function' && navigator.canShare({ files: [card.file] })
+
+  const shareCard = async () => {
+    if (!card) return
+    try {
+      // some apps drop the url when there's a picture, so it goes in the text too
+      await navigator.share({ files: [card.file], title: 'My AI rig', text: `See what your computer can run ${location.href}`, url: location.href })
     } catch {
       /* cancelled */
+    }
+  }
+
+  const copyLink = async () => {
+    try {
+      await navigator.clipboard.writeText(location.href)
+      setCopied(true)
+      setTimeout(() => setCopied(false), 1800)
+    } catch {
+      /* clipboard blocked, the address bar has the same link */
     }
   }
 
@@ -276,14 +347,39 @@ export function Looks({ rig }: { rig: Rig }) {
           Off
         </button>
       </div>
-      <div className="actions">
-        <button type="button" className="btn" onClick={share}>
-          {copied ? 'Link copied' : 'Share my rig'}
-        </button>
-        <button type="button" className="btn ghost" onClick={reset}>
-          Start over
-        </button>
-      </div>
+      {card ? (
+        <div className="share">
+          <img src={card.url} width={1080} height={1920} alt={`Share card for ${d.title}: the rig, its memory and my top picks`} />
+          <div className="actions">
+            {canShareFile && (
+              <button type="button" className="btn" onClick={shareCard}>
+                Share
+              </button>
+            )}
+            <a className={canShareFile ? 'btn ghost' : 'btn'} href={card.url} download="my-ai-rig.png">
+              Save image
+            </a>
+            <button type="button" className="btn ghost" onClick={copyLink}>
+              {copied ? 'Link copied' : 'Copy link'}
+            </button>
+            <button type="button" className="btn ghost" onClick={() => setCard(null)}>
+              Done
+            </button>
+          </div>
+        </div>
+      ) : (
+        <div className="actions">
+          <button type="button" className="btn" onClick={make} disabled={busy}>
+            {busy ? 'Making your card' : 'Share my rig'}
+          </button>
+          <button type="button" className="btn ghost" onClick={reset}>
+            Start over
+          </button>
+        </div>
+      )}
+      <span className="sr-only" aria-live="polite">
+        {card ? 'Your share card is ready' : copied ? 'Link copied' : ''}
+      </span>
     </section>
   )
 }

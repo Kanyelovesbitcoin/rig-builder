@@ -14,6 +14,7 @@
   --faint: #868e9d;
   --accent: #3d8bff;
   --great: #37e08b;
+  --ram: #b4e35a;
   --slow: #ffb547;
   --no: #8d94a3;
   --on-accent: #05070a;
@@ -388,6 +389,11 @@ ol {
   border-radius: 7px;
   background: color-mix(in srgb, var(--panel-2) 85%, transparent);
   border: 1px solid var(--line-2);
+}
+
+.part.engine {
+  color: var(--accent);
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--line-2));
 }
 
 .part.plain {
@@ -798,6 +804,12 @@ ol {
   background: color-mix(in srgb, var(--great) 13%, transparent);
 }
 
+/* runs well, with part of it in system RAM: a yellower green than great, still clearly good */
+.verdict.ram {
+  color: var(--ram);
+  background: color-mix(in srgb, var(--ram) 13%, transparent);
+}
+
 .verdict.slow {
   color: var(--slow);
   background: color-mix(in srgb, var(--slow) 13%, transparent);
@@ -806,6 +818,10 @@ ol {
 .verdict.no {
   color: var(--no);
   background: color-mix(in srgb, var(--no) 14%, transparent);
+}
+
+.model-name em.new {
+  color: var(--accent);
 }
 
 .model.no .model-name {
@@ -897,6 +913,10 @@ ol {
 
 .pick-speed.slow {
   color: var(--slow);
+}
+
+.pick-speed.ram {
+  color: var(--ram);
 }
 
 .picks-hint {
@@ -991,6 +1011,58 @@ ol {
   font-size: var(--fs-xs);
   overflow-x: auto;
   white-space: nowrap;
+}
+
+.get code span {
+  display: block;
+}
+
+.get code span + span {
+  margin-top: 4px;
+}
+
+/* ---------- How I worked out the speed ---------- */
+
+.workings summary {
+  cursor: pointer;
+  width: fit-content;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  color: var(--accent);
+}
+
+.workings dl {
+  margin: 0 0 4px;
+  display: grid;
+  gap: 8px;
+  font-size: var(--fs-xs);
+}
+
+.workings dl div {
+  display: grid;
+  grid-template-columns: 6.5rem 1fr;
+  gap: 12px;
+}
+
+.workings dt {
+  color: var(--faint);
+}
+
+.workings dd {
+  margin: 0;
+  color: var(--dim);
+  line-height: 1.5;
+}
+
+.workings a {
+  color: var(--accent);
+}
+
+.fine a {
+  color: var(--accent);
 }
 
 .copy,
@@ -1096,6 +1168,43 @@ ol {
 
 .btn.ghost:hover {
   color: var(--text);
+}
+
+a.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+  font-size: var(--fs-sm);
+}
+
+.btn:disabled {
+  opacity: 0.6;
+}
+
+/* the finished share card, shown before it goes anywhere */
+.share {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.share img {
+  display: block;
+  width: min(100%, 220px);
+  height: auto;
+  aspect-ratio: 9 / 16;
+  align-self: center;
+  border-radius: 12px;
+  border: 1px solid var(--line-2);
+}
+
+.share .actions {
+  flex-wrap: wrap;
+}
+
+.share .actions .btn {
+  min-width: 7rem;
 }
 
 /* ---------- Phones and narrow windows ---------- */

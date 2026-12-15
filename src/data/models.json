@@ -11,15 +11,15 @@
     "variants": [
       {
         "quant": "Q4_K_M",
-        "sizeGB": 2
+        "sizeGB": 2.02
       },
       {
         "quant": "Q8_0",
-        "sizeGB": 3.4
+        "sizeGB": 3.42
       },
       {
         "quant": "fp16",
-        "sizeGB": 6.4
+        "sizeGB": 6.43
       }
     ],
     "ollama": "llama3.2:3b",
@@ -28,7 +28,8 @@
     "popularity": 4,
     "totalB": 3,
     "activeB": 3,
-    "quality": 2
+    "quality": 2,
+    "licence": "Llama 3.2"
   },
   {
     "id": "qwen-3-5-4b",
@@ -43,15 +44,15 @@
     "variants": [
       {
         "quant": "Q4_K_M",
-        "sizeGB": 3.3
+        "sizeGB": 2.74
       },
       {
         "quant": "Q8_0",
-        "sizeGB": 5.2
+        "sizeGB": 4.48
       },
       {
         "quant": "bf16",
-        "sizeGB": 9.3
+        "sizeGB": 8.42
       }
     ],
     "ollama": "qwen3.5:4b",
@@ -60,7 +61,8 @@
     "popularity": 4,
     "totalB": 4,
     "activeB": 4,
-    "quality": 3
+    "quality": 3,
+    "licence": "Apache-2.0"
   },
   {
     "id": "gemma-4-e4b",
@@ -75,15 +77,15 @@
     "variants": [
       {
         "quant": "Q4_K_M",
-        "sizeGB": 6.6
+        "sizeGB": 4.98
       },
       {
         "quant": "Q8_0",
-        "sizeGB": 9
+        "sizeGB": 8.19
       },
       {
         "quant": "bf16",
-        "sizeGB": 16
+        "sizeGB": 15.05
       }
     ],
     "ollama": "gemma4:e4b-it-q4_K_M",
@@ -92,7 +94,49 @@
     "popularity": 4,
     "totalB": 8,
     "activeB": 4.5,
-    "quality": 3
+    "quality": 2,
+    "licence": "Apache-2.0"
+  },
+  {
+    "id": "nemotron-3-5-bolt-e4b",
+    "name": "Nemotron 3.5 Bolt E4B",
+    "maker": "NVIDIA",
+    "params": "4B",
+    "use": [
+      "chat",
+      "vision"
+    ],
+    "released": "2026-10",
+    "variants": [
+      {
+        "quant": "UD-IQ3_XXS",
+        "sizeGB": 3.7
+      },
+      {
+        "quant": "UD-Q4_K_XL",
+        "sizeGB": 5.06
+      },
+      {
+        "quant": "UD-Q6_K_XL",
+        "sizeGB": 7.26
+      },
+      {
+        "quant": "UD-Q8_K_XL",
+        "sizeGB": 8.19
+      },
+      {
+        "quant": "bf16",
+        "sizeGB": 15.05
+      }
+    ],
+    "ollama": "nemotron-3.5-bolt:e4b",
+    "huggingface": "unsloth/NVIDIA-Nemotron-3.5-Bolt-E4B-GGUF",
+    "blurb": "NVIDIA tuned version of a small Gemma that runs on almost any computer and handles pictures too",
+    "popularity": 4,
+    "totalB": 8,
+    "activeB": 4,
+    "quality": 2,
+    "licence": "OpenMDW-1.1"
   },
   {
     "id": "llama-3-1-8b",
@@ -106,11 +150,11 @@
     "variants": [
       {
         "quant": "Q4_K_M",
-        "sizeGB": 4.9
+        "sizeGB": 4.92
       },
       {
         "quant": "Q8_0",
-        "sizeGB": 8.5
+        "sizeGB": 8.54
       },
       {
         "quant": "fp16",
@@ -123,7 +167,8 @@
     "popularity": 4,
     "totalB": 8,
     "activeB": 8,
-    "quality": 2
+    "quality": 2,
+    "licence": "Llama 3.1"
   },
   {
     "id": "qwen-3-5-9b",
@@ -139,15 +184,15 @@
     "variants": [
       {
         "quant": "Q4_K_M",
-        "sizeGB": 6.6
+        "sizeGB": 5.68
       },
       {
         "quant": "Q8_0",
-        "sizeGB": 10
+        "sizeGB": 9.53
       },
       {
         "quant": "bf16",
-        "sizeGB": 19
+        "sizeGB": 17.92
       }
     ],
     "ollama": "qwen3.5:9b",
@@ -156,7 +201,42 @@
     "popularity": 5,
     "totalB": 9,
     "activeB": 9,
-    "quality": 4
+    "quality": 4,
+    "licence": "Apache-2.0"
+  },
+  {
+    "id": "ornith-1-5-9b",
+    "name": "Ornith 1.5 9B",
+    "maker": "Ornith",
+    "params": "9B",
+    "use": [
+      "chat",
+      "code",
+      "vision"
+    ],
+    "released": "2026-08",
+    "variants": [
+      {
+        "quant": "Q4_K_M",
+        "sizeGB": 5.78
+      },
+      {
+        "quant": "Q8_0",
+        "sizeGB": 9.79
+      },
+      {
+        "quant": "bf16",
+        "sizeGB": 18.41
+      }
+    ],
+    "ollama": "ornith-1.5:9b",
+    "huggingface": "ornith-ai/Ornith-1.5-9B-GGUF",
+    "blurb": "A small coding helper that is easy to run on a normal graphics card and downloaded by millions",
+    "popularity": 5,
+    "totalB": 9,
+    "activeB": 9,
+    "quality": 4,
+    "licence": "MIT"
   },
   {
     "id": "gemma-4-12b",
@@ -170,16 +250,20 @@
     "released": "2026-05",
     "variants": [
       {
+        "quant": "QAT q4_0",
+        "sizeGB": 6.98
+      },
+      {
         "quant": "Q4_K_M",
-        "sizeGB": 8
+        "sizeGB": 7.12
       },
       {
         "quant": "Q8_0",
-        "sizeGB": 13
+        "sizeGB": 12.67
       },
       {
         "quant": "bf16",
-        "sizeGB": 24
+        "sizeGB": 23.83
       }
     ],
     "ollama": "gemma4:12b-it-q4_K_M",
@@ -188,7 +272,51 @@
     "popularity": 4,
     "totalB": 12,
     "activeB": 12,
-    "quality": 4
+    "quality": 2,
+    "licence": "Apache-2.0",
+    "basalt": [
+      {
+        "name": "F8",
+        "sizeGB": 14.4,
+        "loadedGB": 14.4,
+        "minVramGB": 12.4,
+        "minRamGB": 10,
+        "repo": "jesdga/Gemma-4-Basalt",
+        "file": "Gemma-4-12B-it-F8.basalt"
+      }
+    ]
+  },
+  {
+    "id": "minicpm-5-15b-a2-5b",
+    "name": "MiniCPM5 15B A2.5B",
+    "maker": "OpenBMB",
+    "params": "15B",
+    "use": [
+      "chat"
+    ],
+    "released": "2026-11",
+    "variants": [
+      {
+        "quant": "Q4_K_M",
+        "sizeGB": 9.12
+      },
+      {
+        "quant": "Q8_0",
+        "sizeGB": 15.97
+      },
+      {
+        "quant": "bf16",
+        "sizeGB": 30.03
+      }
+    ],
+    "huggingface": "openbmb/MiniCPM5-15B-A2.5B-GGUF",
+    "blurb": "Only a small part of it works at a time so it runs fast, the smartest small model you can run on almost any card",
+    "popularity": 3,
+    "totalB": 15,
+    "activeB": 2.5,
+    "quality": 3,
+    "sharedB": 1.1,
+    "licence": "Apache-2.0"
   },
   {
     "id": "qwen-3-8-27b",
@@ -203,16 +331,24 @@
     "released": "2026-08",
     "variants": [
       {
-        "quant": "Q4_K_M",
-        "sizeGB": 18
+        "quant": "UD-IQ3_S",
+        "sizeGB": 12.04
+      },
+      {
+        "quant": "UD-IQ4_XS",
+        "sizeGB": 14.35
+      },
+      {
+        "quant": "UD-Q4_K_M",
+        "sizeGB": 16.56
       },
       {
         "quant": "Q8_0",
-        "sizeGB": 30
+        "sizeGB": 29.05
       },
       {
         "quant": "bf16",
-        "sizeGB": 56
+        "sizeGB": 54.66
       }
     ],
     "ollama": "qwen3.8:27b-q4_K_M",
@@ -221,7 +357,59 @@
     "popularity": 5,
     "totalB": 27,
     "activeB": 27,
-    "quality": 6
+    "quality": 5,
+    "licence": "Apache-2.0",
+    "basalt": [
+      {
+        "name": "QUASAR NVFP4",
+        "sizeGB": 21.2,
+        "loadedGB": 19.8,
+        "minVramGB": 17.2,
+        "minRamGB": 11,
+        "repo": "jesdga/Qwen3.8-27B-Basalt",
+        "file": "Qwen3.8-27B-QUASAR-NVFP4.basalt"
+      }
+    ]
+  },
+  {
+    "id": "nanbeige-4-3-33b",
+    "name": "Nanbeige 4.3 33B",
+    "maker": "Nanbeige",
+    "params": "33B",
+    "use": [
+      "chat",
+      "reasoning"
+    ],
+    "released": "2026-10",
+    "variants": [
+      {
+        "quant": "IQ3_XXS",
+        "sizeGB": 14.49
+      },
+      {
+        "quant": "Q3_K_M",
+        "sizeGB": 15.92
+      },
+      {
+        "quant": "Q4_K_M",
+        "sizeGB": 20.79
+      },
+      {
+        "quant": "Q8_0",
+        "sizeGB": 35.2
+      },
+      {
+        "quant": "bf16",
+        "sizeGB": 66.24
+      }
+    ],
+    "huggingface": "bartowski/Nanbeige_Nanbeige4.3-33B-GGUF",
+    "blurb": "A big thinking model that scores right up there with the best of its size, but it is a tight squeeze on 16 gigs",
+    "popularity": 2,
+    "totalB": 33,
+    "activeB": 33,
+    "quality": 5,
+    "licence": "Apache-2.0"
   },
   {
     "id": "gemma-4-26b-a4b",
@@ -232,19 +420,19 @@
       "chat",
       "vision"
     ],
-    "released": "2026-03",
+    "released": "2026-04",
     "variants": [
       {
         "quant": "Q4_K_M",
-        "sizeGB": 18
+        "sizeGB": 16.95
       },
       {
         "quant": "Q8_0",
-        "sizeGB": 28
+        "sizeGB": 26.86
       },
       {
         "quant": "bf16",
-        "sizeGB": 52
+        "sizeGB": 50.51
       }
     ],
     "ollama": "gemma4:26b-a4b-it-q4_K_M",
@@ -253,7 +441,62 @@
     "popularity": 4,
     "totalB": 25.2,
     "activeB": 3.8,
-    "quality": 5
+    "quality": 2,
+    "sharedB": 2.4,
+    "licence": "Apache-2.0",
+    "basalt": [
+      {
+        "name": "NVFP4 F8",
+        "sizeGB": 18.4,
+        "loadedGB": 18.4,
+        "minVramGB": 16,
+        "minRamGB": 11,
+        "repo": "jesdga/Gemma-4-Basalt",
+        "file": "Gemma-4-26B-A4B-it-NVFP4-F8.basalt"
+      }
+    ]
+  },
+  {
+    "id": "lfm-2-5-24b-a2b",
+    "name": "LFM2.5 24B A2B",
+    "maker": "Liquid AI",
+    "params": "24B",
+    "use": [
+      "chat",
+      "reasoning"
+    ],
+    "released": "2026-10",
+    "variants": [
+      {
+        "quant": "UD-IQ3_XXS",
+        "sizeGB": 8.96
+      },
+      {
+        "quant": "UD-Q3_K_XL",
+        "sizeGB": 10.95
+      },
+      {
+        "quant": "UD-Q4_K_XL",
+        "sizeGB": 14.88
+      },
+      {
+        "quant": "Q8_0",
+        "sizeGB": 25.49
+      },
+      {
+        "quant": "bf16",
+        "sizeGB": 47.96
+      }
+    ],
+    "ollama": "lfm2.5:24b",
+    "huggingface": "unsloth/LFM2.5-24B-A2B-GGUF",
+    "blurb": "Built for fast private helpers that call tools, and it stays quick even on an ordinary gaming card",
+    "popularity": 4,
+    "totalB": 24,
+    "activeB": 2,
+    "quality": 3,
+    "sharedB": 1,
+    "licence": "LFM 1.0"
   },
   {
     "id": "gemma-4-31b",
@@ -265,19 +508,27 @@
       "vision",
       "reasoning"
     ],
-    "released": "2026-03",
+    "released": "2026-04",
     "variants": [
       {
+        "quant": "UD-IQ3_XXS",
+        "sizeGB": 11.84
+      },
+      {
+        "quant": "Q3_K_M",
+        "sizeGB": 14.74
+      },
+      {
         "quant": "Q4_K_M",
-        "sizeGB": 20
+        "sizeGB": 18.32
       },
       {
         "quant": "Q8_0",
-        "sizeGB": 34
+        "sizeGB": 32.64
       },
       {
         "quant": "bf16",
-        "sizeGB": 63
+        "sizeGB": 61.41
       }
     ],
     "ollama": "gemma4:31b-it-q4_K_M",
@@ -286,7 +537,19 @@
     "popularity": 5,
     "totalB": 30.7,
     "activeB": 30.7,
-    "quality": 6
+    "quality": 2,
+    "licence": "Apache-2.0",
+    "basalt": [
+      {
+        "name": "NVFP4 F8",
+        "sizeGB": 26.1,
+        "loadedGB": 26.1,
+        "minVramGB": 22.1,
+        "minRamGB": 12,
+        "repo": "jesdga/Gemma-4-Basalt",
+        "file": "Gemma-4-31B-it-NVFP4-F8.basalt"
+      }
+    ]
   },
   {
     "id": "qwen-3-6-35b-a3b",
@@ -302,15 +565,15 @@
     "variants": [
       {
         "quant": "Q4_K_M",
-        "sizeGB": 24
+        "sizeGB": 22.13
       },
       {
         "quant": "Q8_0",
-        "sizeGB": 39
+        "sizeGB": 36.9
       },
       {
         "quant": "bf16",
-        "sizeGB": 72
+        "sizeGB": 69.38
       }
     ],
     "ollama": "qwen3.6:35b-a3b-q4_K_M",
@@ -319,7 +582,55 @@
     "popularity": 4,
     "totalB": 35,
     "activeB": 3,
-    "quality": 5
+    "quality": 5,
+    "sharedB": 1.9,
+    "licence": "Apache-2.0",
+    "basalt": [
+      {
+        "name": "NVFP4",
+        "sizeGB": 22.6,
+        "loadedGB": 22.7,
+        "minVramGB": 22.7,
+        "minRamGB": 8,
+        "repo": "jesdga/Qwen3.6-35B-A3B-Basalt",
+        "file": "Qwen3.6-35B-A3B-NVFP4.basalt"
+      }
+    ]
+  },
+  {
+    "id": "ornith-1-5-35b-a3b",
+    "name": "Ornith 1.5 35B A3B",
+    "maker": "Ornith",
+    "params": "35B",
+    "use": [
+      "chat",
+      "code",
+      "vision"
+    ],
+    "released": "2026-08",
+    "variants": [
+      {
+        "quant": "Q4_K_M",
+        "sizeGB": 21.71
+      },
+      {
+        "quant": "Q8_0",
+        "sizeGB": 37.8
+      },
+      {
+        "quant": "bf16",
+        "sizeGB": 71.07
+      }
+    ],
+    "ollama": "ornith-1.5:35b",
+    "huggingface": "ornith-ai/Ornith-1.5-35B-A3B-GGUF",
+    "blurb": "A mid sized coding agent that only uses a few billion parts at a time so it keeps up on a 16 gig card",
+    "popularity": 4,
+    "totalB": 35,
+    "activeB": 3,
+    "quality": 5,
+    "sharedB": 1.9,
+    "licence": "MIT"
   },
   {
     "id": "qwen-4-35b-a3b",
@@ -336,15 +647,18 @@
     "variants": [
       {
         "quant": "Q4_K_M",
-        "sizeGB": 37
+        "sizeGB": 37,
+        "tableGB": 11.52
       },
       {
         "quant": "Q8_0",
-        "sizeGB": 60
+        "sizeGB": 60,
+        "tableGB": 21.76
       },
       {
         "quant": "bf16",
-        "sizeGB": 114
+        "sizeGB": 114,
+        "tableGB": 40.96
       }
     ],
     "ollama": "qwen4:35b-a3b-q4_K_M",
@@ -353,7 +667,102 @@
     "popularity": 5,
     "totalB": 35,
     "activeB": 3,
-    "quality": 6
+    "quality": 6,
+    "sharedB": 2.3,
+    "licence": "Apache-2.0",
+    "basalt": [
+      {
+        "name": "NVFP4",
+        "sizeGB": 34.4,
+        "loadedGB": 34.4,
+        "minVramGB": 16,
+        "minRamGB": 27,
+        "repo": "jesdga/Qwen4-35B-A3B-Basalt",
+        "file": "Qwen4-35B-A3B-NVFP4.basalt"
+      },
+      {
+        "name": "MXFP8",
+        "sizeGB": 61.9,
+        "loadedGB": 61.9,
+        "minVramGB": 16,
+        "minRamGB": 54,
+        "repo": "jesdga/Qwen4-35B-A3B-Basalt",
+        "file": "Qwen4-35B-A3B-MXFP8.basalt"
+      },
+      {
+        "name": "STQ 3.0 bit (16 GB cards)",
+        "sizeGB": 28.5,
+        "loadedGB": 28.5,
+        "minVramGB": 16,
+        "minRamGB": 15,
+        "repo": "florian862-art/Qwen4-35B-A3B-STQ-Basalt",
+        "file": "Qwen4-35B-A3B-STQ-3.000bpw-16GB.basalt",
+        "community": true
+      },
+      {
+        "name": "STQ 2.75 bit (12 GB cards)",
+        "sizeGB": 27.5,
+        "loadedGB": 27.5,
+        "minVramGB": 12,
+        "minRamGB": 15,
+        "repo": "florian862-art/Qwen4-35B-A3B-STQ-Basalt",
+        "file": "Qwen4-35B-A3B-STQ-2.750bpw-12GB.basalt",
+        "community": true
+      },
+      {
+        "name": "STQ 2.5 bit (8 GB cards)",
+        "sizeGB": 26.5,
+        "loadedGB": 26.5,
+        "minVramGB": 8,
+        "minRamGB": 15,
+        "repo": "florian862-art/Qwen4-35B-A3B-STQ-Basalt",
+        "file": "Qwen4-35B-A3B-STQ-2.500bpw-8GB.basalt",
+        "community": true
+      }
+    ]
+  },
+  {
+    "id": "inkling-2-mini",
+    "name": "Inkling 2 Mini",
+    "maker": "Thinking Machines",
+    "params": "26B",
+    "use": [
+      "chat",
+      "code",
+      "vision"
+    ],
+    "released": "2026-11",
+    "variants": [
+      {
+        "quant": "UD-IQ3_XXS",
+        "sizeGB": 11.66
+      },
+      {
+        "quant": "UD-Q3_K_XL",
+        "sizeGB": 13.63
+      },
+      {
+        "quant": "UD-IQ4_XS",
+        "sizeGB": 15.73
+      },
+      {
+        "quant": "UD-Q4_K_M",
+        "sizeGB": 16.61
+      },
+      {
+        "quant": "UD-Q8_K_XL",
+        "sizeGB": 22.87
+      }
+    ],
+    "ollama": "inkling-2-mini",
+    "huggingface": "unsloth/Inkling-2-Mini-GGUF",
+    "blurb": "The newest small model from Thinking Machines, quick and sharp, and it reads pictures too on a 16 gig card",
+    "popularity": 5,
+    "totalB": 26.4,
+    "activeB": 5.4,
+    "quality": 5,
+    "sharedB": 1.5,
+    "licence": "Apache-2.0"
   },
   {
     "id": "gpt-oss-20b",
@@ -368,11 +777,11 @@
     "variants": [
       {
         "quant": "Q4_K_M",
-        "sizeGB": 11.6
+        "sizeGB": 11.62
       },
       {
         "quant": "MXFP4",
-        "sizeGB": 14
+        "sizeGB": 13.8
       }
     ],
     "ollama": "gpt-oss:20b",
@@ -381,7 +790,9 @@
     "popularity": 5,
     "totalB": 21,
     "activeB": 3.6,
-    "quality": 4
+    "quality": 2,
+    "sharedB": 1.2,
+    "licence": "Apache-2.0"
   },
   {
     "id": "nemotron-3-5-lightning-30b",
@@ -397,7 +808,7 @@
     "variants": [
       {
         "quant": "Q4_K_M",
-        "sizeGB": 25
+        "sizeGB": 25.27
       },
       {
         "quant": "Q8_0",
@@ -405,16 +816,18 @@
       },
       {
         "quant": "bf16",
-        "sizeGB": 66
+        "sizeGB": 65.85
       }
     ],
     "ollama": "nemotron-3.5-lightning:30b-a3b-q4_K_M",
-    "huggingface": "ggml-org/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-GGUF",
+    "huggingface": "unsloth/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-GGUF",
     "blurb": "A speedy NVIDIA model built to run all day as your personal agent",
     "popularity": 3,
     "totalB": 30,
     "activeB": 3,
-    "quality": 5
+    "quality": 2,
+    "sharedB": 1.9,
+    "licence": "OpenMDW-1.1"
   },
   {
     "id": "llama-3-3-70b",
@@ -428,15 +841,15 @@
     "variants": [
       {
         "quant": "Q4_K_M",
-        "sizeGB": 43
+        "sizeGB": 42.52
       },
       {
         "quant": "Q8_0",
-        "sizeGB": 75
+        "sizeGB": 74.98
       },
       {
         "quant": "fp16",
-        "sizeGB": 141
+        "sizeGB": 141.12
       }
     ],
     "ollama": "llama3.3:70b",
@@ -445,7 +858,8 @@
     "popularity": 4,
     "totalB": 70,
     "activeB": 70,
-    "quality": 3
+    "quality": 3,
+    "licence": "Llama 3.3"
   },
   {
     "id": "llama-4-scout",
@@ -460,15 +874,15 @@
     "variants": [
       {
         "quant": "Q4_K_M",
-        "sizeGB": 67
+        "sizeGB": 65.36
       },
       {
         "quant": "Q8_0",
-        "sizeGB": 117
+        "sizeGB": 114.53
       },
       {
         "quant": "fp16",
-        "sizeGB": 217
+        "sizeGB": 215.56
       }
     ],
     "ollama": "llama4:scout",
@@ -477,7 +891,9 @@
     "popularity": 3,
     "totalB": 109,
     "activeB": 17,
-    "quality": 3
+    "quality": 3,
+    "sharedB": 10.1,
+    "licence": "Llama 4"
   },
   {
     "id": "gpt-oss-120b",
@@ -492,11 +908,11 @@
     "variants": [
       {
         "quant": "Q4_K_M",
-        "sizeGB": 62.8
+        "sizeGB": 62.77
       },
       {
         "quant": "MXFP4",
-        "sizeGB": 65
+        "sizeGB": 65.37
       }
     ],
     "ollama": "gpt-oss:120b",
@@ -505,7 +921,9 @@
     "popularity": 5,
     "totalB": 117,
     "activeB": 5.1,
-    "quality": 5
+    "quality": 2,
+    "sharedB": 1.5,
+    "licence": "Apache-2.0"
   },
   {
     "id": "qwen-3-5-122b-a10b",
@@ -521,15 +939,15 @@
     "variants": [
       {
         "quant": "Q4_K_M",
-        "sizeGB": 81
+        "sizeGB": 76.54
       },
       {
         "quant": "Q8_0",
-        "sizeGB": 129.9
+        "sizeGB": 129.87
       },
       {
         "quant": "bf16",
-        "sizeGB": 244.3
+        "sizeGB": 244.31
       }
     ],
     "ollama": "qwen3.5:122b-a10b-q4_K_M",
@@ -538,7 +956,9 @@
     "popularity": 4,
     "totalB": 122,
     "activeB": 10,
-    "quality": 5
+    "quality": 5,
+    "sharedB": 5.4,
+    "licence": "Apache-2.0"
   },
   {
     "id": "qwen-3-8-flash-next-125b",
@@ -553,16 +973,16 @@
     "released": "2026-08",
     "variants": [
       {
-        "quant": "Q4_K_M",
-        "sizeGB": 120
+        "quant": "UD-Q4_K_XL",
+        "sizeGB": 111.33
       },
       {
         "quant": "Q8_0",
-        "sizeGB": 189
+        "sizeGB": 188.23
       },
       {
         "quant": "bf16",
-        "sizeGB": 355
+        "sizeGB": 354.03
       }
     ],
     "ollama": "qwen3.8-flash-next:125b-a6b-q4_K_M",
@@ -571,7 +991,47 @@
     "popularity": 4,
     "totalB": 125,
     "activeB": 6,
-    "quality": 7
+    "quality": 6,
+    "sharedB": 4.3,
+    "licence": "Qwen Community 1.0",
+    "basalt": [
+      {
+        "name": "UD-IQ1_S",
+        "sizeGB": 70.4,
+        "loadedGB": 70.4,
+        "minVramGB": 16,
+        "minRamGB": 63,
+        "repo": "jesdga/Qwen3.8-Flash-Next-Basalt",
+        "file": "Qwen3.8-FN-UD-IQ1_S.basalt"
+      },
+      {
+        "name": "UD-IQ3_XXS",
+        "sizeGB": 87.6,
+        "loadedGB": 87.6,
+        "minVramGB": 16,
+        "minRamGB": 80,
+        "repo": "jesdga/Qwen3.8-Flash-Next-Basalt",
+        "file": "Qwen3.8-FN-UD-IQ3_XXS.basalt"
+      },
+      {
+        "name": "UD-Q4_K_XL",
+        "sizeGB": 114.6,
+        "loadedGB": 114.6,
+        "minVramGB": 16,
+        "minRamGB": 107,
+        "repo": "jesdga/Qwen3.8-Flash-Next-Basalt",
+        "file": "Qwen3.8-FN-UD-Q4_K_XL.basalt"
+      },
+      {
+        "name": "NVFP4 (DQ8)",
+        "sizeGB": 132.4,
+        "loadedGB": 132.4,
+        "minVramGB": 16,
+        "minRamGB": 125,
+        "repo": "jesdga/Qwen3.8-Flash-Next-Basalt",
+        "file": "Qwen3.8-FN-NVFP4-DQ8.basalt"
+      }
+    ]
   },
   {
     "id": "qwen-3-235b-a22b",
@@ -586,15 +1046,15 @@
     "variants": [
       {
         "quant": "Q4_K_M",
-        "sizeGB": 142
+        "sizeGB": 142.15
       },
       {
         "quant": "Q8_0",
-        "sizeGB": 250
+        "sizeGB": 249.94
       },
       {
         "quant": "fp16",
-        "sizeGB": 470
+        "sizeGB": 470.29
       }
     ],
     "ollama": "qwen3:235b",
@@ -603,7 +1063,9 @@
     "popularity": 3,
     "totalB": 235,
     "activeB": 22,
-    "quality": 5
+    "quality": 5,
+    "sharedB": 7.4,
+    "licence": "Apache-2.0"
   },
   {
     "id": "glm-5-3-flash",
@@ -620,15 +1082,15 @@
     "variants": [
       {
         "quant": "UD-IQ1_S",
-        "sizeGB": 93.1
+        "sizeGB": 93.09
       },
       {
         "quant": "UD-Q4_K_XL",
-        "sizeGB": 199.7
+        "sizeGB": 199.71
       },
       {
         "quant": "Q8_0",
-        "sizeGB": 341
+        "sizeGB": 340.98
       }
     ],
     "huggingface": "unsloth/GLM-5.3-Flash-GGUF",
@@ -636,7 +1098,9 @@
     "popularity": 5,
     "totalB": 320,
     "activeB": 18,
-    "quality": 7
+    "quality": 6,
+    "sharedB": 8.3,
+    "licence": "MIT"
   },
   {
     "id": "llama-3-1-405b",
@@ -667,7 +1131,8 @@
     "popularity": 3,
     "totalB": 405,
     "activeB": 405,
-    "quality": 3
+    "quality": 3,
+    "licence": "Llama 3.1"
   },
   {
     "id": "ornith-1-5-397b",
@@ -683,11 +1148,11 @@
     "variants": [
       {
         "quant": "Q4_K_M",
-        "sizeGB": 242
+        "sizeGB": 244.31
       },
       {
         "quant": "Q8_0",
-        "sizeGB": 428.5
+        "sizeGB": 428.52
       }
     ],
     "ollama": "ornith-1.5:397b",
@@ -696,7 +1161,9 @@
     "popularity": 3,
     "totalB": 397,
     "activeB": 17,
-    "quality": 8
+    "quality": 8,
+    "sharedB": 8.8,
+    "licence": "MIT"
   },
   {
     "id": "deepseek-v4-1-flash",
@@ -712,11 +1179,11 @@
     "variants": [
       {
         "quant": "UD-Q4_K_XL",
-        "sizeGB": 500.7
+        "sizeGB": 500.71
       },
       {
         "quant": "UD-Q8_K_XL",
-        "sizeGB": 508.4
+        "sizeGB": 508.38
       }
     ],
     "huggingface": "unsloth/DeepSeek-V4.1-Flash-1017-GGUF",
@@ -724,7 +1191,58 @@
     "popularity": 2,
     "totalB": 763,
     "activeB": 16,
-    "quality": 8
+    "quality": 7,
+    "sharedB": 7.6,
+    "licence": "MIT",
+    "basalt": [
+      {
+        "name": "UD-IQ1_M",
+        "sizeGB": 260,
+        "loadedGB": 260,
+        "minVramGB": 16,
+        "minRamGB": 252,
+        "repo": "jesdga/DeepSeek-V4.1-Flash-1017-Basalt",
+        "file": "DeepSeek-V4.1-Flash-1017-UD-IQ1_M.basalt"
+      },
+      {
+        "name": "UD-IQ2_XXS",
+        "sizeGB": 285,
+        "loadedGB": 285,
+        "minVramGB": 16,
+        "minRamGB": 277,
+        "repo": "jesdga/DeepSeek-V4.1-Flash-1017-Basalt",
+        "file": "DeepSeek-V4.1-Flash-1017-UD-IQ2_XXS.basalt"
+      },
+      {
+        "name": "NVFP4",
+        "sizeGB": 428,
+        "loadedGB": 428,
+        "minVramGB": 16,
+        "minRamGB": 320,
+        "repo": "jesdga/DeepSeek-V4.1-Flash-1017-Basalt",
+        "file": "DeepSeek-V4.1-Flash-1017-NVFP4.basalt"
+      },
+      {
+        "name": "STQ 1.75 bit",
+        "sizeGB": 272.8,
+        "loadedGB": 130,
+        "minVramGB": 16,
+        "minRamGB": 138,
+        "repo": "florian862-art/DeepSeek-V4.1-Flash-1017-STQ-Basalt",
+        "file": "DeepSeek-V4.1-Flash-1017-STQ-1.75bpw-Q8Trunk.basalt",
+        "community": true
+      },
+      {
+        "name": "STQ 2.14 bit",
+        "sizeGB": 299.3,
+        "loadedGB": 156.4,
+        "minVramGB": 16,
+        "minRamGB": 207,
+        "repo": "florian862-art/DeepSeek-V4.1-Flash-1017-STQ-Basalt",
+        "file": "DeepSeek-V4.1-Flash-1017-STQ-FullLoopCoda.basalt",
+        "community": true
+      }
+    ]
   },
   {
     "id": "deepseek-v4-1-flash-1214",
@@ -741,15 +1259,15 @@
     "variants": [
       {
         "quant": "UD-IQ1_S",
-        "sizeGB": 233
+        "sizeGB": 232.98
       },
       {
         "quant": "UD-Q4_K_XL",
-        "sizeGB": 506.9
+        "sizeGB": 506.85
       },
       {
         "quant": "Q8_0",
-        "sizeGB": 514.5
+        "sizeGB": 514.52
       }
     ],
     "ollama": "deepseek-v4.1-flash",
@@ -758,7 +1276,20 @@
     "popularity": 4,
     "totalB": 763,
     "activeB": 16,
-    "quality": 9
+    "quality": 7,
+    "sharedB": 7.6,
+    "licence": "MIT",
+    "basalt": [
+      {
+        "name": "UD-IQ1_M",
+        "sizeGB": 260,
+        "loadedGB": 260,
+        "minVramGB": 16,
+        "minRamGB": 252,
+        "repo": "jesdga/DeepSeek-V4.1-Flash-1214-Basalt",
+        "file": "DeepSeek-V4.1-Flash-1214-UD-IQ1_M.basalt"
+      }
+    ]
   },
   {
     "id": "glm-5-3",
@@ -774,15 +1305,15 @@
     "variants": [
       {
         "quant": "UD-IQ1_S",
-        "sizeGB": 216.7
+        "sizeGB": 216.72
       },
       {
         "quant": "UD-Q4_K_XL",
-        "sizeGB": 467.3
+        "sizeGB": 467.29
       },
       {
         "quant": "Q8_0",
-        "sizeGB": 801.4
+        "sizeGB": 801.36
       }
     ],
     "huggingface": "unsloth/GLM-5.3-GGUF",
@@ -790,7 +1321,9 @@
     "popularity": 3,
     "totalB": 753,
     "activeB": 40,
-    "quality": 9
+    "quality": 7,
+    "sharedB": 17.7,
+    "licence": "GLM-5.3 license"
   },
   {
     "id": "kimi-k3",
@@ -806,15 +1339,15 @@
     "variants": [
       {
         "quant": "UD-Q1_0",
-        "sizeGB": 466.4
+        "sizeGB": 466.37
       },
       {
         "quant": "UD-TQ1_0",
-        "sizeGB": 508.9
+        "sizeGB": 508.91
       },
       {
         "quant": "UD-Q4_K_XL",
-        "sizeGB": 1508.7
+        "sizeGB": 1508.67
       }
     ],
     "huggingface": "unsloth/Kimi-K3-GGUF",
@@ -822,7 +1355,9 @@
     "popularity": 3,
     "totalB": 2800,
     "activeB": 104,
-    "quality": 10
+    "quality": 7,
+    "sharedB": 55.6,
+    "licence": "Kimi K3 license"
   },
   {
     "id": "qwen-2-5-coder-7b",
@@ -836,7 +1371,7 @@
     "variants": [
       {
         "quant": "Q4_K_M",
-        "sizeGB": 4.7
+        "sizeGB": 4.68
       },
       {
         "quant": "Q8_0",
@@ -844,7 +1379,7 @@
       },
       {
         "quant": "fp16",
-        "sizeGB": 15
+        "sizeGB": 15.24
       }
     ],
     "ollama": "qwen2.5-coder:7b",
@@ -853,7 +1388,8 @@
     "popularity": 4,
     "totalB": 7,
     "activeB": 7,
-    "quality": 2
+    "quality": 2,
+    "licence": "Apache-2.0"
   },
   {
     "id": "qwen-3-coder-30b-a3b",
@@ -867,15 +1403,15 @@
     "variants": [
       {
         "quant": "Q4_K_M",
-        "sizeGB": 19
+        "sizeGB": 18.56
       },
       {
         "quant": "Q8_0",
-        "sizeGB": 32
+        "sizeGB": 32.48
       },
       {
         "quant": "fp16",
-        "sizeGB": 61
+        "sizeGB": 61.1
       }
     ],
     "ollama": "qwen3-coder:30b",
@@ -884,7 +1420,9 @@
     "popularity": 5,
     "totalB": 30.5,
     "activeB": 3.3,
-    "quality": 4
+    "quality": 4,
+    "sharedB": 1.2,
+    "licence": "Apache-2.0"
   },
   {
     "id": "devstral-small-2-24b",
@@ -898,16 +1436,20 @@
     "released": "2025-12",
     "variants": [
       {
+        "quant": "Q3_K_M",
+        "sizeGB": 11.47
+      },
+      {
         "quant": "Q4_K_M",
-        "sizeGB": 15
+        "sizeGB": 14.33
       },
       {
         "quant": "Q8_0",
-        "sizeGB": 26
+        "sizeGB": 25.06
       },
       {
         "quant": "fp16",
-        "sizeGB": 48
+        "sizeGB": 47.15
       }
     ],
     "ollama": "devstral-small-2:24b",
@@ -916,7 +1458,8 @@
     "popularity": 4,
     "totalB": 24,
     "activeB": 24,
-    "quality": 4
+    "quality": 4,
+    "licence": "Apache-2.0"
   },
   {
     "id": "laguna-xs-2-1",
@@ -931,15 +1474,11 @@
     "variants": [
       {
         "quant": "Q4_K_M",
-        "sizeGB": 20
-      },
-      {
-        "quant": "Q8_0",
-        "sizeGB": 36
+        "sizeGB": 20.27
       },
       {
         "quant": "bf16",
-        "sizeGB": 67
+        "sizeGB": 66.93
       }
     ],
     "ollama": "laguna-xs-2.1:q4_K_M",
@@ -948,7 +1487,9 @@
     "popularity": 3,
     "totalB": 33,
     "activeB": 3,
-    "quality": 5
+    "quality": 5,
+    "sharedB": 1.8,
+    "licence": "OpenMDW-1.1"
   },
   {
     "id": "qwen-3-coder-next-80b",
@@ -962,11 +1503,11 @@
     "variants": [
       {
         "quant": "Q4_K_M",
-        "sizeGB": 52
+        "sizeGB": 48.53
       },
       {
         "quant": "Q8_0",
-        "sizeGB": 85
+        "sizeGB": 84.81
       }
     ],
     "ollama": "qwen3-coder-next:q4_K_M",
@@ -975,7 +1516,9 @@
     "popularity": 4,
     "totalB": 80,
     "activeB": 3,
-    "quality": 7
+    "quality": 7,
+    "sharedB": 2.1,
+    "licence": "Apache-2.0"
   },
   {
     "id": "devstral-2-123b",
@@ -989,15 +1532,15 @@
     "variants": [
       {
         "quant": "Q4_K_M",
-        "sizeGB": 75
+        "sizeGB": 74.9
       },
       {
         "quant": "Q8_0",
-        "sizeGB": 133
+        "sizeGB": 132.85
       },
       {
         "quant": "fp16",
-        "sizeGB": 250
+        "sizeGB": 250.06
       }
     ],
     "ollama": "devstral-2:123b",
@@ -1006,7 +1549,8 @@
     "popularity": 3,
     "totalB": 123,
     "activeB": 123,
-    "quality": 6
+    "quality": 6,
+    "licence": "Modified MIT"
   },
   {
     "id": "qwen-3-coder-480b",
@@ -1020,15 +1564,15 @@
     "variants": [
       {
         "quant": "Q4_K_M",
-        "sizeGB": 290
+        "sizeGB": 290.06
       },
       {
         "quant": "Q8_0",
-        "sizeGB": 510
+        "sizeGB": 510.35
       },
       {
         "quant": "fp16",
-        "sizeGB": 960
+        "sizeGB": 960.44
       }
     ],
     "ollama": "qwen3-coder:480b",
@@ -1037,7 +1581,9 @@
     "popularity": 3,
     "totalB": 480,
     "activeB": 35,
-    "quality": 8
+    "quality": 8,
+    "sharedB": 11.1,
+    "licence": "Apache-2.0"
   },
   {
     "id": "deepseek-r1-8b",
@@ -1051,15 +1597,15 @@
     "variants": [
       {
         "quant": "Q4_K_M",
-        "sizeGB": 5.2
+        "sizeGB": 5.03
       },
       {
         "quant": "Q8_0",
-        "sizeGB": 8.9
+        "sizeGB": 8.71
       },
       {
         "quant": "fp16",
-        "sizeGB": 16
+        "sizeGB": 16.39
       }
     ],
     "ollama": "deepseek-r1:8b",
@@ -1068,7 +1614,8 @@
     "popularity": 4,
     "totalB": 8,
     "activeB": 8,
-    "quality": 4
+    "quality": 4,
+    "licence": "MIT"
   },
   {
     "id": "deepseek-r1-32b",
@@ -1081,16 +1628,20 @@
     "released": "2025-01",
     "variants": [
       {
+        "quant": "Q3_K_M",
+        "sizeGB": 15.94
+      },
+      {
         "quant": "Q4_K_M",
-        "sizeGB": 20
+        "sizeGB": 19.85
       },
       {
         "quant": "Q8_0",
-        "sizeGB": 35
+        "sizeGB": 34.82
       },
       {
         "quant": "fp16",
-        "sizeGB": 66
+        "sizeGB": 65.54
       }
     ],
     "ollama": "deepseek-r1:32b",
@@ -1099,7 +1650,8 @@
     "popularity": 4,
     "totalB": 32,
     "activeB": 32,
-    "quality": 4
+    "quality": 4,
+    "licence": "Apache-2.0"
   },
   {
     "id": "deepseek-r1-70b",
@@ -1113,15 +1665,15 @@
     "variants": [
       {
         "quant": "Q4_K_M",
-        "sizeGB": 43
+        "sizeGB": 42.52
       },
       {
         "quant": "Q8_0",
-        "sizeGB": 75
+        "sizeGB": 74.98
       },
       {
         "quant": "fp16",
-        "sizeGB": 141
+        "sizeGB": 141.12
       }
     ],
     "ollama": "deepseek-r1:70b",
@@ -1130,7 +1682,8 @@
     "popularity": 3,
     "totalB": 70,
     "activeB": 70,
-    "quality": 4
+    "quality": 4,
+    "licence": "Llama 3.3"
   },
   {
     "id": "deepseek-r1-671b",
@@ -1145,15 +1698,15 @@
     "variants": [
       {
         "quant": "Q4_K_M",
-        "sizeGB": 404
+        "sizeGB": 404.94
       },
       {
         "quant": "Q8_0",
-        "sizeGB": 713
+        "sizeGB": 713.29
       },
       {
         "quant": "fp16",
-        "sizeGB": 1300
+        "sizeGB": 1342.27
       }
     ],
     "ollama": "deepseek-r1:671b",
@@ -1162,7 +1715,9 @@
     "popularity": 4,
     "totalB": 671,
     "activeB": 37,
-    "quality": 7
+    "quality": 7,
+    "sharedB": 16.2,
+    "licence": "MIT"
   },
   {
     "id": "phi-4-reasoning-14b",
@@ -1176,15 +1731,15 @@
     "variants": [
       {
         "quant": "Q4_K_M",
-        "sizeGB": 11
+        "sizeGB": 9.05
       },
       {
         "quant": "Q8_0",
-        "sizeGB": 17
+        "sizeGB": 15.58
       },
       {
         "quant": "fp16",
-        "sizeGB": 29
+        "sizeGB": 29.32
       }
     ],
     "ollama": "phi4-reasoning:14b",
@@ -1193,7 +1748,8 @@
     "popularity": 2,
     "totalB": 14,
     "activeB": 14,
-    "quality": 3
+    "quality": 3,
+    "licence": "MIT"
   },
   {
     "id": "moondream-2",
@@ -1215,7 +1771,7 @@
       },
       {
         "quant": "fp16",
-        "sizeGB": 3.7
+        "sizeGB": 3.85
       }
     ],
     "ollama": "moondream:1.8b",
@@ -1224,7 +1780,8 @@
     "popularity": 3,
     "totalB": 1.8,
     "activeB": 1.8,
-    "quality": 2
+    "quality": 2,
+    "licence": "Apache-2.0"
   },
   {
     "id": "minicpm-v-4-6",
@@ -1238,15 +1795,15 @@
     "variants": [
       {
         "quant": "Q4_K_M",
-        "sizeGB": 1.6
+        "sizeGB": 1.64
       },
       {
         "quant": "Q8_0",
-        "sizeGB": 1.9
+        "sizeGB": 1.92
       },
       {
         "quant": "f16",
-        "sizeGB": 2.6
+        "sizeGB": 2.63
       }
     ],
     "ollama": "minicpm-v4.6:1b",
@@ -1255,7 +1812,8 @@
     "popularity": 2,
     "totalB": 1,
     "activeB": 1,
-    "quality": 3
+    "quality": 3,
+    "licence": "Apache-2.0"
   },
   {
     "id": "qwen-3-vl-8b",
@@ -1270,15 +1828,15 @@
     "variants": [
       {
         "quant": "Q4_K_M",
-        "sizeGB": 6.2
+        "sizeGB": 6.19
       },
       {
         "quant": "Q8_0",
-        "sizeGB": 9.9
+        "sizeGB": 9.87
       },
       {
         "quant": "bf16",
-        "sizeGB": 18
+        "sizeGB": 17.55
       }
     ],
     "ollama": "qwen3-vl:8b",
@@ -1287,7 +1845,8 @@
     "popularity": 4,
     "totalB": 8,
     "activeB": 8,
-    "quality": 5
+    "quality": 5,
+    "licence": "Apache-2.0"
   },
   {
     "id": "llama-3-2-vision-11b",
@@ -1309,7 +1868,7 @@
       },
       {
         "quant": "fp16",
-        "sizeGB": 21
+        "sizeGB": 21.34
       }
     ],
     "ollama": "llama3.2-vision:11b",
@@ -1318,7 +1877,8 @@
     "popularity": 3,
     "totalB": 11,
     "activeB": 11,
-    "quality": 3
+    "quality": 3,
+    "licence": "Llama 3.2"
   },
   {
     "id": "qwen-3-vl-32b",
@@ -1332,16 +1892,20 @@
     "released": "2025-10",
     "variants": [
       {
+        "quant": "UD-IQ3_XXS",
+        "sizeGB": 14.17
+      },
+      {
         "quant": "Q4_K_M",
-        "sizeGB": 21
+        "sizeGB": 20.96
       },
       {
         "quant": "Q8_0",
-        "sizeGB": 36
+        "sizeGB": 36.02
       },
       {
         "quant": "bf16",
-        "sizeGB": 67
+        "sizeGB": 66.73
       }
     ],
     "ollama": "qwen3-vl:32b",
@@ -1350,7 +1914,8 @@
     "popularity": 3,
     "totalB": 32,
     "activeB": 32,
-    "quality": 6
+    "quality": 6,
+    "licence": "Apache-2.0"
   },
   {
     "id": "stable-diffusion-3-5-large",
@@ -1372,7 +1937,7 @@
       },
       {
         "quant": "fp16",
-        "sizeGB": 16.46
+        "sizeGB": 16.29
       }
     ],
     "huggingface": "city96/stable-diffusion-3.5-large-gguf",
@@ -1380,7 +1945,8 @@
     "popularity": 3,
     "totalB": 8,
     "activeB": 8,
-    "quality": 2
+    "quality": 2,
+    "licence": "Stability AI Community"
   },
   {
     "id": "z-image-turbo",
@@ -1410,7 +1976,39 @@
     "popularity": 5,
     "totalB": 6,
     "activeB": 6,
-    "quality": 5
+    "quality": 6,
+    "licence": "Apache-2.0"
+  },
+  {
+    "id": "moss-image-sft",
+    "name": "MOSS-Image SFT",
+    "maker": "OpenMOSS",
+    "params": "5B",
+    "use": [
+      "image"
+    ],
+    "released": "2026-10",
+    "variants": [
+      {
+        "quant": "Q4_K_M",
+        "sizeGB": 3.2
+      },
+      {
+        "quant": "Q8_0",
+        "sizeGB": 5.48
+      },
+      {
+        "quant": "bf16",
+        "sizeGB": 10.17
+      }
+    ],
+    "huggingface": "unsloth/MOSS-Image-SFT-GGUF",
+    "blurb": "A small open image maker that is easy to run even on a modest graphics card",
+    "popularity": 3,
+    "totalB": 5.1,
+    "activeB": 5.1,
+    "quality": 7,
+    "licence": "Apache-2.0"
   },
   {
     "id": "flux-3-klein",
@@ -1440,7 +2038,8 @@
     "popularity": 4,
     "totalB": 5.6,
     "activeB": 5.6,
-    "quality": 9
+    "quality": 9,
+    "licence": "FLUX Kommunity"
   },
   {
     "id": "flux-1-dev",
@@ -1470,7 +2069,8 @@
     "popularity": 4,
     "totalB": 12,
     "activeB": 12,
-    "quality": 3
+    "quality": 3,
+    "licence": "non-commercial"
   },
   {
     "id": "flux-2-klein-9b",
@@ -1500,7 +2100,8 @@
     "popularity": 4,
     "totalB": 9,
     "activeB": 9,
-    "quality": 5
+    "quality": 6,
+    "licence": "non-commercial"
   },
   {
     "id": "ideogram-4-6-dev",
@@ -1528,7 +2129,8 @@
     "huggingface": "Abiray/Ideogram-4.6-dev-GGUF",
     "blurb": "Brand new and great at putting clean readable text inside pictures",
     "popularity": 3,
-    "quality": 8
+    "quality": 8,
+    "licence": "non-commercial"
   },
   {
     "id": "qwen-image-2-1",
@@ -1558,7 +2160,39 @@
     "popularity": 5,
     "totalB": 7,
     "activeB": 7,
-    "quality": 9
+    "quality": 9,
+    "licence": "Qwen Research"
+  },
+  {
+    "id": "qwen-image-2-1-turbo",
+    "name": "Qwen-Image 2.1 Turbo",
+    "maker": "Alibaba",
+    "params": "7B",
+    "use": [
+      "image"
+    ],
+    "released": "2026-10",
+    "variants": [
+      {
+        "quant": "Q4_K_M",
+        "sizeGB": 4.2
+      },
+      {
+        "quant": "Q8_0",
+        "sizeGB": 7.64
+      },
+      {
+        "quant": "fp16",
+        "sizeGB": 14.23
+      }
+    ],
+    "huggingface": "unsloth/Qwen-Image-2.1-Turbo-GGUF",
+    "blurb": "The fast version of Qwen Image, makes a picture in just a few steps on a normal gaming card",
+    "popularity": 4,
+    "totalB": 7,
+    "activeB": 7,
+    "quality": 8,
+    "licence": "Qwen Research"
   },
   {
     "id": "krea-2-turbo",
@@ -1588,7 +2222,8 @@
     "popularity": 3,
     "totalB": 12,
     "activeB": 12,
-    "quality": 7
+    "quality": 7,
+    "licence": "Krea 2 Community"
   },
   {
     "id": "flux-2-dev",
@@ -1600,6 +2235,10 @@
     ],
     "released": "2025-11",
     "variants": [
+      {
+        "quant": "Q3_K_M",
+        "sizeGB": 15.83
+      },
       {
         "quant": "Q4_K_M",
         "sizeGB": 19.96
@@ -1618,7 +2257,8 @@
     "popularity": 4,
     "totalB": 32,
     "activeB": 32,
-    "quality": 7
+    "quality": 8,
+    "licence": "non-commercial"
   },
   {
     "id": "minimax-h3-image",
@@ -1646,7 +2286,8 @@
     "huggingface": "Hearthscale/MiniMax-H3-Image-GGUF",
     "blurb": "A huge new image model that rivals the paid ones",
     "popularity": 3,
-    "quality": 10
+    "quality": 9,
+    "licence": "MiniMax H3 Community"
   },
   {
     "id": "wan-2-2-ti2v-5b",
@@ -1676,7 +2317,8 @@
     "popularity": 4,
     "totalB": 5,
     "activeB": 5,
-    "quality": 3
+    "quality": 3,
+    "licence": "Apache-2.0"
   },
   {
     "id": "hunyuanvideo-1-5",
@@ -1702,18 +2344,27 @@
     "popularity": 3,
     "totalB": 8.3,
     "activeB": 8.3,
-    "quality": 4
+    "quality": 4,
+    "licence": "Tencent Hunyuan Community"
   },
   {
     "id": "ltx-2-5-22b",
     "name": "LTX-2.5 22B",
     "maker": "Lightricks",
-    "params": "22B",
+    "params": "21B",
     "use": [
       "video"
     ],
     "released": "2026-07",
     "variants": [
+      {
+        "quant": "Q2_K",
+        "sizeGB": 8.46
+      },
+      {
+        "quant": "Q3_K_M",
+        "sizeGB": 11.3
+      },
       {
         "quant": "Q4_K_M",
         "sizeGB": 13.58
@@ -1730,9 +2381,10 @@
     "huggingface": "unsloth/LTX-2.5-GGUF",
     "blurb": "Video with sound made right on your PC, one of the most talked about",
     "popularity": 5,
-    "totalB": 22,
-    "activeB": 22,
-    "quality": 6
+    "totalB": 21,
+    "activeB": 21,
+    "quality": 4,
+    "licence": "LTX-2 Community"
   },
   {
     "id": "wan-2-2-14b",
@@ -1766,7 +2418,8 @@
     "popularity": 4,
     "totalB": 27,
     "activeB": 14,
-    "quality": 5
+    "quality": 5,
+    "licence": "Apache-2.0"
   },
   {
     "id": "minimax-h3-video",
@@ -1798,7 +2451,8 @@
     "huggingface": "unsloth/MiniMax-H3-GGUF",
     "blurb": "Movie quality video with talking and sound, the new king of home video",
     "popularity": 5,
-    "quality": 10
+    "quality": 10,
+    "licence": "MiniMax H3 Community"
   },
   {
     "id": "whisper-small",
@@ -1824,7 +2478,9 @@
     "popularity": 3,
     "totalB": 0.244,
     "activeB": 0.244,
-    "quality": 4
+    "quality": 4,
+    "licence": "MIT",
+    "voiceJob": "stt"
   },
   {
     "id": "whisper-large-v3-turbo",
@@ -1854,7 +2510,9 @@
     "popularity": 5,
     "totalB": 0.809,
     "activeB": 0.809,
-    "quality": 7
+    "quality": 9,
+    "licence": "MIT",
+    "voiceJob": "stt"
   },
   {
     "id": "whisper-large-v3",
@@ -1880,7 +2538,9 @@
     "popularity": 4,
     "totalB": 1.55,
     "activeB": 1.55,
-    "quality": 7
+    "quality": 5,
+    "licence": "MIT",
+    "voiceJob": "stt"
   },
   {
     "id": "cohere-transcribe-2-0",
@@ -1910,7 +2570,41 @@
     "popularity": 3,
     "totalB": 2,
     "activeB": 2,
-    "quality": 10
+    "quality": 10,
+    "licence": "Apache-2.0",
+    "voiceJob": "stt"
+  },
+  {
+    "id": "cohere-transcribe-2-0-nano",
+    "name": "Cohere Transcribe 2.0 Nano",
+    "maker": "Cohere",
+    "params": "450M",
+    "use": [
+      "voice"
+    ],
+    "released": "2026-12",
+    "variants": [
+      {
+        "quant": "Q4_K_M",
+        "sizeGB": 0.05
+      },
+      {
+        "quant": "Q8_0",
+        "sizeGB": 0.09
+      },
+      {
+        "quant": "bf16",
+        "sizeGB": 0.17
+      }
+    ],
+    "huggingface": "ggml-org/cohere-transcribe-2.0-nano-GGUF",
+    "blurb": "A tiny speech to text model that runs on almost anything and is nearly as accurate as the big one",
+    "popularity": 3,
+    "totalB": 0.45,
+    "activeB": 0.45,
+    "quality": 9,
+    "licence": "Apache-2.0",
+    "voiceJob": "stt"
   },
   {
     "id": "parakeet-tdt-0-6b-v3",
@@ -1936,7 +2630,9 @@
     "popularity": 3,
     "totalB": 0.6,
     "activeB": 0.6,
-    "quality": 8
+    "quality": 7,
+    "licence": "CC-BY-4.0",
+    "voiceJob": "stt"
   },
   {
     "id": "kokoro-82m",
@@ -1966,7 +2662,9 @@
     "popularity": 5,
     "totalB": 0.082,
     "activeB": 0.082,
-    "quality": 6
+    "quality": 5,
+    "licence": "Apache-2.0",
+    "voiceJob": "tts"
   },
   {
     "id": "phonon",
@@ -1997,7 +2695,9 @@
     "popularity": 3,
     "totalB": 0.04,
     "activeB": 0.04,
-    "quality": 4
+    "quality": 6,
+    "licence": "CC-BY-NC-4.0",
+    "voiceJob": "tts"
   },
   {
     "id": "qwen-3-tts-1-7b",
@@ -2027,6 +2727,97 @@
     "popularity": 4,
     "totalB": 1.7,
     "activeB": 1.7,
-    "quality": 8
+    "quality": 3,
+    "licence": "Apache-2.0",
+    "voiceJob": "tts"
+  },
+  {
+    "id": "fish-s2-pro",
+    "name": "Fish S2 Pro",
+    "maker": "Fish Audio",
+    "params": "4B",
+    "use": [
+      "voice"
+    ],
+    "released": "2026-03",
+    "variants": [
+      {
+        "quant": "Q8_0",
+        "sizeGB": 4.29
+      },
+      {
+        "quant": "bf16",
+        "sizeGB": 8.07
+      }
+    ],
+    "huggingface": "ggml-org/s2-pro-GGUF",
+    "blurb": "Natural sounding text to speech that runs on a normal gaming card",
+    "popularity": 2,
+    "totalB": 4.4,
+    "activeB": 4.4,
+    "quality": 6,
+    "licence": "Fish Audio Research",
+    "voiceJob": "tts"
+  },
+  {
+    "id": "voxcpm-2",
+    "name": "VoxCPM2",
+    "maker": "OpenBMB",
+    "params": "2B",
+    "use": [
+      "voice"
+    ],
+    "released": "2026-04",
+    "variants": [
+      {
+        "quant": "Q8_0",
+        "sizeGB": 1.57
+      },
+      {
+        "quant": "bf16",
+        "sizeGB": 2.95
+      }
+    ],
+    "huggingface": "ggml-org/VoxCPM2-GGUF",
+    "blurb": "Reads text aloud in 30 languages with clean sound and fits on almost any card",
+    "popularity": 4,
+    "totalB": 2,
+    "activeB": 2,
+    "quality": 5,
+    "licence": "Apache-2.0",
+    "voiceJob": "tts"
+  },
+  {
+    "id": "fish-drama-3",
+    "name": "Fish Drama 3",
+    "maker": "Fish Audio",
+    "params": "35B",
+    "use": [
+      "voice"
+    ],
+    "released": "2026-10",
+    "variants": [
+      {
+        "quant": "Q4_K_M",
+        "sizeGB": 20.56
+      },
+      {
+        "quant": "Q8_0",
+        "sizeGB": 36.92
+      },
+      {
+        "quant": "bf16",
+        "sizeGB": 69.41
+      }
+    ],
+    "huggingface": "ggml-org/drama-3-GGUF",
+    "blurb": "One of the most lifelike voices you can run yourself, but it needs a big card or a lot of memory",
+    "popularity": 3,
+    "totalB": 35,
+    "activeB": 3,
+    "quality": 9,
+    "sharedB": 1.9,
+    "licence": "Fish Audio Research",
+    "voiceJob": "tts"
   }
 ]

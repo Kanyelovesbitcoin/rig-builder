@@ -13,7 +13,7 @@ function describe(rig: Rig, d: Derived): string[] {
     for (const p of d.parts) counts.set(p.name, (counts.get(p.name) ?? 0) + 1)
     const cards = [...counts].map(([name, n]) => (n > 1 ? `${n}x ${name}` : name)).join(' + ')
     lines.push(`Graphics: ${cards || 'none'} (${fmtGB(d.fastGB)} of graphics memory in total)`)
-    lines.push(`System RAM: ${rig.ramGB}GB`)
+    lines.push(`System RAM: ${rig.ramGB}GB ${d.ramType.toUpperCase()}`)
     lines.push(`Case fans: ${rig.fans}`)
   } else if (rig.base === 'scale') {
     lines.push(`Setup: ${d.title}`)
@@ -22,6 +22,8 @@ function describe(rig: Rig, d: Derived): string[] {
     lines.push(`Machine: ${d.title}`)
     lines.push(d.unified ? `Memory: ${fmtGB(d.fastGB)}, shared between graphics and system` : `Graphics memory: ${fmtGB(d.fastGB)}, system RAM: ${rig.ramGB}GB`)
   }
+  if (d.basalt) lines.push('Engine: Basalt (RTX 50 MoE engine that keeps hot experts on the card)')
+  else lines.push('Engine: llama.cpp / LM Studio')
   lines.push(`Power draw: about ${fmtWatts(d.watts)}`)
   lines.push(`Size class: ${tier(d.level).label}`)
   return lines
@@ -31,6 +33,7 @@ function describe(rig: Rig, d: Derived): string[] {
 export function upgradePrompt(rig: Rig, d: Derived, budget: string): string {
   const fits = fitAll(d)
   const great = fits.filter((f) => f.verdict === 'great').sort((a, b) => b.needGB - a.needGB)
+  const withRam = fits.filter((f) => f.verdict === 'ram').sort((a, b) => b.needGB - a.needGB)
   const slow = fits.filter((f) => f.verdict === 'slow').sort((a, b) => b.needGB - a.needGB)
   const locked = fits.filter((f) => f.verdict === 'no').sort((a, b) => a.shortGB - b.shortGB)
   const name = (f: (typeof fits)[number]) =>
@@ -44,6 +47,7 @@ export function upgradePrompt(rig: Rig, d: Derived, budget: string): string {
   out.push('')
   out.push('WHAT IT RUNS TODAY')
   out.push(`- Runs great: ${great.length} models. Biggest: ${great.slice(0, 4).map(name).join(', ') || 'none'}`)
+  if (withRam.length) out.push(`- Runs great with part of it in system RAM: ${withRam.slice(0, 4).map(name).join(', ')}`)
   if (slow.length) out.push(`- Runs but slow: ${slow.slice(0, 4).map(name).join(', ')}`)
   if (locked.length) {
     out.push(`- Just out of reach: ${locked.slice(0, 5).map((f) => `${f.model.name} (needs ${Math.ceil(f.shortGB)}GB more)`).join(', ')}`)

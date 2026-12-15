@@ -29,6 +29,10 @@ export interface Rig {
   /** "part" shows the lone graphics card, "rig" shows the whole machine */
   view: 'part' | 'rig'
   cosmetics: Cosmetics
+  /** desktop system RAM type; leave out to guess from the graphics card's age */
+  ramType?: 'ddr4' | 'ddr5'
+  /** the program that runs the models: llama.cpp / LM Studio unless Basalt is switched on */
+  engine?: 'basalt'
 }
 
 export const GPUS_PER_SERVER = 8
@@ -68,6 +72,12 @@ export interface Derived {
   totalGB: number
   /** true when GPU and system share one pool */
   unified: boolean
+  /** what the system RAM is, for how fast spilled models run */
+  ramType: 'ddr4' | 'ddr5' | 'laptop'
+  /** an RTX 50 card (or DGX Spark) is in the rig, so Basalt can run */
+  basaltReady: boolean
+  /** Basalt is switched on and can run here */
+  basalt: boolean
   watts: number
   racks: number
   title: string
@@ -98,6 +108,8 @@ export function derive(rig: Rig): Derived {
   let slowGB = 0
   let totalGB = 0
   let unified = false
+  let ramType: Derived['ramType'] = 'ddr5'
+  let basaltReady = false
   let watts = 0
   let racks = 0
   let title = ''
@@ -137,6 +149,7 @@ export function derive(rig: Rig): Derived {
     watts = m?.watts ?? 60
     title = m ? `${m.name} ${rig.ramGB}GB` : 'Mac'
     parts = m ? [m] : []
+    basaltReady = !!m?.basaltReady
   } else if (rig.base === 'laptop') {
     const m = part(rig.machineId)
     form = 'laptop'
@@ -148,6 +161,8 @@ export function derive(rig: Rig): Derived {
     watts = (m?.watts ?? 0) + 45
     title = m ? `${m.name} laptop` : `${rig.ramGB}GB laptop`
     parts = m ? [m] : []
+    ramType = 'laptop'
+    basaltReady = !!m?.basaltReady
   } else {
     parts = rig.gpuIds.map((id) => part(id)).filter((p): p is HardwarePart => !!p)
     gpuVisuals = parts.map(toVisual)
@@ -157,6 +172,10 @@ export function derive(rig: Rig): Derived {
     singleGB = parts.reduce((s, p) => Math.max(s, p.memoryGB), 0)
     slowGB = rig.ramGB
     totalGB = fastGB + rig.ramGB
+    // DDR5 boards arrived in late 2021, so a card from 2022 on usually sits next to DDR5
+    const newest = parts.reduce((y, p) => Math.max(y, p.year), 0)
+    ramType = rig.ramType ?? (newest >= 2022 || newest === 0 ? 'ddr5' : 'ddr4')
+    basaltReady = parts.some((p) => p.basaltReady)
     watts = parts.reduce((s, p) => s + p.watts, 0) + 150
     title =
       parts.length === 0
@@ -174,6 +193,9 @@ export function derive(rig: Rig): Derived {
     slowGB,
     totalGB,
     unified,
+    ramType,
+    basaltReady,
+    basalt: basaltReady && rig.engine === 'basalt',
     watts,
     racks,
     title,
@@ -186,7 +208,7 @@ export function derive(rig: Rig): Derived {
 // ---------- Applying a part someone searched for ----------
 
 export function applyPart(rig: Rig, p: HardwarePart, memoryGB?: number, count = 1): Rig {
-  const keep = { cosmetics: rig.cosmetics }
+  const keep = { cosmetics: rig.cosmetics, engine: rig.engine }
   if (p.kind === 'mac' || p.kind === 'minipc') {
     return {
       ...START_RIG,
@@ -218,7 +240,13 @@ export function applyPart(rig: Rig, p: HardwarePart, memoryGB?: number, count = 
 /** Build a rig from a whole typed setup: cards, RAM and fans together */
 export function applySetup(
   rig: Rig,
-  setup: { parts: { part: HardwarePart; memoryGB?: number; count: number }[]; ramGB?: number; fans?: number },
+  setup: {
+    parts: { part: HardwarePart; memoryGB?: number; count: number }[]
+    ramGB?: number
+    ramType?: 'ddr4' | 'ddr5'
+    basalt?: boolean
+    fans?: number
+  },
 ): Rig {
   const cards = setup.parts.filter((s) => fitsInDesktop(s.part))
   let next = rig
@@ -227,6 +255,7 @@ export function applySetup(
     next = {
       ...START_RIG,
       cosmetics: rig.cosmetics,
+      engine: rig.engine,
       base: 'desktop',
       gpuIds: ids,
       ramGB: Math.max(rig.base === 'desktop' ? rig.ramGB : 16, ids.length > 1 ? 64 : 16),
@@ -238,6 +267,8 @@ export function applySetup(
     next = applyPart(rig, first.part, first.memoryGB, first.count)
   }
   if (setup.ramGB && (next.base === 'desktop' || next.base === 'laptop')) next = { ...next, ramGB: setup.ramGB }
+  if (setup.ramType && next.base === 'desktop') next = { ...next, ramType: setup.ramType }
+  if (setup.basalt) next = { ...next, engine: 'basalt' }
   if (setup.fans !== undefined && next.base === 'desktop') next = { ...next, fans: setup.fans, view: 'rig' }
   return next
 }
@@ -344,6 +375,12 @@ export function upgradesFor(rig: Rig): Upgrade[] {
     sub: `8 data center chips in one box`,
     apply: (r) => scale(1, false)(r.cosmetics),
   }
+  const basaltCard: Upgrade = {
+    id: 'basalt',
+    title: 'Add Basalt',
+    sub: 'Free engine for RTX 50 cards, runs big models from RAM',
+    apply: (r) => ({ ...r, engine: 'basalt' }),
+  }
 
   if (rig.base === 'desktop') {
     const main = d.parts[0]
@@ -355,6 +392,7 @@ export function upgradesFor(rig: Rig): Upgrade[] {
         apply: (r) => ({ ...r, view: 'rig' }),
       })
     }
+    if (d.basaltReady && !d.basalt) out.push(basaltCard)
     if (!main) {
       const g = gpuByVram(12)
       out.push({
@@ -408,6 +446,7 @@ export function upgradesFor(rig: Rig): Upgrade[] {
     }
     out.push(toServer)
   } else if (rig.base === 'laptop') {
+    if (d.basaltReady && !d.basalt) out.push(basaltCard)
     if (rig.ramGB < 64) {
       out.push({
         id: 'more-ram',
@@ -435,6 +474,7 @@ export function upgradesFor(rig: Rig): Upgrade[] {
       })
     }
   } else if (rig.base === 'mac' || rig.base === 'minipc') {
+    if (d.basaltReady && !d.basalt) out.push(basaltCard)
     const m = part(rig.machineId)
     const more = (m?.memoryOptionsGB ?? []).filter((x) => x > rig.ramGB).sort((a, b) => a - b)[0]
     if (more) {
@@ -531,7 +571,11 @@ export function encodeRig(rig: Rig): string {
     c.accent.replace('#', ''),
     c.rgb ? '1' : '0',
     String(rig.fans),
+    rig.ramType === 'ddr4' ? '4' : rig.ramType === 'ddr5' ? '5' : '',
+    rig.engine === 'basalt' ? 'b' : '',
   ]
+  // trailing empty fields are dropped so links stay short
+  while (parts.length > 11 && parts[parts.length - 1] === '') parts.pop()
   return parts.join('~')
 }
 
@@ -559,6 +603,8 @@ export function decodeRig(s: string): Rig | null {
     servers,
     fans: f[10] === undefined ? 3 : Math.min(7, Math.max(0, Math.floor(Number(f[10]) || 0))),
     view: f[6] === 'p' && gpuIds.length === 1 ? 'part' : 'rig',
+    ...(f[11] === '4' ? { ramType: 'ddr4' as const } : f[11] === '5' ? { ramType: 'ddr5' as const } : {}),
+    ...(f[12] === 'b' ? { engine: 'basalt' as const } : {}),
     cosmetics: {
       caseColor: hex(f[7], DEFAULT_COSMETICS.caseColor),
       accent: hex(f[8], DEFAULT_COSMETICS.accent),

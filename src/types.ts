@@ -42,13 +42,74 @@ export interface HardwarePart {
    * Drives the tokens-per-second estimate
    */
   bandwidthGBs?: number
+  /**
+   * true when the Basalt engine runs on this as its main card: NVIDIA Blackwell with compute
+   * capability 12.0 / 12.1 (RTX 50 desktop and laptop, RTX PRO Blackwell, DGX Spark).
+   * B200 / B300 are a different Blackwell (10.0) that only a fork supports
+   */
+  basaltReady?: boolean
 }
 
 export type ModelUse = 'chat' | 'code' | 'vision' | 'image' | 'video' | 'voice' | 'reasoning'
 
 export interface ModelVariant {
   quant: string // e.g. "Q4_K_M", "Q8_0", "fp16", "fp8", "4bit"
-  sizeGB: number // real download size in GB
+  sizeGB: number // real download size in GB (Hugging Face file listing, split files summed)
+  /**
+   * Part of sizeGB that is a lookup table which can sit in system RAM and is barely read
+   * per token (Qwen 4's n-gram table, Gemma's per-layer embeddings). Omit when there is none
+   */
+  tableGB?: number
+}
+
+/** A ready-made model file for the Basalt engine (its own .basalt format) */
+export interface BasaltPack {
+  /** e.g. "NVFP4", "STQ 3.0 bit (16 GB cards)" */
+  name: string
+  /** file on disk, GB */
+  sizeGB: number
+  /** memory it takes once loaded, graphics card and system RAM together, GB */
+  loadedGB: number
+  /** smallest graphics card the pack is set up for, GB */
+  minVramGB: number
+  /** system RAM it needs next to the card, GB */
+  minRamGB: number
+  /** Hugging Face repo id */
+  repo: string
+  /** file name inside the repo, when the repo holds several packs */
+  file?: string
+  /** true when the pack is a community build, not the Basalt author's */
+  community?: boolean
+}
+
+export interface BenchmarkPoint {
+  hardwareId: string
+  hardwareName: string
+  gpus: number
+  model: string
+  /** catalog id in models.json, when the model is in the catalog */
+  modelId?: string
+  quant: string
+  sizeGB: number
+  totalB: number
+  activeB: number
+  /** non-expert params read every token (mixture-of-experts only) */
+  sharedB?: number
+  tokensPerSec: number
+  engine: string
+  /** normalised engine: llama.cpp also covers LM Studio running llama.cpp */
+  engineId?: 'llama.cpp' | 'ollama' | 'lmstudio' | 'basalt' | 'mlx' | 'vllm' | 'other'
+  context: string
+  /** context length in thousands of tokens the speed was measured at, when known */
+  contextK?: number
+  ramGB?: number
+  ramType?: 'ddr4' | 'ddr5' | 'lpddr5x'
+  /** where the weights sat: all on the card, experts moved to RAM, layers split, or CPU only */
+  offload?: 'none' | 'experts' | 'layers' | 'cpu'
+  /** true when speculative decoding / MTP drafting was on (skipped in calibration) */
+  speculative?: boolean
+  source: string
+  note?: string
 }
 
 export interface ModelEntry {
@@ -74,6 +135,18 @@ export interface ModelEntry {
    * from public leaderboards where they exist (source noted in research/models-sources.md)
    */
   quality?: number
+  /**
+   * Mixture-of-experts only: params in billions read for every token that are not routed
+   * experts (attention, shared experts, output head). They stay on the graphics card when
+   * the experts move to system RAM. Omit to fall back on 40% of activeB
+   */
+  sharedB?: number
+  /** Ready-made Basalt packs (Blackwell cards only) */
+  basalt?: BasaltPack[]
+  /** e.g. "Apache-2.0", "MIT", "non-commercial" */
+  licence?: string
+  /** Voice models only: "stt" turns speech into text, "tts" reads text aloud */
+  voiceJob?: 'stt' | 'tts'
 }
 
 export type LevelId = 'laptop' | 'desktop' | 'multi-gpu' | 'server' | 'rack' | 'datacenter'

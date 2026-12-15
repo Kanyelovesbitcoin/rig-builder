@@ -11,6 +11,7 @@ import { easeInOutCubic } from './shared'
 import type { FrameView } from './ScaleRig'
 import { motion, useSpin } from '../motion'
 import { softFalloffTexture } from '../parts/surface'
+import { registerSnapshot } from '../share/snapshot'
 
 // phones: 1.5x is visually the same at arm's length and draws ~45% fewer pixels than 2x
 const MAX_DPR = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches ? 1.5 : 2
@@ -82,6 +83,46 @@ export function Stage({ children, frameKey, accent = '#4cc9ff', safeArea = NO_IN
   )
 }
 
+/**
+ * Lets the share card grab a sharp square of the rig: render one frame at a higher pixel ratio and
+ * copy it out in the same tick, so the drawing buffer never has to be kept between frames
+ */
+function SnapshotHook({ safeArea }: { safeArea: SafeArea }) {
+  const gl = useThree((s) => s.gl)
+  const scene = useThree((s) => s.scene)
+  const camera = useThree((s) => s.camera)
+  const size = useThree((s) => s.size)
+  const area = useRef(safeArea)
+  useEffect(() => {
+    area.current = safeArea
+  }, [safeArea])
+  useEffect(
+    () =>
+      registerSnapshot((minSide) => {
+        const before = gl.getPixelRatio()
+        const { top, bottom } = area.current
+        const usable = Math.max(1, size.height - top - bottom)
+        // the model is framed between the interface bars, so crop a square around that middle band
+        const side = Math.min(size.width, size.height, usable * 1.2)
+        const ratio = Math.min(4, Math.max(before, minSide / side))
+        gl.setPixelRatio(ratio)
+        gl.render(scene, camera)
+        const px = Math.round(side * ratio)
+        const out = document.createElement('canvas')
+        out.width = px
+        out.height = px
+        const cx = size.width / 2
+        const cy = Math.min(size.height - side / 2, Math.max(side / 2, top + usable / 2))
+        out.getContext('2d')?.drawImage(gl.domElement, (cx - side / 2) * ratio, (cy - side / 2) * ratio, px, px, 0, 0, px, px)
+        gl.setPixelRatio(before)
+        gl.render(scene, camera)
+        return out
+      }),
+    [gl, scene, camera, size],
+  )
+  return null
+}
+
 function StageScene({ children, frameKey, accent, safeArea }: { children: ReactNode; frameKey: string; accent: string; safeArea: SafeArea }) {
   useSharedUniforms()
   const modelRef = useRef<THREE.Group>(null)
@@ -93,6 +134,7 @@ function StageScene({ children, frameKey, accent, safeArea }: { children: ReactN
 
   return (
     <>
+      <SnapshotHook safeArea={safeArea} />
       <primitive attach="background" object={backdropTexture()} />
       <fog ref={fogRef} attach="fog" args={[FOG_COLOR, 20, 200]} />
 

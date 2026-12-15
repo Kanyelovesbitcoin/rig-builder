@@ -134,6 +134,8 @@ export interface SetupPart {
 export interface Setup {
   parts: SetupPart[]
   ramGB?: number
+  ramType?: 'ddr4' | 'ddr5'
+  basalt?: boolean
   fans?: number
   /** plain words for what was understood, for the suggestion row */
   label: string
@@ -148,6 +150,10 @@ export function parseSetup(raw: string): Setup | null {
   let text = ` ${raw.toLowerCase()} `
   let ramGB: number | undefined
   let fans: number | undefined
+  const ddr = text.match(/\bddr([45])\b/)
+  const ramType = ddr ? (ddr[1] === '4' ? 'ddr4' : 'ddr5') : undefined
+  const basalt = /\bbasalt\b/.test(text)
+  text = text.replace(/\bbasalt\b/g, ' , ')
 
   text = text.replace(/(\d{1,4})\s*(?:gb|gigs?|g)\s*(?:of\s+)?(?:system\s+)?(?:ram|memory|ddr\d?)/, (_, n) => {
     ramGB = Math.min(2048, Math.max(4, Number(n)))
@@ -168,11 +174,13 @@ export function parseSetup(raw: string): Setup | null {
     }
   }
 
-  const things = parts.length + (ramGB ? 1 : 0) + (fans !== undefined ? 1 : 0)
+  const things = parts.length + (ramGB ? 1 : 0) + (fans !== undefined ? 1 : 0) + (basalt ? 1 : 0)
   if (things < 2 && fans === undefined) return null
 
   const bits = parts.map((s) => `${s.count > 1 ? `${s.count}x ` : ''}${s.part.name}${s.memoryGB ? ` ${s.memoryGB}GB` : ''}`)
-  if (ramGB) bits.push(`${ramGB}GB RAM`)
+  if (ramGB) bits.push(`${ramGB}GB${ramType ? ` ${ramType.toUpperCase()}` : ''} RAM`)
+  else if (ramType) bits.push(ramType.toUpperCase())
+  if (basalt) bits.push('Basalt')
   if (fans !== undefined) bits.push(`${fans} fans`)
-  return { parts, ramGB, fans, label: bits.join(' · ') }
+  return { parts, ramGB, ramType, basalt, fans, label: bits.join(' · ') }
 }

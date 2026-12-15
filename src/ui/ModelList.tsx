@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { bestPicks, type Fit } from '../logic/fit'
+import { bestPicks, isNew, type Fit } from '../logic/fit'
 import type { Derived } from '../logic/rig'
 import { formatTps, speedWord } from '../logic/speed'
 import { FRONTIER, MODELS } from '../logic/catalog'
@@ -15,7 +15,109 @@ const TABS: { id: ModelUse | 'all'; label: string }[] = [
   { id: 'voice', label: 'Voice' },
 ]
 
-const VERDICT_LABEL = { great: 'Runs great', slow: 'Runs slow', no: "Won't fit" } as const
+const VERDICT_LABEL = { great: 'Runs great', ram: 'Runs great with RAM', slow: 'Runs slow', no: "Won't fit" } as const
+
+const RAM_NAME = { ddr4: 'DDR4', ddr5: 'DDR5', laptop: 'laptop RAM' } as const
+const BASALT_URL = 'https://github.com/jesdga95/basalt'
+
+/** "0.42GB", "1.9GB", "23GB" for the speed breakdown */
+function gbs(n: number) {
+  return n >= 10 ? `${Math.round(n)}GB` : n >= 1 ? `${n.toFixed(1)}GB` : `${n.toFixed(2)}GB`
+}
+
+/** The commands to get it running: Basalt packs, llama.cpp when it leans on RAM, Ollama otherwise */
+function commandFor(fit: Fit): { lines: string[]; note?: string; link?: { href: string; text: string } } | null {
+  const { model, variant, plan, pack } = fit
+  if (pack?.file) {
+    return {
+      lines: [`hf download ${pack.repo} ${pack.file} --local-dir models`, `bin/basalt serve models/${pack.file}`],
+      note: 'Basalt runs on Windows and Linux with an RTX 50 card',
+      link: { href: BASALT_URL, text: 'Get Basalt' },
+    }
+  }
+  const gguf = model.huggingface && /gguf/i.test(model.huggingface)
+  const leans = plan && (plan.mode === 'experts' || plan.mode === 'layers' || plan.ramGB > 0)
+  if (leans && gguf) {
+    const table = variant.tableGB && plan.ramGB > 0 ? ' -ot per_layer_token_embd=CPU' : ''
+    return {
+      lines: [`llama-server -hf ${model.huggingface}:${variant.quant}${table}`],
+      note: "llama.cpp works out what stays on the card and what goes to RAM by itself. Plain Ollama is often about half as fast here",
+    }
+  }
+  if (model.ollama) return { lines: [`ollama pull ${model.ollama}`] }
+  return null
+}
+
+function Workings({ fit, d }: { fit: Fit; d: Derived }) {
+  const p = fit.plan
+  if (!p || fit.tps === null) return null
+  const ramName = RAM_NAME[d.ramType]
+  const per = p.readCardGB + p.readRamGB
+  const where =
+    p.mode === 'unified'
+      ? `${gbs(p.cardGB)} of shared memory`
+      : p.mode === 'cpu'
+        ? `${gbs(p.ramGB)} in ${ramName}, there's no graphics card`
+        : p.mode === 'server'
+          ? `${gbs(p.cardGB)} spread over the server's GPUs`
+          : p.ramGB > 0.05
+            ? `${gbs(p.cardGB)} on the card, ${gbs(p.ramGB)} in ${ramName}`
+            : `${gbs(p.cardGB)} on the card`
+  const reads =
+    p.mode === 'cpu'
+      ? `all of it from ${ramName} at ${p.ramGBs} GB/s`
+      : p.readRamGB > 0.005
+        ? `${gbs(p.readCardGB)} from the card at ${p.cardGBs} GB/s, ${gbs(p.readRamGB)} from ${ramName} at ${p.ramGBs} GB/s`
+        : `all of it from ${p.mode === 'unified' ? 'shared memory' : 'the card'} at ${p.cardGBs} GB/s`
+  const engine = fit.pack
+    ? `Basalt with the ${fit.pack.name} pack. It keeps the experts a chat uses most on the card, and drafting is on, so it writes more than one token per pass`
+    : p.mode === 'experts'
+      ? "llama.cpp or LM Studio. They keep attention on the card and only move experts to RAM, and each token only touches a few experts"
+      : 'llama.cpp, LM Studio or Ollama'
+  return (
+    <details className="workings">
+      <summary>How I worked this out</summary>
+      <dl>
+        <div>
+          <dt>Memory</dt>
+          <dd>{where}</dd>
+        </div>
+        <div>
+          <dt>Each token</dt>
+          <dd>
+            Reads {gbs(per)}: {reads}
+          </dd>
+        </div>
+        <div>
+          <dt>Engine</dt>
+          <dd>{engine}</dd>
+        </div>
+        {fit.longTps !== null && (
+          <div>
+            <dt>Long chats</dt>
+            <dd>About {formatTps(fit.longTps)} tokens a second once a chat reaches 32K tokens</dd>
+          </div>
+        )}
+        <div>
+          <dt>Measured</dt>
+          <dd>
+            {fit.measured ? (
+              <>
+                {formatTps(fit.measured.tokensPerSec)} tokens a second on a real {fit.measured.gpus > 1 ? `${fit.measured.gpus}x ` : ''}
+                {fit.measured.hardwareName}.{' '}
+                <a href={fit.measured.source} target="_blank" rel="noreferrer">
+                  See the run
+                </a>
+              </>
+            ) : (
+              "Nobody has posted a run of this exact setup yet, so this one's my estimate"
+            )}
+          </dd>
+        </div>
+      </dl>
+    </details>
+  )
+}
 
 function size(gb: number) {
   return gb >= 100 ? `${Math.round(gb)}GB` : gb >= 10 ? `${gb.toFixed(0)}GB` : `${gb.toFixed(1)}GB`
@@ -48,7 +150,7 @@ function toTokens(text: string): string[] {
   return out
 }
 
-function TypingTest({ tps, use }: { tps: number; use: ModelUse }) {
+function TypingTest({ tps, use, measured }: { tps: number; use: ModelUse; measured: boolean }) {
   const tokens = useMemo(() => toTokens(SAMPLES[use] ?? SAMPLES.chat!), [use])
   const [shown, setShown] = useState(motion.still ? tokens.length : 0)
   const [run, setRun] = useState(0)
@@ -74,7 +176,7 @@ function TypingTest({ tps, use }: { tps: number; use: ModelUse }) {
   return (
     <div className="typing">
       <p className="typing-label">
-        <strong>{formatTps(tps)} tokens a second</strong> on this rig · {speedWord(tps)}
+        <strong>{formatTps(tps)} tokens a second</strong> {measured ? 'measured' : ''} on this rig · {speedWord(tps)}
       </p>
       <div className={`typing-box${use === 'code' ? ' code' : ''}`} aria-hidden="true">
         <span className="ghost">{tokens.join('')}</span>
@@ -107,7 +209,8 @@ function Row({
 }) {
   const [copied, setCopied] = useState(false)
   const { model, verdict, variant } = fit
-  const command = model.ollama ? `ollama pull ${model.ollama}` : null
+  const cmd = commandFor(fit)
+  const command = cmd?.lines.join('\n') ?? null
 
   const copy = async () => {
     if (!command) return
@@ -127,10 +230,12 @@ function Row({
           <span className="model-name">
             {model.name}
             {fresh && <em>Unlocked</em>}
+            {!fresh && isNew(model) && <em className="new">New</em>}
           </span>
           <span className="model-meta">
             {model.maker}
             {model.params ? ` · ${model.params}` : ''} · {size(variant.sizeGB)}
+            {fit.pack ? ' · with Basalt' : ''}
           </span>
         </span>
         <span className={`verdict ${verdict}`}>
@@ -149,23 +254,40 @@ function Row({
       {open && (
         <div className="model-body">
           <p>{model.blurb}</p>
-          {verdict !== 'no' && fit.tps !== null && <TypingTest tps={fit.tps} use={model.use[0]} />}
+          {verdict !== 'no' && fit.tps !== null && <TypingTest tps={fit.tps} use={model.use[0]} measured={!!fit.measured} />}
+          {verdict === 'ram' && (
+            <p className="note">
+              {fit.plan?.mode === 'layers'
+                ? 'Too big for the card alone, so a few of its layers run from your RAM. It still types faster than you read'
+                : 'Too big for the card alone, so the parts it reads for every token stay on the card and the rest sit in your RAM. It still types fast'}
+            </p>
+          )}
+          {verdict === 'great' && fit.plan?.mode === 'unified' && fit.plan.tight && (
+            <p className="note">It fills most of your memory, so close other apps before you load it</p>
+          )}
           {verdict === 'slow' && (
             <p className="note">
-              {d.fastGB === 0
-                ? 'No graphics card here, so it runs on your processor. It works, just be patient'
-                : 'Too big for your graphics memory alone, so part of it runs on regular RAM. It works, just slower'}
+              {fit.plan?.mode === 'unified'
+                ? 'It fills nearly all your memory, so it works but everything else gets squeezed'
+                : d.fastGB === 0
+                  ? 'No graphics card here, so it runs on your processor. It works, just be patient'
+                  : 'Too big for your graphics memory alone, so part of it runs on regular RAM. It works, just slower'}
             </p>
           )}
           {verdict === 'no' && <p className="note">The smallest version needs about {Math.ceil(fit.needGB)}GB</p>}
           {verdict !== 'no' && fit.copies >= 50 && (
             <p className="note">This setup could run {fit.copies.toLocaleString()} copies at the same time</p>
           )}
+          {verdict !== 'no' && <Workings fit={fit} d={d} />}
           {verdict !== 'no' && (
             <div className="get">
-              {command ? (
+              {cmd ? (
                 <>
-                  <code>{command}</code>
+                  <code>
+                    {cmd.lines.map((l) => (
+                      <span key={l}>{l}</span>
+                    ))}
+                  </code>
                   <button type="button" className="copy" onClick={copy}>
                     {copied ? 'Copied' : 'Copy'}
                   </button>
@@ -176,6 +298,19 @@ function Row({
                 </a>
               ) : null}
             </div>
+          )}
+          {verdict !== 'no' && cmd?.note && (
+            <p className="fine">
+              {cmd.note}
+              {cmd.link && (
+                <>
+                  {'. '}
+                  <a href={cmd.link.href} target="_blank" rel="noreferrer">
+                    {cmd.link.text}
+                  </a>
+                </>
+              )}
+            </p>
           )}
           <p className="fine">
             Version I'd pick: {variant.quant}, {size(variant.sizeGB)} download
@@ -270,6 +405,7 @@ export function ModelList({ fits, d, rev }: { fits: Fit[]; d: Derived; rev: numb
   const lockedCount = locked.length + (d.level === 'rack' || d.level === 'datacenter' ? 0 : frontierShown)
   const frontierCopy = d.level === 'rack' || d.level === 'datacenter' ? FRONTIER_COPY[d.level] : null
   const great = fits.filter((f) => f.verdict === 'great').length
+  const withRam = fits.filter((f) => f.verdict === 'ram').length
   const slow = fits.filter((f) => f.verdict === 'slow').length
 
   // a pick was tapped: show the full list, open that model and bring it into view
@@ -301,6 +437,11 @@ export function ModelList({ fits, d, rev }: { fits: Fit[]; d: Derived; rev: numb
         <h2>What you can run</h2>
         <p className="models-count">
           <strong>{great}</strong> run great
+          {withRam > 0 && (
+            <>
+              , <strong>{withRam}</strong> with RAM
+            </>
+          )}
           {slow > 0 && (
             <>
               , <strong>{slow}</strong> run slow
@@ -316,7 +457,7 @@ export function ModelList({ fits, d, rev }: { fits: Fit[]; d: Derived; rev: numb
           <h3>My picks for this rig</h3>
           <ul>
             {picks.map((p) => (
-              <li key={p.use}>
+              <li key={p.label}>
                 <button type="button" onClick={() => openPick(p.fit.model.id)} aria-label={`${p.label}: ${p.fit.model.name}. Open it`}>
                   <span className="pick-use">{p.label}</span>
                   <span className="pick-name">{p.fit.model.name}</span>
