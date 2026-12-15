@@ -108,6 +108,8 @@ export interface BenchmarkPoint {
   offload?: 'none' | 'experts' | 'layers' | 'cpu'
   /** true when speculative decoding / MTP drafting was on (skipped in calibration) */
   speculative?: boolean
+  /** every expert forced onto the CPU (--cpu-moe), slower than the split this site suggests */
+  cpuMoe?: boolean
   source: string
   note?: string
 }

@@ -21,7 +21,11 @@ export function measuredFor(m: ModelEntry, v: ModelVariant, d: Derived, plan: Pl
     if (idOf(p) !== m.id) return false
     if (p.gpus !== d.parts.length || d.parts.some((x) => x.id !== p.hardwareId)) return false
     if ((p.engineId === 'basalt' ? 'basalt' : null) !== engine) return false
-    if (p.engineId === 'ollama') return false
+    if (p.engineId === 'ollama' || p.cpuMoe) return false
+    // a run far off every other setup like it usually had something broken (RAM nearly full, an old build)
+    if (plan.tps && (p.tokensPerSec < plan.tps * 0.4 || p.tokensPerSec > plan.tps * 2.5)) return false
+    // Macs and unified boxes change bandwidth with the memory size, so a stated size has to match
+    if (plan.mode === 'unified' && p.ramGB && p.ramGB !== d.totalGB) return false
     // drafting is part of Basalt by default, but llama.cpp runs with it are a different setup
     if (!engine && p.speculative) return false
     if ((p.contextK ?? 4) > 8) return false

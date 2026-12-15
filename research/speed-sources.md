@@ -93,3 +93,38 @@ My read for the estimator:
 Result against the 30 points: 25 land between 0.81x and 1.33x of measured, most within 15%. The 5 misses are expected: two H100 runs on a PCIe card while the catalog holds SXM bandwidth, one run with every expert forced onto the CPU, one old Vulkan build, and one slow-RAM offload run that conflicts with another report.
 
 Not calibrated: multi-card data center servers (no batch-1 measurements found), image, video and voice models (the site shows no speed for those).
+
+## 2026-12-14 measured runs added to benchmarks.json
+
+85 runs, each with its source link and a note on what the page did and did not state. Runs with speculative drafting are flagged `speculative`, runs that forced every expert onto the CPU are flagged `cpuMoe`, and neither is shown as a measured number on the site. A run more than 2.5x off the estimate (a RAM-starved box, an old build) is also not shown.
+
+- https://www.hardware-corner.net/gpu-llm-benchmarks/rtx-5060-ti-16gb/ (6): RTX 5060 Ti 16GB. gpt-oss-20b, Qwen3 14B, Qwen3 8B
+- https://www.hardware-corner.net/gpu-ranking-local-llm/ (36): RTX 5070 Ti 16GB, RTX 5080 16GB, RTX 4060 Ti 16GB, RTX 4070 Ti Super 16GB, RTX 4080 Super 16GB, RTX 4080 16GB. gpt-oss-20b, Qwen3 14B, Qwen3 8B
+- https://github.com/ggml-org/llama.cpp/discussions/15396 (6): RTX 5080 16GB, RTX 5070 Ti 16GB, RTX 4080 Super 16GB, RTX 5060 Ti 16GB, RTX 3060 12GB. gpt-oss-20b
+- https://llamaperf.com/report/492df6d4-5e34-4cd1-a6ed-0ae245f7f62c (1): RTX 4060 Ti 16GB. Gemma 4 26B-A4B
+- https://www.reddit.com/r/LocalLLaMA/comments/1sor55y/rtx_5070_ti_9800x3d_running_qwen3635ba3b_at_79_ts/ (3): RTX 5070 Ti 16GB. Qwen3.6 35B-A3B
+- https://llamaperf.com/report/5ae70920-031c-46a1-afe2-5baf66a8c4ed (1): RTX 5080 16GB. Qwen4 35B-A3B
+- https://llamaperf.com/report/5401350f-4df8-48d2-9b65-1c6720079bb1 (3): RTX 5060 Ti 16GB. Qwen4 35B-A3B
+- https://llamaperf.com/report/beac9fbc-e806-4d36-872d-fde5330985b1 (1): RTX 5060 Ti 16GB. Qwen3.6 35B-A3B
+- https://llamaperf.com/report/26ee6362-4c37-4932-a36d-eea7f545b2b0 (1): RTX 5060 Ti 16GB. Qwen4 35B-A3B
+- https://dev.to/rosgluk/nvidia-dgx-spark-vs-mac-studio-vs-rtx-4080-ollama-performance-comparison-24lc (1): RTX 4080 16GB. gpt-oss-120b
+- https://llamaperf.com/report/ab858bc0-6e1c-4e2e-8811-0fe87dd7b055 (1): RX 7800 XT 16GB. Qwen3.6 35B-A3B
+- https://llamaperf.com/report/cf2b9b53-5650-40f4-80e8-0744820b2d8b (1): RX 7800 XT 16GB. Inkling 2 Mini 26B-A3.4B
+- https://llamaperf.com/report/0dfb0b49-8c96-4ad1-9831-32175a0faab3 (1): RTX 4060 Ti 16GB. Qwen3.6 35B-A3B
+- https://www.hardware-corner.net/guides/gpt-oss-offloading-moe-layers/ (1): RTX 3090 24GB. gpt-oss-120b
+- https://llamaperf.com/report/b7f75cd9-cc13-4e42-8aa2-e114fd31147e (1): RTX 4070 12GB. Qwen4 35B-A3B
+- https://llamaperf.com/gpu/rtx-5060-8gb (1): RTX 5060 8GB. Qwen3.6 35B-A3B
+- https://llamaperf.com/report/f504440a-88dd-490b-846b-e951eeb74ecc (2): RTX 4060 8GB. Qwen3.8 27B
+- https://llamaperf.com/report/5721777d-9cee-4ac5-857f-f1f92cf2c1e0 (2): RTX 4060 8GB. Qwen3.8 27B
+- https://llamaperf.com/gpu/m5-max-48gb (report 66ae3a0d-d39d-42b0-94bf-24a91a22adde) (1): MacBook Pro M5 Max. Qwen3 30B A3B
+- https://llamaperf.com/gpu/m5-max-48gb (report fb836129-ab1f-4e59-bd7d-545ecb6f0dbf) (1): MacBook Pro M5 Max. Qwen3 14B
+- https://llamaperf.com/gpu/m5-max-48gb (report 2d88c4a4-d00d-4c1d-b582-c5a189564058) (1): MacBook Pro M5 Max. Qwen3 8B
+- https://llamaperf.com/gpu/m5-max-48gb (report 82134fc3-d4bd-4f35-a438-a48e15e7aa15) (1): MacBook Pro M5 Max. Qwen3.5 9B
+- https://llamaperf.com/report/2e61cb09-4c62-475d-8230-ecabe645b7e3 (1): MacBook Pro M4 Pro. Qwen3.5 4B
+- https://thomaswildetech.com/software-development/ai-agents/hardware-comparison/qwen4-35b-a3b/ (1): RTX 5060 Ti 16GB. Qwen4 35B-A3B
+- https://github.com/yyhhqq1234/qwen4-256k-basalt-deploy (2): RTX 5070 Ti Laptop 12GB. Qwen4 35B-A3B
+- https://www.mykolaaleksandrov.dev/posts/2026/12/qwen4-basalt-vs-strata/ (1): RTX 5090 32GB. Qwen4 35B-A3B
+- https://github.com/jesdga95/basalt/blob/main/docs/models/qwen4-35b-a3b.md (2): RTX 5090 32GB. Qwen4 35B-A3B
+- https://basaltllm.com (1): RTX 5090 32GB. Qwen4 35B-A3B
+- https://github.com/jesdga95/basalt/blob/main/docs/models/deepseek41.md (2): RTX 5090 32GB. DeepSeek V4.1 Flash
+- https://gshell.dev/blog/llm-engines-benchmark-rtx-5060-ti/ (2): RTX 5060 Ti 16GB. Qwen3.8 Flash-Next 125B-A6B

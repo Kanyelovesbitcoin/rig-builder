@@ -28,6 +28,8 @@ export const EFF = {
   apple: 0.65,
   /** Ultra chips are two chips glued together and get less of their headline number */
   appleUltra: 0.5,
+  /** M5 and newer: llama.cpp runs on an M5 Max read about 80% of peak (llamaperf reports, Dec 2026) */
+  appleNew: 0.8,
   other: 0.6,
   /** the processor running the whole model, or whole layers, out of system RAM */
   cpu: 0.65,
@@ -105,6 +107,7 @@ export interface Plan {
 function eff(p: HardwarePart): number {
   if (p.kind === 'server-gpu') return EFF.server
   if (p.vendor === 'apple' && /ultra/i.test(p.name)) return EFF.appleUltra
+  if (p.vendor === 'apple' && /\bM([5-9]|\d\d)\b/.test(p.name)) return EFF.appleNew
   return EFF[p.vendor]
 }
 
