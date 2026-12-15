@@ -25,7 +25,10 @@
     "ollama": "llama3.2:3b",
     "huggingface": "unsloth/Llama-3.2-3B-Instruct-GGUF",
     "blurb": "A tiny chatbot that runs on almost any laptop, even with no graphics card",
-    "popularity": 4
+    "popularity": 4,
+    "totalB": 3,
+    "activeB": 3,
+    "quality": 2
   },
   {
     "id": "qwen-3-5-4b",
@@ -54,7 +57,10 @@
     "ollama": "qwen3.5:4b",
     "huggingface": "unsloth/Qwen3.5-4B-GGUF",
     "blurb": "Small enough for a basic laptop, and it can read images too",
-    "popularity": 4
+    "popularity": 4,
+    "totalB": 4,
+    "activeB": 4,
+    "quality": 3
   },
   {
     "id": "gemma-4-e4b",
@@ -83,7 +89,10 @@
     "ollama": "gemma4:e4b-it-q4_K_M",
     "huggingface": "unsloth/gemma-4-E4B-it-GGUF",
     "blurb": "Google's pocket sized model that sees pictures and listens to audio",
-    "popularity": 4
+    "popularity": 4,
+    "totalB": 8,
+    "activeB": 4.5,
+    "quality": 3
   },
   {
     "id": "llama-3-1-8b",
@@ -111,7 +120,10 @@
     "ollama": "llama3.1:8b",
     "huggingface": "bartowski/Meta-Llama-3.1-8B-Instruct-GGUF",
     "blurb": "The classic starter model that millions of people have already downloaded",
-    "popularity": 4
+    "popularity": 4,
+    "totalB": 8,
+    "activeB": 8,
+    "quality": 2
   },
   {
     "id": "qwen-3-5-9b",
@@ -141,7 +153,10 @@
     "ollama": "qwen3.5:9b",
     "huggingface": "unsloth/Qwen3.5-9B-GGUF",
     "blurb": "The best all rounder that fits on a normal gaming card",
-    "popularity": 5
+    "popularity": 5,
+    "totalB": 9,
+    "activeB": 9,
+    "quality": 4
   },
   {
     "id": "gemma-4-12b",
@@ -170,7 +185,10 @@
     "ollama": "gemma4:12b-it-q4_K_M",
     "huggingface": "unsloth/gemma-4-12b-it-GGUF",
     "blurb": "A friendly all purpose model from Google that also understands images",
-    "popularity": 4
+    "popularity": 4,
+    "totalB": 12,
+    "activeB": 12,
+    "quality": 4
   },
   {
     "id": "qwen-3-8-27b",
@@ -200,7 +218,10 @@
     "ollama": "qwen3.8:27b-q4_K_M",
     "huggingface": "unsloth/Qwen3.8-27B-GGUF",
     "blurb": "The smartest model that still fits on one 24 gig graphics card",
-    "popularity": 5
+    "popularity": 5,
+    "totalB": 27,
+    "activeB": 27,
+    "quality": 6
   },
   {
     "id": "gemma-4-26b-a4b",
@@ -229,7 +250,10 @@
     "ollama": "gemma4:26b-a4b-it-q4_K_M",
     "huggingface": "unsloth/gemma-4-26B-A4B-it-GGUF",
     "blurb": "Big brain quality but only a small part runs at once, so it answers fast",
-    "popularity": 4
+    "popularity": 4,
+    "totalB": 25.2,
+    "activeB": 3.8,
+    "quality": 5
   },
   {
     "id": "gemma-4-31b",
@@ -259,7 +283,10 @@
     "ollama": "gemma4:31b-it-q4_K_M",
     "huggingface": "unsloth/gemma-4-31B-it-GGUF",
     "blurb": "Google's strongest model you can run at home on a single big card",
-    "popularity": 5
+    "popularity": 5,
+    "totalB": 30.7,
+    "activeB": 30.7,
+    "quality": 6
   },
   {
     "id": "qwen-3-6-35b-a3b",
@@ -289,7 +316,10 @@
     "ollama": "qwen3.6:35b-a3b-q4_K_M",
     "huggingface": "unsloth/Qwen3.6-35B-A3B-GGUF",
     "blurb": "Huge knowledge but very quick, even on a Mac with 32 gigs",
-    "popularity": 4
+    "popularity": 4,
+    "totalB": 35,
+    "activeB": 3,
+    "quality": 5
   },
   {
     "id": "qwen-4-35b-a3b",
@@ -320,7 +350,10 @@
     "ollama": "qwen4:35b-a3b-q4_K_M",
     "huggingface": "unsloth/Qwen4-35B-A3B-GGUF",
     "blurb": "The brand new Qwen that everyone is downloading this week",
-    "popularity": 5
+    "popularity": 5,
+    "totalB": 35,
+    "activeB": 3,
+    "quality": 6
   },
   {
     "id": "gpt-oss-20b",
@@ -345,7 +378,10 @@
     "ollama": "gpt-oss:20b",
     "huggingface": "unsloth/gpt-oss-20b-GGUF",
     "blurb": "OpenAI's free model that thinks before it answers and runs on a 16 gig card",
-    "popularity": 5
+    "popularity": 5,
+    "totalB": 21,
+    "activeB": 3.6,
+    "quality": 4
   },
   {
     "id": "nemotron-3-5-lightning-30b",
@@ -375,7 +411,10 @@
     "ollama": "nemotron-3.5-lightning:30b-a3b-q4_K_M",
     "huggingface": "ggml-org/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-GGUF",
     "blurb": "A speedy NVIDIA model built to run all day as your personal agent",
-    "popularity": 3
+    "popularity": 3,
+    "totalB": 30,
+    "activeB": 3,
+    "quality": 5
   },
   {
     "id": "llama-3-3-70b",
@@ -403,7 +442,10 @@
     "ollama": "llama3.3:70b",
     "huggingface": "bartowski/Llama-3.3-70B-Instruct-GGUF",
     "blurb": "The 70B everyone compares against, a real step up in smarts",
-    "popularity": 4
+    "popularity": 4,
+    "totalB": 70,
+    "activeB": 70,
+    "quality": 3
   },
   {
     "id": "llama-4-scout",
@@ -432,7 +474,10 @@
     "ollama": "llama4:scout",
     "huggingface": "unsloth/Llama-4-Scout-17B-16E-Instruct-GGUF",
     "blurb": "Meta can read huge documents and images and fits on a 128 gig Mac",
-    "popularity": 3
+    "popularity": 3,
+    "totalB": 109,
+    "activeB": 17,
+    "quality": 3
   },
   {
     "id": "gpt-oss-120b",
@@ -457,7 +502,10 @@
     "ollama": "gpt-oss:120b",
     "huggingface": "unsloth/gpt-oss-120b-GGUF",
     "blurb": "A near frontier thinking model that runs on a single 80 gig machine",
-    "popularity": 5
+    "popularity": 5,
+    "totalB": 117,
+    "activeB": 5.1,
+    "quality": 5
   },
   {
     "id": "qwen-3-5-122b-a10b",
@@ -487,7 +535,10 @@
     "ollama": "qwen3.5:122b-a10b-q4_K_M",
     "huggingface": "unsloth/Qwen3.5-122B-A10B-GGUF",
     "blurb": "Giant model quality that a 128 gig Mac or mini PC can actually hold",
-    "popularity": 4
+    "popularity": 4,
+    "totalB": 122,
+    "activeB": 10,
+    "quality": 5
   },
   {
     "id": "qwen-3-8-flash-next-125b",
@@ -517,7 +568,10 @@
     "ollama": "qwen3.8-flash-next:125b-a6b-q4_K_M",
     "huggingface": "unsloth/Qwen3.8-Flash-Next-GGUF",
     "blurb": "A huge fast Qwen that needs a 128 gig machine and feels like a cloud model",
-    "popularity": 4
+    "popularity": 4,
+    "totalB": 125,
+    "activeB": 6,
+    "quality": 7
   },
   {
     "id": "qwen-3-235b-a22b",
@@ -546,7 +600,10 @@
     "ollama": "qwen3:235b",
     "huggingface": "unsloth/Qwen3-235B-A22B-Instruct-2507-GGUF",
     "blurb": "A giant thinking model for people with a 192 gig Mac Studio or a multi card rig",
-    "popularity": 3
+    "popularity": 3,
+    "totalB": 235,
+    "activeB": 22,
+    "quality": 5
   },
   {
     "id": "glm-5-3-flash",
@@ -576,7 +633,10 @@
     ],
     "huggingface": "unsloth/GLM-5.3-Flash-GGUF",
     "blurb": "The newest GLM you can actually download, a coding and agent model that wants a 128 gig machine or more",
-    "popularity": 5
+    "popularity": 5,
+    "totalB": 320,
+    "activeB": 18,
+    "quality": 7
   },
   {
     "id": "llama-3-1-405b",
@@ -604,7 +664,10 @@
     "ollama": "llama3.1:405b",
     "huggingface": "MaziyarPanahi/Meta-Llama-3.1-405B-Instruct-GGUF",
     "blurb": "Meta's biggest open model ever, you need a server room to run it",
-    "popularity": 3
+    "popularity": 3,
+    "totalB": 405,
+    "activeB": 405,
+    "quality": 3
   },
   {
     "id": "ornith-1-5-397b",
@@ -630,7 +693,10 @@
     "ollama": "ornith-1.5:397b",
     "huggingface": "ornith-ai/Ornith-1.5-397B-GGUF",
     "blurb": "A frontier sized coder that wants a 256 gig machine to itself",
-    "popularity": 3
+    "popularity": 3,
+    "totalB": 397,
+    "activeB": 17,
+    "quality": 8
   },
   {
     "id": "deepseek-v4-1-flash",
@@ -654,8 +720,45 @@
       }
     ],
     "huggingface": "unsloth/DeepSeek-V4.1-Flash-1017-GGUF",
-    "blurb": "DeepSeek's newest flagship, only for people with half a terabyte of memory",
-    "popularity": 4
+    "blurb": "DeepSeek's October build, now replaced by the December 1214 update, still needs half a terabyte of memory",
+    "popularity": 2,
+    "totalB": 763,
+    "activeB": 16,
+    "quality": 8
+  },
+  {
+    "id": "deepseek-v4-1-flash-1214",
+    "name": "DeepSeek V4.1 Flash 1214",
+    "maker": "DeepSeek",
+    "params": "763B",
+    "use": [
+      "chat",
+      "code",
+      "reasoning",
+      "vision"
+    ],
+    "released": "2026-12",
+    "variants": [
+      {
+        "quant": "UD-IQ1_S",
+        "sizeGB": 233
+      },
+      {
+        "quant": "UD-Q4_K_XL",
+        "sizeGB": 506.9
+      },
+      {
+        "quant": "Q8_0",
+        "sizeGB": 514.5
+      }
+    ],
+    "ollama": "deepseek-v4.1-flash",
+    "huggingface": "unsloth/DeepSeek-V4.1-Flash-1214-GGUF",
+    "blurb": "DeepSeek's December update, much better at running coding jobs and using a computer on its own, but it needs a server sized machine with over 500 GB of memory",
+    "popularity": 4,
+    "totalB": 763,
+    "activeB": 16,
+    "quality": 9
   },
   {
     "id": "glm-5-3",
@@ -684,7 +787,10 @@
     ],
     "huggingface": "unsloth/GLM-5.3-GGUF",
     "blurb": "The full size GLM, a giant open model that needs a 256 gig machine even when squeezed hard",
-    "popularity": 3
+    "popularity": 3,
+    "totalB": 753,
+    "activeB": 40,
+    "quality": 9
   },
   {
     "id": "kimi-k3",
@@ -713,7 +819,10 @@
     ],
     "huggingface": "unsloth/Kimi-K3-GGUF",
     "blurb": "One of the biggest open models on earth, a trillion parameter monster",
-    "popularity": 3
+    "popularity": 3,
+    "totalB": 2800,
+    "activeB": 104,
+    "quality": 10
   },
   {
     "id": "qwen-2-5-coder-7b",
@@ -741,7 +850,10 @@
     "ollama": "qwen2.5-coder:7b",
     "huggingface": "Qwen/Qwen2.5-Coder-7B-Instruct-GGUF",
     "blurb": "A free coding helper for autocomplete that runs on a basic gaming card",
-    "popularity": 4
+    "popularity": 4,
+    "totalB": 7,
+    "activeB": 7,
+    "quality": 2
   },
   {
     "id": "qwen-3-coder-30b-a3b",
@@ -769,7 +881,10 @@
     "ollama": "qwen3-coder:30b",
     "huggingface": "unsloth/Qwen3-Coder-30B-A3B-Instruct-GGUF",
     "blurb": "The local coding model most people reach for first, fast and smart",
-    "popularity": 5
+    "popularity": 5,
+    "totalB": 30.5,
+    "activeB": 3.3,
+    "quality": 4
   },
   {
     "id": "devstral-small-2-24b",
@@ -798,7 +913,10 @@
     "ollama": "devstral-small-2:24b",
     "huggingface": "unsloth/Devstral-Small-2-24B-Instruct-2512-GGUF",
     "blurb": "Built to work through a whole codebase and edit lots of files for you",
-    "popularity": 4
+    "popularity": 4,
+    "totalB": 24,
+    "activeB": 24,
+    "quality": 4
   },
   {
     "id": "laguna-xs-2-1",
@@ -827,7 +945,10 @@
     "ollama": "laguna-xs-2.1:q4_K_M",
     "huggingface": "poolside/Laguna-XS-2.1-GGUF",
     "blurb": "A coding agent that works on long jobs on your own computer",
-    "popularity": 3
+    "popularity": 3,
+    "totalB": 33,
+    "activeB": 3,
+    "quality": 5
   },
   {
     "id": "qwen-3-coder-next-80b",
@@ -851,7 +972,10 @@
     "ollama": "qwen3-coder-next:q4_K_M",
     "huggingface": "unsloth/Qwen3-Coder-Next-GGUF",
     "blurb": "A big coding model that feels close to the paid ones",
-    "popularity": 4
+    "popularity": 4,
+    "totalB": 80,
+    "activeB": 3,
+    "quality": 7
   },
   {
     "id": "devstral-2-123b",
@@ -879,7 +1003,10 @@
     "ollama": "devstral-2:123b",
     "huggingface": "unsloth/Devstral-2-123B-Instruct-2512-GGUF",
     "blurb": "A top tier coding agent for a 96 or 128 gig machine",
-    "popularity": 3
+    "popularity": 3,
+    "totalB": 123,
+    "activeB": 123,
+    "quality": 6
   },
   {
     "id": "qwen-3-coder-480b",
@@ -907,7 +1034,10 @@
     "ollama": "qwen3-coder:480b",
     "huggingface": "unsloth/Qwen3-Coder-480B-A35B-Instruct-GGUF",
     "blurb": "The biggest open coder there is, needs a 512 gig Mac Studio",
-    "popularity": 3
+    "popularity": 3,
+    "totalB": 480,
+    "activeB": 35,
+    "quality": 8
   },
   {
     "id": "deepseek-r1-8b",
@@ -935,7 +1065,10 @@
     "ollama": "deepseek-r1:8b",
     "huggingface": "unsloth/DeepSeek-R1-0528-Qwen3-8B-GGUF",
     "blurb": "Thinks out loud step by step, great at math and puzzles on a small card",
-    "popularity": 4
+    "popularity": 4,
+    "totalB": 8,
+    "activeB": 8,
+    "quality": 4
   },
   {
     "id": "deepseek-r1-32b",
@@ -963,7 +1096,10 @@
     "ollama": "deepseek-r1:32b",
     "huggingface": "unsloth/DeepSeek-R1-Distill-Qwen-32B-GGUF",
     "blurb": "The famous thinking model squeezed down for a 24 gig card",
-    "popularity": 4
+    "popularity": 4,
+    "totalB": 32,
+    "activeB": 32,
+    "quality": 4
   },
   {
     "id": "deepseek-r1-70b",
@@ -991,7 +1127,10 @@
     "ollama": "deepseek-r1:70b",
     "huggingface": "unsloth/DeepSeek-R1-Distill-Llama-70B-GGUF",
     "blurb": "A heavy thinker that rivals paid reasoning models if you have 48 gigs",
-    "popularity": 3
+    "popularity": 3,
+    "totalB": 70,
+    "activeB": 70,
+    "quality": 4
   },
   {
     "id": "deepseek-r1-671b",
@@ -1020,7 +1159,10 @@
     "ollama": "deepseek-r1:671b",
     "huggingface": "unsloth/DeepSeek-R1-0528-GGUF",
     "blurb": "The original full size DeepSeek that shook the world, needs 512 gigs and up",
-    "popularity": 4
+    "popularity": 4,
+    "totalB": 671,
+    "activeB": 37,
+    "quality": 7
   },
   {
     "id": "phi-4-reasoning-14b",
@@ -1048,7 +1190,10 @@
     "ollama": "phi4-reasoning:14b",
     "huggingface": "unsloth/Phi-4-reasoning-GGUF",
     "blurb": "A mid size thinker that is great at maths and logic problems",
-    "popularity": 2
+    "popularity": 2,
+    "totalB": 14,
+    "activeB": 14,
+    "quality": 3
   },
   {
     "id": "moondream-2",
@@ -1076,7 +1221,10 @@
     "ollama": "moondream:1.8b",
     "huggingface": "vikhyatk/moondream2",
     "blurb": "A tiny model that looks at a photo and tells you what is in it",
-    "popularity": 3
+    "popularity": 3,
+    "totalB": 1.8,
+    "activeB": 1.8,
+    "quality": 2
   },
   {
     "id": "minicpm-v-4-6",
@@ -1104,7 +1252,10 @@
     "ollama": "minicpm-v4.6:1b",
     "huggingface": "openbmb/MiniCPM-V-4.6-gguf",
     "blurb": "Understands photos and even video clips while fitting on a phone sized budget",
-    "popularity": 2
+    "popularity": 2,
+    "totalB": 1,
+    "activeB": 1,
+    "quality": 3
   },
   {
     "id": "qwen-3-vl-8b",
@@ -1133,7 +1284,10 @@
     "ollama": "qwen3-vl:8b",
     "huggingface": "unsloth/Qwen3-VL-8B-Instruct-GGUF",
     "blurb": "Show it a screenshot, a receipt or a chart and it reads it for you",
-    "popularity": 4
+    "popularity": 4,
+    "totalB": 8,
+    "activeB": 8,
+    "quality": 5
   },
   {
     "id": "llama-3-2-vision-11b",
@@ -1161,7 +1315,10 @@
     "ollama": "llama3.2-vision:11b",
     "huggingface": "unsloth/Llama-3.2-11B-Vision-Instruct",
     "blurb": "A popular image reader from Meta that works well on a 12 gig card",
-    "popularity": 3
+    "popularity": 3,
+    "totalB": 11,
+    "activeB": 11,
+    "quality": 3
   },
   {
     "id": "qwen-3-vl-32b",
@@ -1190,7 +1347,10 @@
     "ollama": "qwen3-vl:32b",
     "huggingface": "unsloth/Qwen3-VL-32B-Instruct-GGUF",
     "blurb": "The sharpest local image understanding model you can run at home",
-    "popularity": 3
+    "popularity": 3,
+    "totalB": 32,
+    "activeB": 32,
+    "quality": 6
   },
   {
     "id": "stable-diffusion-3-5-large",
@@ -1217,7 +1377,10 @@
     ],
     "huggingface": "city96/stable-diffusion-3.5-large-gguf",
     "blurb": "The classic open image maker, still loved for art styles",
-    "popularity": 3
+    "popularity": 3,
+    "totalB": 8,
+    "activeB": 8,
+    "quality": 2
   },
   {
     "id": "z-image-turbo",
@@ -1244,7 +1407,10 @@
     ],
     "huggingface": "unsloth/Z-Image-Turbo-GGUF",
     "blurb": "Makes great pictures in seconds, even on an 8 gig card",
-    "popularity": 5
+    "popularity": 5,
+    "totalB": 6,
+    "activeB": 6,
+    "quality": 5
   },
   {
     "id": "flux-3-klein",
@@ -1271,7 +1437,10 @@
     ],
     "huggingface": "unsloth/flux-3-image-klein-GGUF",
     "blurb": "The newest Flux, fast and small enough for a normal gaming card",
-    "popularity": 4
+    "popularity": 4,
+    "totalB": 5.6,
+    "activeB": 5.6,
+    "quality": 9
   },
   {
     "id": "flux-1-dev",
@@ -1298,7 +1467,10 @@
     ],
     "huggingface": "city96/FLUX.1-dev-gguf",
     "blurb": "The model that made local image generation go viral",
-    "popularity": 4
+    "popularity": 4,
+    "totalB": 12,
+    "activeB": 12,
+    "quality": 3
   },
   {
     "id": "flux-2-klein-9b",
@@ -1325,7 +1497,10 @@
     ],
     "huggingface": "unsloth/FLUX.2-klein-9B-GGUF",
     "blurb": "Sharp realistic pictures and image editing on a mid range card",
-    "popularity": 4
+    "popularity": 4,
+    "totalB": 9,
+    "activeB": 9,
+    "quality": 5
   },
   {
     "id": "ideogram-4-6-dev",
@@ -1352,7 +1527,8 @@
     ],
     "huggingface": "Abiray/Ideogram-4.6-dev-GGUF",
     "blurb": "Brand new and great at putting clean readable text inside pictures",
-    "popularity": 3
+    "popularity": 3,
+    "quality": 8
   },
   {
     "id": "qwen-image-2-1",
@@ -1379,7 +1555,10 @@
     ],
     "huggingface": "unsloth/Qwen-Image-2.1-GGUF",
     "blurb": "Top notch pictures with perfect text and a Q4 version for small cards",
-    "popularity": 5
+    "popularity": 5,
+    "totalB": 7,
+    "activeB": 7,
+    "quality": 9
   },
   {
     "id": "krea-2-turbo",
@@ -1406,7 +1585,10 @@
     ],
     "huggingface": "vantagewithai/Krea-2-Turbo-GGUF",
     "blurb": "Photos that look natural and not plastic, in only a few steps",
-    "popularity": 3
+    "popularity": 3,
+    "totalB": 12,
+    "activeB": 12,
+    "quality": 7
   },
   {
     "id": "flux-2-dev",
@@ -1433,7 +1615,10 @@
     ],
     "huggingface": "unsloth/FLUX.2-dev-GGUF",
     "blurb": "The big Flux with the best detail, for a 24 gig card or a big Mac",
-    "popularity": 4
+    "popularity": 4,
+    "totalB": 32,
+    "activeB": 32,
+    "quality": 7
   },
   {
     "id": "minimax-h3-image",
@@ -1460,7 +1645,8 @@
     ],
     "huggingface": "Hearthscale/MiniMax-H3-Image-GGUF",
     "blurb": "A huge new image model that rivals the paid ones",
-    "popularity": 3
+    "popularity": 3,
+    "quality": 10
   },
   {
     "id": "wan-2-2-ti2v-5b",
@@ -1487,7 +1673,10 @@
     ],
     "huggingface": "QuantStack/Wan2.2-TI2V-5B-GGUF",
     "blurb": "Makes short video clips on a normal gaming card",
-    "popularity": 4
+    "popularity": 4,
+    "totalB": 5,
+    "activeB": 5,
+    "quality": 3
   },
   {
     "id": "hunyuanvideo-1-5",
@@ -1510,7 +1699,10 @@
     ],
     "huggingface": "Comfy-Org/Hunyuan-Video-1.5",
     "blurb": "Smooth movie style clips from text or a single photo",
-    "popularity": 3
+    "popularity": 3,
+    "totalB": 8.3,
+    "activeB": 8.3,
+    "quality": 4
   },
   {
     "id": "ltx-2-5-22b",
@@ -1537,7 +1729,10 @@
     ],
     "huggingface": "unsloth/LTX-2.5-GGUF",
     "blurb": "Video with sound made right on your PC, one of the most talked about",
-    "popularity": 5
+    "popularity": 5,
+    "totalB": 22,
+    "activeB": 22,
+    "quality": 6
   },
   {
     "id": "wan-2-2-14b",
@@ -1568,7 +1763,10 @@
     ],
     "huggingface": "QuantStack/Wan2.2-T2V-A14B-GGUF",
     "blurb": "The go to open video model for cinematic clips and image to video",
-    "popularity": 4
+    "popularity": 4,
+    "totalB": 27,
+    "activeB": 14,
+    "quality": 5
   },
   {
     "id": "minimax-h3-video",
@@ -1599,7 +1797,8 @@
     ],
     "huggingface": "unsloth/MiniMax-H3-GGUF",
     "blurb": "Movie quality video with talking and sound, the new king of home video",
-    "popularity": 5
+    "popularity": 5,
+    "quality": 10
   },
   {
     "id": "whisper-small",
@@ -1622,7 +1821,10 @@
     ],
     "huggingface": "ggerganov/whisper.cpp",
     "blurb": "Turns speech into text on any computer, even an old laptop",
-    "popularity": 3
+    "popularity": 3,
+    "totalB": 0.244,
+    "activeB": 0.244,
+    "quality": 4
   },
   {
     "id": "whisper-large-v3-turbo",
@@ -1649,7 +1851,10 @@
     ],
     "huggingface": "ggerganov/whisper.cpp",
     "blurb": "Fast and accurate captions and transcripts, the default pick for most people",
-    "popularity": 5
+    "popularity": 5,
+    "totalB": 0.809,
+    "activeB": 0.809,
+    "quality": 7
   },
   {
     "id": "whisper-large-v3",
@@ -1672,7 +1877,10 @@
     ],
     "huggingface": "ggerganov/whisper.cpp",
     "blurb": "The most accurate Whisper for tricky accents and many languages",
-    "popularity": 4
+    "popularity": 4,
+    "totalB": 1.55,
+    "activeB": 1.55,
+    "quality": 7
   },
   {
     "id": "cohere-transcribe-2-0",
@@ -1699,7 +1907,10 @@
     ],
     "huggingface": "handy-computer/cohere-transcribe-2.0-gguf",
     "blurb": "A brand new speech to text model that is topping the accuracy charts",
-    "popularity": 3
+    "popularity": 3,
+    "totalB": 2,
+    "activeB": 2,
+    "quality": 10
   },
   {
     "id": "parakeet-tdt-0-6b-v3",
@@ -1722,7 +1933,10 @@
     ],
     "huggingface": "nvidia/parakeet-tdt-0.6b-v3",
     "blurb": "Transcribes an hour of audio in seconds on a gaming card",
-    "popularity": 3
+    "popularity": 3,
+    "totalB": 0.6,
+    "activeB": 0.6,
+    "quality": 8
   },
   {
     "id": "kokoro-82m",
@@ -1749,7 +1963,10 @@
     ],
     "huggingface": "onnx-community/Kokoro-82M-v1.0-ONNX",
     "blurb": "Natural sounding text to speech that runs on anything",
-    "popularity": 5
+    "popularity": 5,
+    "totalB": 0.082,
+    "activeB": 0.082,
+    "quality": 6
   },
   {
     "id": "phonon",
@@ -1777,7 +1994,10 @@
     "ollama": "phonon:40m-multilingual",
     "huggingface": "gradium/phonon-40m-multilingual",
     "blurb": "A tiny voice that reads text out loud as it types, in many languages",
-    "popularity": 3
+    "popularity": 3,
+    "totalB": 0.04,
+    "activeB": 0.04,
+    "quality": 4
   },
   {
     "id": "qwen-3-tts-1-7b",
@@ -1804,6 +2024,9 @@
     ],
     "huggingface": "Serveurperso/Qwen3-TTS-GGUF",
     "blurb": "Clone any voice or design a new one from a text description",
-    "popularity": 4
+    "popularity": 4,
+    "totalB": 1.7,
+    "activeB": 1.7,
+    "quality": 8
   }
 ]

@@ -1,5 +1,6 @@
 import { tier } from './catalog'
 import { fitAll } from './fit'
+import { formatTps } from './speed'
 import { fmtGB, fmtWatts, type Derived, type Rig } from './rig'
 
 export const BUDGETS = ['$300', '$700', '$1,500', '$3,000', 'No limit'] as const
@@ -32,7 +33,8 @@ export function upgradePrompt(rig: Rig, d: Derived, budget: string): string {
   const great = fits.filter((f) => f.verdict === 'great').sort((a, b) => b.needGB - a.needGB)
   const slow = fits.filter((f) => f.verdict === 'slow').sort((a, b) => b.needGB - a.needGB)
   const locked = fits.filter((f) => f.verdict === 'no').sort((a, b) => a.shortGB - b.shortGB)
-  const name = (f: (typeof fits)[number]) => `${f.model.name} (${Math.round(f.needGB)}GB)`
+  const name = (f: (typeof fits)[number]) =>
+    `${f.model.name} (${Math.round(f.needGB)}GB${f.tps !== null ? `, about ${formatTps(f.tps)} tokens a second` : ''})`
 
   const out: string[] = []
   out.push('You are my PC upgrade advisor for running AI models on my own computer.')

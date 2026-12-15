@@ -36,6 +36,12 @@ export interface HardwarePart {
   form?: 'laptop' | 'desktop' | 'mini'
   /** 1 (weakest) to 5 (strongest) rough class for AI work, used for flair only */
   tier: 1 | 2 | 3 | 4 | 5
+  /**
+   * Peak memory bandwidth in GB/s of the memory the AI model sits in:
+   * VRAM for graphics cards, unified memory for Macs and mini PCs.
+   * Drives the tokens-per-second estimate
+   */
+  bandwidthGBs?: number
 }
 
 export type ModelUse = 'chat' | 'code' | 'vision' | 'image' | 'video' | 'voice' | 'reasoning'
@@ -59,6 +65,15 @@ export interface ModelEntry {
   blurb: string
   /** 1 to 5: how much people talk about / download it right now */
   popularity: 1 | 2 | 3 | 4 | 5
+  /** Total parameters in billions (e.g. 30 for "30B", 671 for DeepSeek R1). Omit when not applicable */
+  totalB?: number
+  /** Parameters used per token in billions. Equals totalB for dense models; smaller for mixture-of-experts (e.g. 3 for Qwen3 30B A3B) */
+  activeB?: number
+  /**
+   * 1 to 10: how good it is at its main use compared with the other open models in this list,
+   * from public leaderboards where they exist (source noted in research/models-sources.md)
+   */
+  quality?: number
 }
 
 export type LevelId = 'laptop' | 'desktop' | 'multi-gpu' | 'server' | 'rack' | 'datacenter'

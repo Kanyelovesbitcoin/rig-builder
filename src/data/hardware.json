@@ -25,7 +25,8 @@
     "lengthMm": 250,
     "fans": 2,
     "slots": 2,
-    "tier": 1
+    "tier": 1,
+    "bandwidthGBs": 192
   },
   {
     "id": "gtx-1070",
@@ -49,7 +50,8 @@
     "lengthMm": 270,
     "fans": 2,
     "slots": 2,
-    "tier": 2
+    "tier": 2,
+    "bandwidthGBs": 256
   },
   {
     "id": "gtx-1080",
@@ -73,7 +75,8 @@
     "lengthMm": 270,
     "fans": 2,
     "slots": 2,
-    "tier": 2
+    "tier": 2,
+    "bandwidthGBs": 320
   },
   {
     "id": "gtx-1080-ti",
@@ -105,7 +108,8 @@
     "lengthMm": 280,
     "fans": 2,
     "slots": 2.5,
-    "tier": 2
+    "tier": 2,
+    "bandwidthGBs": 484
   },
   {
     "id": "gtx-1650",
@@ -129,7 +133,8 @@
     "lengthMm": 170,
     "fans": 1,
     "slots": 2,
-    "tier": 1
+    "tier": 1,
+    "bandwidthGBs": 128
   },
   {
     "id": "gtx-1660",
@@ -153,7 +158,8 @@
     "lengthMm": 230,
     "fans": 2,
     "slots": 2,
-    "tier": 1
+    "tier": 1,
+    "bandwidthGBs": 192
   },
   {
     "id": "gtx-1660-super",
@@ -187,7 +193,8 @@
     "lengthMm": 230,
     "fans": 2,
     "slots": 2,
-    "tier": 1
+    "tier": 1,
+    "bandwidthGBs": 336
   },
   {
     "id": "rtx-2060-6gb",
@@ -227,7 +234,8 @@
     "lengthMm": 229,
     "fans": 2,
     "slots": 2,
-    "tier": 1
+    "tier": 1,
+    "bandwidthGBs": 336
   },
   {
     "id": "rtx-2060-12gb",
@@ -259,7 +267,8 @@
     "lengthMm": 242,
     "fans": 2,
     "slots": 2,
-    "tier": 3
+    "tier": 3,
+    "bandwidthGBs": 336
   },
   {
     "id": "rtx-2060-super",
@@ -293,7 +302,8 @@
     "lengthMm": 229,
     "fans": 2,
     "slots": 2,
-    "tier": 2
+    "tier": 2,
+    "bandwidthGBs": 448
   },
   {
     "id": "rtx-2070",
@@ -317,7 +327,8 @@
     "lengthMm": 229,
     "fans": 2,
     "slots": 2,
-    "tier": 2
+    "tier": 2,
+    "bandwidthGBs": 448
   },
   {
     "id": "rtx-2070-super",
@@ -351,7 +362,8 @@
     "lengthMm": 229,
     "fans": 2,
     "slots": 2,
-    "tier": 2
+    "tier": 2,
+    "bandwidthGBs": 448
   },
   {
     "id": "rtx-2080",
@@ -375,7 +387,8 @@
     "lengthMm": 267,
     "fans": 2,
     "slots": 2,
-    "tier": 2
+    "tier": 2,
+    "bandwidthGBs": 448
   },
   {
     "id": "rtx-2080-super",
@@ -409,7 +422,8 @@
     "lengthMm": 267,
     "fans": 2,
     "slots": 2,
-    "tier": 2
+    "tier": 2,
+    "bandwidthGBs": 496
   },
   {
     "id": "rtx-2080-ti",
@@ -441,7 +455,8 @@
     "lengthMm": 267,
     "fans": 2,
     "slots": 2,
-    "tier": 2
+    "tier": 2,
+    "bandwidthGBs": 616
   },
   {
     "id": "titan-rtx",
@@ -473,7 +488,8 @@
     "lengthMm": 267,
     "fans": 2,
     "slots": 2,
-    "tier": 4
+    "tier": 4,
+    "bandwidthGBs": 672
   },
   {
     "id": "rtx-3050-8gb",
@@ -513,7 +529,8 @@
     "lengthMm": 230,
     "fans": 2,
     "slots": 2,
-    "tier": 2
+    "tier": 2,
+    "bandwidthGBs": 224
   },
   {
     "id": "rtx-3050-6gb",
@@ -545,7 +562,8 @@
     "lengthMm": 190,
     "fans": 1,
     "slots": 2,
-    "tier": 1
+    "tier": 1,
+    "bandwidthGBs": 168
   },
   {
     "id": "rtx-3060-12gb",
@@ -585,7 +603,8 @@
     "lengthMm": 242,
     "fans": 2,
     "slots": 2,
-    "tier": 3
+    "tier": 3,
+    "bandwidthGBs": 360
   },
   {
     "id": "rtx-3060-8gb",
@@ -617,7 +636,8 @@
     "lengthMm": 242,
     "fans": 2,
     "slots": 2,
-    "tier": 2
+    "tier": 2,
+    "bandwidthGBs": 240
   },
   {
     "id": "rtx-3060-ti",
@@ -649,7 +669,8 @@
     "lengthMm": 242,
     "fans": 2,
     "slots": 2,
-    "tier": 2
+    "tier": 2,
+    "bandwidthGBs": 448
   },
   {
     "id": "rtx-3070",
@@ -673,7 +694,8 @@
     "lengthMm": 242,
     "fans": 2,
     "slots": 2,
-    "tier": 2
+    "tier": 2,
+    "bandwidthGBs": 448
   },
   {
     "id": "rtx-3070-ti",
@@ -705,7 +727,8 @@
     "lengthMm": 270,
     "fans": 2,
     "slots": 2,
-    "tier": 2
+    "tier": 2,
+    "bandwidthGBs": 608
   },
   {
     "id": "rtx-3080-10gb",
@@ -745,7 +768,8 @@
     "lengthMm": 285,
     "fans": 2,
     "slots": 2,
-    "tier": 2
+    "tier": 2,
+    "bandwidthGBs": 760
   },
   {
     "id": "rtx-3080-12gb",
@@ -777,7 +801,8 @@
     "lengthMm": 285,
     "fans": 2,
     "slots": 2.5,
-    "tier": 3
+    "tier": 3,
+    "bandwidthGBs": 912
   },
   {
     "id": "rtx-3080-ti",
@@ -809,7 +834,8 @@
     "lengthMm": 285,
     "fans": 2,
     "slots": 2,
-    "tier": 3
+    "tier": 3,
+    "bandwidthGBs": 912
   },
   {
     "id": "rtx-3090",
@@ -833,7 +859,8 @@
     "lengthMm": 313,
     "fans": 2,
     "slots": 3,
-    "tier": 4
+    "tier": 4,
+    "bandwidthGBs": 936
   },
   {
     "id": "rtx-3090-ti",
@@ -865,7 +892,8 @@
     "lengthMm": 313,
     "fans": 2,
     "slots": 3,
-    "tier": 4
+    "tier": 4,
+    "bandwidthGBs": 1008
   },
   {
     "id": "rtx-4060",
@@ -889,7 +917,8 @@
     "lengthMm": 240,
     "fans": 2,
     "slots": 2,
-    "tier": 2
+    "tier": 2,
+    "bandwidthGBs": 272
   },
   {
     "id": "rtx-4060-ti-8gb",
@@ -953,7 +982,8 @@
     "lengthMm": 245,
     "fans": 2,
     "slots": 2,
-    "tier": 2
+    "tier": 2,
+    "bandwidthGBs": 288
   },
   {
     "id": "rtx-4060-ti-16gb",
@@ -1001,7 +1031,8 @@
     "lengthMm": 245,
     "fans": 2,
     "slots": 2,
-    "tier": 3
+    "tier": 3,
+    "bandwidthGBs": 288
   },
   {
     "id": "rtx-4070",
@@ -1025,7 +1056,8 @@
     "lengthMm": 244,
     "fans": 2,
     "slots": 2,
-    "tier": 3
+    "tier": 3,
+    "bandwidthGBs": 504
   },
   {
     "id": "rtx-4070-super",
@@ -1058,7 +1090,8 @@
     "lengthMm": 244,
     "fans": 2,
     "slots": 2,
-    "tier": 3
+    "tier": 3,
+    "bandwidthGBs": 504
   },
   {
     "id": "rtx-4070-ti",
@@ -1090,7 +1123,8 @@
     "lengthMm": 300,
     "fans": 3,
     "slots": 3,
-    "tier": 3
+    "tier": 3,
+    "bandwidthGBs": 504
   },
   {
     "id": "rtx-4070-ti-super",
@@ -1124,7 +1158,8 @@
     "lengthMm": 305,
     "fans": 3,
     "slots": 3,
-    "tier": 3
+    "tier": 3,
+    "bandwidthGBs": 672
   },
   {
     "id": "rtx-4080",
@@ -1148,7 +1183,8 @@
     "lengthMm": 304,
     "fans": 3,
     "slots": 3,
-    "tier": 3
+    "tier": 3,
+    "bandwidthGBs": 717
   },
   {
     "id": "rtx-4080-super",
@@ -1181,7 +1217,8 @@
     "lengthMm": 304,
     "fans": 3,
     "slots": 3,
-    "tier": 3
+    "tier": 3,
+    "bandwidthGBs": 736
   },
   {
     "id": "rtx-4090",
@@ -1205,7 +1242,8 @@
     "lengthMm": 304,
     "fans": 3,
     "slots": 3,
-    "tier": 4
+    "tier": 4,
+    "bandwidthGBs": 1008
   },
   {
     "id": "rtx-5050",
@@ -1229,7 +1267,8 @@
     "lengthMm": 230,
     "fans": 2,
     "slots": 2,
-    "tier": 2
+    "tier": 2,
+    "bandwidthGBs": 320
   },
   {
     "id": "rtx-5060",
@@ -1253,7 +1292,8 @@
     "lengthMm": 241,
     "fans": 2,
     "slots": 2,
-    "tier": 2
+    "tier": 2,
+    "bandwidthGBs": 448
   },
   {
     "id": "rtx-5060-ti-16gb",
@@ -1317,7 +1357,8 @@
     "lengthMm": 241,
     "fans": 2,
     "slots": 2,
-    "tier": 3
+    "tier": 3,
+    "bandwidthGBs": 448
   },
   {
     "id": "rtx-5060-ti-8gb",
@@ -1365,7 +1406,8 @@
     "lengthMm": 241,
     "fans": 2,
     "slots": 2,
-    "tier": 2
+    "tier": 2,
+    "bandwidthGBs": 448
   },
   {
     "id": "rtx-5070",
@@ -1389,7 +1431,8 @@
     "lengthMm": 242,
     "fans": 2,
     "slots": 2,
-    "tier": 3
+    "tier": 3,
+    "bandwidthGBs": 672
   },
   {
     "id": "rtx-5070-ti",
@@ -1421,7 +1464,8 @@
     "lengthMm": 304,
     "fans": 2,
     "slots": 2,
-    "tier": 3
+    "tier": 3,
+    "bandwidthGBs": 896
   },
   {
     "id": "rtx-5080",
@@ -1445,7 +1489,8 @@
     "lengthMm": 304,
     "fans": 2,
     "slots": 2,
-    "tier": 3
+    "tier": 3,
+    "bandwidthGBs": 960
   },
   {
     "id": "rtx-5090",
@@ -1469,7 +1514,8 @@
     "lengthMm": 304,
     "fans": 2,
     "slots": 2,
-    "tier": 4
+    "tier": 4,
+    "bandwidthGBs": 1792
   },
   {
     "id": "rtx-3050-laptop",
@@ -1540,7 +1586,8 @@
     "year": 2021,
     "watts": 75,
     "form": "laptop",
-    "tier": 1
+    "tier": 1,
+    "bandwidthGBs": 192
   },
   {
     "id": "rtx-3060-laptop",
@@ -1611,7 +1658,8 @@
     "year": 2021,
     "watts": 115,
     "form": "laptop",
-    "tier": 1
+    "tier": 1,
+    "bandwidthGBs": 336
   },
   {
     "id": "rtx-3070-laptop",
@@ -1682,7 +1730,8 @@
     "year": 2021,
     "watts": 115,
     "form": "laptop",
-    "tier": 2
+    "tier": 2,
+    "bandwidthGBs": 448
   },
   {
     "id": "rtx-3080-laptop",
@@ -1753,7 +1802,8 @@
     "year": 2021,
     "watts": 150,
     "form": "laptop",
-    "tier": 2
+    "tier": 2,
+    "bandwidthGBs": 448
   },
   {
     "id": "rtx-3080-ti-laptop",
@@ -1878,7 +1928,8 @@
     "year": 2022,
     "watts": 150,
     "form": "laptop",
-    "tier": 3
+    "tier": 3,
+    "bandwidthGBs": 512
   },
   {
     "id": "rtx-4050-laptop",
@@ -1949,7 +2000,8 @@
     "year": 2023,
     "watts": 90,
     "form": "laptop",
-    "tier": 1
+    "tier": 1,
+    "bandwidthGBs": 192
   },
   {
     "id": "rtx-4060-laptop",
@@ -2020,7 +2072,8 @@
     "year": 2023,
     "watts": 115,
     "form": "laptop",
-    "tier": 2
+    "tier": 2,
+    "bandwidthGBs": 256
   },
   {
     "id": "rtx-4070-laptop",
@@ -2091,7 +2144,8 @@
     "year": 2023,
     "watts": 115,
     "form": "laptop",
-    "tier": 2
+    "tier": 2,
+    "bandwidthGBs": 256
   },
   {
     "id": "rtx-4080-laptop",
@@ -2162,7 +2216,8 @@
     "year": 2023,
     "watts": 150,
     "form": "laptop",
-    "tier": 3
+    "tier": 3,
+    "bandwidthGBs": 432
   },
   {
     "id": "rtx-4090-laptop",
@@ -2233,7 +2288,8 @@
     "year": 2023,
     "watts": 150,
     "form": "laptop",
-    "tier": 3
+    "tier": 3,
+    "bandwidthGBs": 576
   },
   {
     "id": "rtx-5050-laptop",
@@ -2304,7 +2360,8 @@
     "year": 2025,
     "watts": 100,
     "form": "laptop",
-    "tier": 2
+    "tier": 2,
+    "bandwidthGBs": 384
   },
   {
     "id": "rtx-5060-laptop",
@@ -2375,7 +2432,8 @@
     "year": 2025,
     "watts": 100,
     "form": "laptop",
-    "tier": 2
+    "tier": 2,
+    "bandwidthGBs": 384
   },
   {
     "id": "rtx-5070-laptop",
@@ -2446,7 +2504,8 @@
     "year": 2025,
     "watts": 100,
     "form": "laptop",
-    "tier": 2
+    "tier": 2,
+    "bandwidthGBs": 448
   },
   {
     "id": "rtx-5070-ti-laptop",
@@ -2571,7 +2630,8 @@
     "year": 2025,
     "watts": 115,
     "form": "laptop",
-    "tier": 3
+    "tier": 3,
+    "bandwidthGBs": 672
   },
   {
     "id": "rtx-5080-laptop",
@@ -2642,7 +2702,8 @@
     "year": 2025,
     "watts": 150,
     "form": "laptop",
-    "tier": 3
+    "tier": 3,
+    "bandwidthGBs": 896
   },
   {
     "id": "rtx-5090-laptop",
@@ -2713,7 +2774,8 @@
     "year": 2025,
     "watts": 150,
     "form": "laptop",
-    "tier": 4
+    "tier": 4,
+    "bandwidthGBs": 896
   },
   {
     "id": "rx-580-8gb",
@@ -2738,7 +2800,8 @@
     "lengthMm": 241,
     "fans": 2,
     "slots": 2,
-    "tier": 2
+    "tier": 2,
+    "bandwidthGBs": 256
   },
   {
     "id": "rx-5600-xt",
@@ -2772,7 +2835,8 @@
     "lengthMm": 240,
     "fans": 2,
     "slots": 2,
-    "tier": 1
+    "tier": 1,
+    "bandwidthGBs": 288
   },
   {
     "id": "rx-5700",
@@ -2797,7 +2861,8 @@
     "lengthMm": 241,
     "fans": 2,
     "slots": 2,
-    "tier": 2
+    "tier": 2,
+    "bandwidthGBs": 448
   },
   {
     "id": "rx-5700-xt",
@@ -2831,7 +2896,8 @@
     "lengthMm": 267,
     "fans": 2,
     "slots": 2,
-    "tier": 2
+    "tier": 2,
+    "bandwidthGBs": 448
   },
   {
     "id": "radeon-vii",
@@ -2859,7 +2925,8 @@
     "lengthMm": 267,
     "fans": 3,
     "slots": 2,
-    "tier": 3
+    "tier": 3,
+    "bandwidthGBs": 1024
   },
   {
     "id": "rx-6600",
@@ -2884,7 +2951,8 @@
     "lengthMm": 190,
     "fans": 2,
     "slots": 2,
-    "tier": 2
+    "tier": 2,
+    "bandwidthGBs": 224
   },
   {
     "id": "rx-6600-xt",
@@ -2918,7 +2986,8 @@
     "lengthMm": 240,
     "fans": 2,
     "slots": 2,
-    "tier": 2
+    "tier": 2,
+    "bandwidthGBs": 256
   },
   {
     "id": "rx-6700-xt",
@@ -2952,7 +3021,8 @@
     "lengthMm": 267,
     "fans": 3,
     "slots": 2,
-    "tier": 3
+    "tier": 3,
+    "bandwidthGBs": 384
   },
   {
     "id": "rx-6800",
@@ -2977,7 +3047,8 @@
     "lengthMm": 267,
     "fans": 3,
     "slots": 2,
-    "tier": 3
+    "tier": 3,
+    "bandwidthGBs": 512
   },
   {
     "id": "rx-6800-xt",
@@ -3011,7 +3082,8 @@
     "lengthMm": 267,
     "fans": 3,
     "slots": 2.5,
-    "tier": 3
+    "tier": 3,
+    "bandwidthGBs": 512
   },
   {
     "id": "rx-6900-xt",
@@ -3045,7 +3117,8 @@
     "lengthMm": 267,
     "fans": 3,
     "slots": 2.5,
-    "tier": 3
+    "tier": 3,
+    "bandwidthGBs": 512
   },
   {
     "id": "rx-6950-xt",
@@ -3079,7 +3152,8 @@
     "lengthMm": 320,
     "fans": 3,
     "slots": 3,
-    "tier": 3
+    "tier": 3,
+    "bandwidthGBs": 576
   },
   {
     "id": "rx-7600",
@@ -3104,7 +3178,8 @@
     "lengthMm": 204,
     "fans": 2,
     "slots": 2,
-    "tier": 2
+    "tier": 2,
+    "bandwidthGBs": 288
   },
   {
     "id": "rx-7600-xt",
@@ -3138,7 +3213,8 @@
     "lengthMm": 280,
     "fans": 2,
     "slots": 2,
-    "tier": 3
+    "tier": 3,
+    "bandwidthGBs": 288
   },
   {
     "id": "rx-7700-xt",
@@ -3172,7 +3248,8 @@
     "lengthMm": 276,
     "fans": 2,
     "slots": 2.5,
-    "tier": 3
+    "tier": 3,
+    "bandwidthGBs": 432
   },
   {
     "id": "rx-7800-xt",
@@ -3206,7 +3283,8 @@
     "lengthMm": 287,
     "fans": 2,
     "slots": 2.5,
-    "tier": 3
+    "tier": 3,
+    "bandwidthGBs": 624
   },
   {
     "id": "rx-7900-gre",
@@ -3240,7 +3318,8 @@
     "lengthMm": 287,
     "fans": 2,
     "slots": 2.5,
-    "tier": 3
+    "tier": 3,
+    "bandwidthGBs": 576
   },
   {
     "id": "rx-7900-xt",
@@ -3274,7 +3353,8 @@
     "lengthMm": 276,
     "fans": 3,
     "slots": 2.5,
-    "tier": 4
+    "tier": 4,
+    "bandwidthGBs": 800
   },
   {
     "id": "rx-7900-xtx",
@@ -3308,7 +3388,8 @@
     "lengthMm": 287,
     "fans": 3,
     "slots": 2.5,
-    "tier": 4
+    "tier": 4,
+    "bandwidthGBs": 960
   },
   {
     "id": "rx-9050",
@@ -3333,7 +3414,8 @@
     "lengthMm": 200,
     "fans": 1,
     "slots": 2,
-    "tier": 2
+    "tier": 2,
+    "bandwidthGBs": 288
   },
   {
     "id": "rx-9060-xt-8gb",
@@ -3385,7 +3467,8 @@
     "lengthMm": 240,
     "fans": 2,
     "slots": 2,
-    "tier": 2
+    "tier": 2,
+    "bandwidthGBs": 322
   },
   {
     "id": "rx-9060-xt-16gb",
@@ -3455,7 +3538,8 @@
     "lengthMm": 240,
     "fans": 2,
     "slots": 2,
-    "tier": 3
+    "tier": 3,
+    "bandwidthGBs": 322
   },
   {
     "id": "rx-9070-gre",
@@ -3489,7 +3573,8 @@
     "lengthMm": 304,
     "fans": 3,
     "slots": 2.5,
-    "tier": 3
+    "tier": 3,
+    "bandwidthGBs": 576
   },
   {
     "id": "rx-9070",
@@ -3514,7 +3599,8 @@
     "lengthMm": 304,
     "fans": 3,
     "slots": 2.5,
-    "tier": 3
+    "tier": 3,
+    "bandwidthGBs": 640
   },
   {
     "id": "rx-9070-xt",
@@ -3548,7 +3634,8 @@
     "lengthMm": 320,
     "fans": 3,
     "slots": 3,
-    "tier": 3
+    "tier": 3,
+    "bandwidthGBs": 640
   },
   {
     "id": "arc-a380",
@@ -3569,7 +3656,8 @@
     "lengthMm": 222,
     "fans": 1,
     "slots": 2,
-    "tier": 1
+    "tier": 1,
+    "bandwidthGBs": 186
   },
   {
     "id": "arc-a580",
@@ -3590,7 +3678,8 @@
     "lengthMm": 270,
     "fans": 2,
     "slots": 2,
-    "tier": 2
+    "tier": 2,
+    "bandwidthGBs": 512
   },
   {
     "id": "arc-a750",
@@ -3611,7 +3700,8 @@
     "lengthMm": 267,
     "fans": 2,
     "slots": 2,
-    "tier": 2
+    "tier": 2,
+    "bandwidthGBs": 512
   },
   {
     "id": "arc-a770-16gb",
@@ -3642,7 +3732,8 @@
     "lengthMm": 276,
     "fans": 2,
     "slots": 2,
-    "tier": 3
+    "tier": 3,
+    "bandwidthGBs": 560
   },
   {
     "id": "arc-a770-8gb",
@@ -3668,7 +3759,8 @@
     "lengthMm": 276,
     "fans": 2,
     "slots": 2,
-    "tier": 2
+    "tier": 2,
+    "bandwidthGBs": 512
   },
   {
     "id": "arc-b570",
@@ -3689,7 +3781,8 @@
     "lengthMm": 272,
     "fans": 2,
     "slots": 2,
-    "tier": 2
+    "tier": 2,
+    "bandwidthGBs": 380
   },
   {
     "id": "arc-b580",
@@ -3710,7 +3803,8 @@
     "lengthMm": 272,
     "fans": 2,
     "slots": 2,
-    "tier": 3
+    "tier": 3,
+    "bandwidthGBs": 456
   },
   {
     "id": "macbook-air-m1",
@@ -3763,7 +3857,8 @@
     "year": 2020,
     "watts": 30,
     "form": "laptop",
-    "tier": 2
+    "tier": 2,
+    "bandwidthGBs": 68
   },
   {
     "id": "macbook-pro-m1",
@@ -3797,7 +3892,8 @@
     "year": 2020,
     "watts": 60,
     "form": "laptop",
-    "tier": 2
+    "tier": 2,
+    "bandwidthGBs": 68
   },
   {
     "id": "macbook-pro-m1-pro",
@@ -3867,7 +3963,8 @@
     "year": 2021,
     "watts": 100,
     "form": "laptop",
-    "tier": 3
+    "tier": 3,
+    "bandwidthGBs": 200
   },
   {
     "id": "macbook-pro-m1-max",
@@ -3937,7 +4034,8 @@
     "year": 2021,
     "watts": 140,
     "form": "laptop",
-    "tier": 4
+    "tier": 4,
+    "bandwidthGBs": 400
   },
   {
     "id": "mac-studio-m1-ultra",
@@ -4005,7 +4103,8 @@
     "year": 2022,
     "watts": 215,
     "form": "desktop",
-    "tier": 5
+    "tier": 5,
+    "bandwidthGBs": 800
   },
   {
     "id": "macbook-air-m2",
@@ -4068,7 +4167,8 @@
     "year": 2022,
     "watts": 30,
     "form": "laptop",
-    "tier": 2
+    "tier": 2,
+    "bandwidthGBs": 100
   },
   {
     "id": "mac-mini-m2",
@@ -4107,7 +4207,8 @@
     "year": 2023,
     "watts": 65,
     "form": "mini",
-    "tier": 2
+    "tier": 2,
+    "bandwidthGBs": 100
   },
   {
     "id": "macbook-pro-m2-pro",
@@ -4177,7 +4278,8 @@
     "year": 2023,
     "watts": 100,
     "form": "laptop",
-    "tier": 3
+    "tier": 3,
+    "bandwidthGBs": 200
   },
   {
     "id": "macbook-pro-m2-max",
@@ -4262,7 +4364,8 @@
     "year": 2023,
     "watts": 140,
     "form": "laptop",
-    "tier": 4
+    "tier": 4,
+    "bandwidthGBs": 400
   },
   {
     "id": "mac-studio-m2-max",
@@ -4321,7 +4424,8 @@
     "year": 2023,
     "watts": 145,
     "form": "desktop",
-    "tier": 4
+    "tier": 4,
+    "bandwidthGBs": 400
   },
   {
     "id": "mac-studio-m2-ultra",
@@ -4404,7 +4508,8 @@
     "year": 2023,
     "watts": 215,
     "form": "desktop",
-    "tier": 5
+    "tier": 5,
+    "bandwidthGBs": 800
   },
   {
     "id": "mac-pro-m2-ultra",
@@ -4443,7 +4548,8 @@
     "year": 2023,
     "watts": 295,
     "form": "desktop",
-    "tier": 5
+    "tier": 5,
+    "bandwidthGBs": 800
   },
   {
     "id": "macbook-air-m3",
@@ -4506,7 +4612,8 @@
     "year": 2024,
     "watts": 30,
     "form": "laptop",
-    "tier": 2
+    "tier": 2,
+    "bandwidthGBs": 100
   },
   {
     "id": "macbook-pro-m3",
@@ -4545,7 +4652,8 @@
     "year": 2023,
     "watts": 70,
     "form": "laptop",
-    "tier": 2
+    "tier": 2,
+    "bandwidthGBs": 100
   },
   {
     "id": "macbook-pro-m3-pro",
@@ -4615,7 +4723,8 @@
     "year": 2023,
     "watts": 100,
     "form": "laptop",
-    "tier": 3
+    "tier": 3,
+    "bandwidthGBs": 150
   },
   {
     "id": "macbook-pro-m3-max",
@@ -4730,7 +4839,8 @@
     "year": 2023,
     "watts": 140,
     "form": "laptop",
-    "tier": 5
+    "tier": 5,
+    "bandwidthGBs": 300
   },
   {
     "id": "mac-studio-m3-ultra",
@@ -4813,7 +4923,8 @@
     "year": 2025,
     "watts": 215,
     "form": "desktop",
-    "tier": 5
+    "tier": 5,
+    "bandwidthGBs": 819
   },
   {
     "id": "macbook-air-m4",
@@ -4876,7 +4987,8 @@
     "year": 2025,
     "watts": 30,
     "form": "laptop",
-    "tier": 3
+    "tier": 3,
+    "bandwidthGBs": 120
   },
   {
     "id": "macbook-pro-m4",
@@ -4915,7 +5027,8 @@
     "year": 2024,
     "watts": 70,
     "form": "laptop",
-    "tier": 3
+    "tier": 3,
+    "bandwidthGBs": 120
   },
   {
     "id": "mac-mini-m4",
@@ -4954,7 +5067,8 @@
     "year": 2024,
     "watts": 65,
     "form": "mini",
-    "tier": 3
+    "tier": 3,
+    "bandwidthGBs": 120
   },
   {
     "id": "macbook-pro-m4-pro",
@@ -5024,7 +5138,8 @@
     "year": 2024,
     "watts": 100,
     "form": "laptop",
-    "tier": 4
+    "tier": 4,
+    "bandwidthGBs": 273
   },
   {
     "id": "mac-mini-m4-pro",
@@ -5083,7 +5198,8 @@
     "year": 2024,
     "watts": 140,
     "form": "mini",
-    "tier": 4
+    "tier": 4,
+    "bandwidthGBs": 273
   },
   {
     "id": "macbook-pro-m4-max",
@@ -5183,7 +5299,8 @@
     "year": 2024,
     "watts": 140,
     "form": "laptop",
-    "tier": 5
+    "tier": 5,
+    "bandwidthGBs": 410
   },
   {
     "id": "mac-studio-m4-max",
@@ -5251,7 +5368,8 @@
     "year": 2025,
     "watts": 145,
     "form": "desktop",
-    "tier": 5
+    "tier": 5,
+    "bandwidthGBs": 410
   },
   {
     "id": "macbook-air-m5",
@@ -5314,7 +5432,8 @@
     "year": 2026,
     "watts": 30,
     "form": "laptop",
-    "tier": 3
+    "tier": 3,
+    "bandwidthGBs": 153
   },
   {
     "id": "macbook-pro-m5",
@@ -5353,7 +5472,8 @@
     "year": 2025,
     "watts": 70,
     "form": "laptop",
-    "tier": 3
+    "tier": 3,
+    "bandwidthGBs": 153
   },
   {
     "id": "macbook-pro-m5-pro",
@@ -5438,7 +5558,8 @@
     "year": 2026,
     "watts": 100,
     "form": "laptop",
-    "tier": 4
+    "tier": 4,
+    "bandwidthGBs": 307
   },
   {
     "id": "mac-mini-m5-pro",
@@ -5497,7 +5618,8 @@
     "year": 2026,
     "watts": 140,
     "form": "mini",
-    "tier": 4
+    "tier": 4,
+    "bandwidthGBs": 307
   },
   {
     "id": "macbook-pro-m5-max",
@@ -5597,7 +5719,8 @@
     "year": 2026,
     "watts": 140,
     "form": "laptop",
-    "tier": 5
+    "tier": 5,
+    "bandwidthGBs": 460
   },
   {
     "id": "mac-studio-m5-max",
@@ -5665,7 +5788,8 @@
     "year": 2026,
     "watts": 145,
     "form": "desktop",
-    "tier": 5
+    "tier": 5,
+    "bandwidthGBs": 460
   },
   {
     "id": "mac-studio-m5-ultra",
@@ -5748,7 +5872,8 @@
     "year": 2026,
     "watts": 215,
     "form": "desktop",
-    "tier": 5
+    "tier": 5,
+    "bandwidthGBs": 1200
   },
   {
     "id": "mac-mini-m6",
@@ -5791,7 +5916,8 @@
     "year": 2026,
     "watts": 65,
     "form": "mini",
-    "tier": 3
+    "tier": 3,
+    "bandwidthGBs": 153
   },
   {
     "id": "nvidia-dgx-spark-128gb",
@@ -5824,7 +5950,8 @@
     "year": 2025,
     "watts": 240,
     "form": "mini",
-    "tier": 5
+    "tier": 5,
+    "bandwidthGBs": 273
   },
   {
     "id": "nvidia-dgx-spark-64gb",
@@ -5842,7 +5969,8 @@
     "year": 2026,
     "watts": 240,
     "form": "mini",
-    "tier": 5
+    "tier": 5,
+    "bandwidthGBs": 273
   },
   {
     "id": "amd-ryzen-ai-max-395-128gb",
@@ -5883,7 +6011,8 @@
     "year": 2025,
     "watts": 120,
     "form": "mini",
-    "tier": 5
+    "tier": 5,
+    "bandwidthGBs": 256
   },
   {
     "id": "framework-desktop-128gb",
@@ -5908,7 +6037,8 @@
     "year": 2025,
     "watts": 140,
     "form": "mini",
-    "tier": 5
+    "tier": 5,
+    "bandwidthGBs": 256
   },
   {
     "id": "gmktec-evo-x2",
@@ -5932,7 +6062,8 @@
     "year": 2025,
     "watts": 140,
     "form": "mini",
-    "tier": 5
+    "tier": 5,
+    "bandwidthGBs": 256
   },
   {
     "id": "amd-ryzen-ai-halo",
@@ -5951,7 +6082,8 @@
     "year": 2026,
     "watts": 120,
     "form": "mini",
-    "tier": 5
+    "tier": 5,
+    "bandwidthGBs": 256
   },
   {
     "id": "framework-desktop-ai-max-495-192gb",
@@ -5979,7 +6111,8 @@
     "year": 2026,
     "watts": 140,
     "form": "mini",
-    "tier": 5
+    "tier": 5,
+    "bandwidthGBs": 273
   },
   {
     "id": "amd-ryzen-ai-max-385-32gb",
@@ -6004,7 +6137,8 @@
     "year": 2025,
     "watts": 100,
     "form": "mini",
-    "tier": 4
+    "tier": 4,
+    "bandwidthGBs": 256
   },
   {
     "id": "jetson-orin-nano-super",
@@ -6026,7 +6160,8 @@
     "year": 2024,
     "watts": 25,
     "form": "mini",
-    "tier": 2
+    "tier": 2,
+    "bandwidthGBs": 102
   },
   {
     "id": "jetson-agx-orin-64gb",
@@ -6049,7 +6184,8 @@
     "year": 2022,
     "watts": 60,
     "form": "mini",
-    "tier": 5
+    "tier": 5,
+    "bandwidthGBs": 205
   },
   {
     "id": "jetson-agx-thor-128gb",
@@ -6069,7 +6205,8 @@
     "year": 2025,
     "watts": 130,
     "form": "mini",
-    "tier": 5
+    "tier": 5,
+    "bandwidthGBs": 273
   },
   {
     "id": "rtx-a4000",
@@ -6090,7 +6227,8 @@
     "lengthMm": 241,
     "fans": 0,
     "slots": 1,
-    "tier": 3
+    "tier": 3,
+    "bandwidthGBs": 448
   },
   {
     "id": "rtx-a5000",
@@ -6111,7 +6249,8 @@
     "lengthMm": 267,
     "fans": 0,
     "slots": 2,
-    "tier": 4
+    "tier": 4,
+    "bandwidthGBs": 768
   },
   {
     "id": "rtx-a6000",
@@ -6132,7 +6271,8 @@
     "lengthMm": 267,
     "fans": 0,
     "slots": 2,
-    "tier": 5
+    "tier": 5,
+    "bandwidthGBs": 768
   },
   {
     "id": "rtx-4000-ada",
@@ -6152,7 +6292,8 @@
     "lengthMm": 241,
     "fans": 0,
     "slots": 1,
-    "tier": 4
+    "tier": 4,
+    "bandwidthGBs": 360
   },
   {
     "id": "rtx-5000-ada",
@@ -6171,7 +6312,8 @@
     "lengthMm": 267,
     "fans": 0,
     "slots": 2,
-    "tier": 4
+    "tier": 4,
+    "bandwidthGBs": 576
   },
   {
     "id": "rtx-6000-ada",
@@ -6193,7 +6335,8 @@
     "lengthMm": 267,
     "fans": 0,
     "slots": 2,
-    "tier": 5
+    "tier": 5,
+    "bandwidthGBs": 960
   },
   {
     "id": "nvidia-l4",
@@ -6212,7 +6355,8 @@
     "lengthMm": 169,
     "fans": 0,
     "slots": 1,
-    "tier": 4
+    "tier": 4,
+    "bandwidthGBs": 300
   },
   {
     "id": "nvidia-l40",
@@ -6230,7 +6374,8 @@
     "lengthMm": 267,
     "fans": 0,
     "slots": 2,
-    "tier": 5
+    "tier": 5,
+    "bandwidthGBs": 864
   },
   {
     "id": "nvidia-l40s",
@@ -6248,7 +6393,8 @@
     "lengthMm": 267,
     "fans": 0,
     "slots": 2,
-    "tier": 5
+    "tier": 5,
+    "bandwidthGBs": 864
   },
   {
     "id": "nvidia-t4",
@@ -6269,7 +6415,8 @@
     "lengthMm": 168,
     "fans": 0,
     "slots": 1,
-    "tier": 3
+    "tier": 3,
+    "bandwidthGBs": 320
   },
   {
     "id": "nvidia-tesla-p40",
@@ -6289,7 +6436,8 @@
     "lengthMm": 267,
     "fans": 0,
     "slots": 2,
-    "tier": 4
+    "tier": 4,
+    "bandwidthGBs": 346
   },
   {
     "id": "nvidia-tesla-v100-32gb",
@@ -6310,7 +6458,8 @@
     "lengthMm": 267,
     "fans": 0,
     "slots": 2,
-    "tier": 4
+    "tier": 4,
+    "bandwidthGBs": 900
   },
   {
     "id": "nvidia-a100-40gb",
@@ -6331,7 +6480,8 @@
     "lengthMm": 267,
     "fans": 0,
     "slots": 2,
-    "tier": 5
+    "tier": 5,
+    "bandwidthGBs": 1555
   },
   {
     "id": "nvidia-a100-80gb",
@@ -6354,7 +6504,8 @@
     "lengthMm": 267,
     "fans": 0,
     "slots": 2,
-    "tier": 5
+    "tier": 5,
+    "bandwidthGBs": 2039
   },
   {
     "id": "nvidia-h100-80gb",
@@ -6378,7 +6529,8 @@
     "lengthMm": 267,
     "fans": 0,
     "slots": 2,
-    "tier": 5
+    "tier": 5,
+    "bandwidthGBs": 3350
   },
   {
     "id": "nvidia-h200-141gb",
@@ -6401,7 +6553,8 @@
     "lengthMm": 267,
     "fans": 0,
     "slots": 2,
-    "tier": 5
+    "tier": 5,
+    "bandwidthGBs": 4800
   },
   {
     "id": "nvidia-b200-192gb",
@@ -6424,7 +6577,8 @@
     "lengthMm": 267,
     "fans": 0,
     "slots": 2,
-    "tier": 5
+    "tier": 5,
+    "bandwidthGBs": 8000
   },
   {
     "id": "nvidia-b300-288gb",
@@ -6448,7 +6602,8 @@
     "lengthMm": 267,
     "fans": 0,
     "slots": 2,
-    "tier": 5
+    "tier": 5,
+    "bandwidthGBs": 8000
   },
   {
     "id": "nvidia-rubin-288gb",
@@ -6472,7 +6627,8 @@
     "lengthMm": 267,
     "fans": 0,
     "slots": 2,
-    "tier": 5
+    "tier": 5,
+    "bandwidthGBs": 19200
   },
   {
     "id": "rtx-pro-4000-blackwell",
@@ -6492,7 +6648,8 @@
     "lengthMm": 241,
     "fans": 1,
     "slots": 1,
-    "tier": 4
+    "tier": 4,
+    "bandwidthGBs": 672
   },
   {
     "id": "rtx-pro-4500-blackwell",
@@ -6512,7 +6669,8 @@
     "lengthMm": 267,
     "fans": 1,
     "slots": 2,
-    "tier": 4
+    "tier": 4,
+    "bandwidthGBs": 896
   },
   {
     "id": "rtx-pro-5000-blackwell-48gb",
@@ -6533,7 +6691,8 @@
     "lengthMm": 267,
     "fans": 1,
     "slots": 2,
-    "tier": 5
+    "tier": 5,
+    "bandwidthGBs": 1344
   },
   {
     "id": "rtx-pro-5000-blackwell-72gb",
@@ -6552,7 +6711,8 @@
     "lengthMm": 267,
     "fans": 1,
     "slots": 2,
-    "tier": 5
+    "tier": 5,
+    "bandwidthGBs": 1344
   },
   {
     "id": "rtx-pro-6000-blackwell",
@@ -6578,7 +6738,8 @@
     "lengthMm": 304,
     "fans": 1,
     "slots": 2,
-    "tier": 5
+    "tier": 5,
+    "bandwidthGBs": 1792
   },
   {
     "id": "rtx-pro-6000-blackwell-max-q",
@@ -6598,7 +6759,8 @@
     "lengthMm": 267,
     "fans": 1,
     "slots": 2,
-    "tier": 5
+    "tier": 5,
+    "bandwidthGBs": 1792
   },
   {
     "id": "amd-radeon-pro-w7800",
@@ -6618,7 +6780,8 @@
     "lengthMm": 280,
     "fans": 2,
     "slots": 2,
-    "tier": 4
+    "tier": 4,
+    "bandwidthGBs": 576
   },
   {
     "id": "amd-radeon-pro-w7900",
@@ -6638,7 +6801,8 @@
     "lengthMm": 287,
     "fans": 2,
     "slots": 2,
-    "tier": 5
+    "tier": 5,
+    "bandwidthGBs": 864
   },
   {
     "id": "amd-radeon-ai-pro-r9700",
@@ -6660,7 +6824,8 @@
     "lengthMm": 280,
     "fans": 1,
     "slots": 2,
-    "tier": 4
+    "tier": 4,
+    "bandwidthGBs": 640
   },
   {
     "id": "amd-instinct-mi250x",
@@ -6680,7 +6845,8 @@
     "lengthMm": 267,
     "fans": 0,
     "slots": 2,
-    "tier": 5
+    "tier": 5,
+    "bandwidthGBs": 3277
   },
   {
     "id": "amd-instinct-mi300x",
@@ -6701,7 +6867,8 @@
     "lengthMm": 267,
     "fans": 0,
     "slots": 2,
-    "tier": 5
+    "tier": 5,
+    "bandwidthGBs": 5300
   },
   {
     "id": "amd-instinct-mi325x",
@@ -6720,7 +6887,8 @@
     "lengthMm": 267,
     "fans": 0,
     "slots": 2,
-    "tier": 5
+    "tier": 5,
+    "bandwidthGBs": 6000
   },
   {
     "id": "amd-instinct-mi355x",
@@ -6742,7 +6910,8 @@
     "lengthMm": 267,
     "fans": 0,
     "slots": 2,
-    "tier": 5
+    "tier": 5,
+    "bandwidthGBs": 8000
   },
   {
     "id": "amd-instinct-mi455x",
@@ -6766,7 +6935,8 @@
     "lengthMm": 267,
     "fans": 0,
     "slots": 2,
-    "tier": 5
+    "tier": 5,
+    "bandwidthGBs": 23300
   },
   {
     "id": "intel-arc-pro-b50",
@@ -6786,7 +6956,8 @@
     "lengthMm": 241,
     "fans": 1,
     "slots": 1,
-    "tier": 3
+    "tier": 3,
+    "bandwidthGBs": 224
   },
   {
     "id": "intel-arc-pro-b60",
@@ -6806,7 +6977,8 @@
     "lengthMm": 267,
     "fans": 1,
     "slots": 2,
-    "tier": 4
+    "tier": 4,
+    "bandwidthGBs": 456
   },
   {
     "id": "intel-arc-pro-b70",
@@ -6826,7 +6998,8 @@
     "lengthMm": 267,
     "fans": 2,
     "slots": 2,
-    "tier": 4
+    "tier": 4,
+    "bandwidthGBs": 608
   },
   {
     "id": "intel-gaudi-3",
@@ -6847,6 +7020,7 @@
     "lengthMm": 267,
     "fans": 0,
     "slots": 2,
-    "tier": 5
+    "tier": 5,
+    "bandwidthGBs": 3700
   }
 ]

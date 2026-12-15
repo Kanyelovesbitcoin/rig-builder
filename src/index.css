@@ -830,6 +830,150 @@ ol {
   font-size: var(--fs-xs);
 }
 
+.verdict small,
+.pick-speed small {
+  font-size: inherit;
+  font-weight: 500;
+  opacity: 0.7;
+}
+
+/* ---------- My picks ---------- */
+
+.picks {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: 14px;
+  padding: 10px 8px 8px;
+  border-radius: 12px;
+  background: var(--panel-2);
+  border: 1px solid var(--line);
+}
+
+.picks h3 {
+  padding: 0 8px 2px;
+  font-family: var(--display);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--dim);
+}
+
+.picks button {
+  display: grid;
+  grid-template-columns: 4.25rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 40px;
+  padding: 6px 8px;
+  border-radius: 8px;
+  text-align: left;
+}
+
+.picks button:hover {
+  background: var(--panel);
+}
+
+.pick-use {
+  font-size: var(--fs-xs);
+  color: var(--faint);
+}
+
+.pick-name {
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pick-speed {
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  color: var(--great);
+  white-space: nowrap;
+}
+
+.pick-speed.slow {
+  color: var(--slow);
+}
+
+.picks-hint {
+  padding: 4px 8px 0;
+  font-size: var(--fs-xs);
+  color: var(--faint);
+}
+
+/* ---------- Speed test: the model types at its real speed ---------- */
+
+.typing {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 12px 4px;
+  border-radius: 10px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+}
+
+.typing-label {
+  font-size: var(--fs-xs);
+  color: var(--dim);
+}
+
+.typing-label strong {
+  color: var(--text);
+}
+
+.typing-box {
+  position: relative;
+  font-size: var(--fs-sm);
+  line-height: 1.6;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* the full answer, invisible, holds the height so nothing jumps while it types */
+.typing-box.code {
+  font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  font-size: var(--fs-xs);
+}
+
+.typing-box .ghost {
+  visibility: hidden;
+}
+
+.typing-box .live {
+  position: absolute;
+  inset: 0;
+  color: var(--text);
+}
+
+.caret {
+  display: inline-block;
+  width: 0.45em;
+  height: 1.05em;
+  margin-left: 1px;
+  vertical-align: -0.15em;
+  background: var(--accent);
+  animation: blink 1s steps(1) infinite;
+}
+
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+.replay {
+  align-self: flex-start;
+  min-height: 44px;
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  color: var(--accent);
+}
+
 .get {
   display: flex;
   align-items: center;
