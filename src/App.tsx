@@ -1,15 +1,13 @@
-import { lazy, Suspense, useEffect, useMemo, useRef } from 'react'
+import { useEffect, useMemo, useRef } from 'react'
 import { fitAll } from './logic/fit'
 import { derive } from './logic/rig'
 import { useStore } from './store'
 import { ModelList } from './ui/ModelList'
 import { ChangeComputer, Facts, Ladder, Looks, RigTitle, StageButtons, Upgrades, ViewSwitch, WhoseRig } from './ui/Panels'
+import { SafeScene } from './ui/SafeScene'
 import { SearchBox } from './ui/SearchBox'
 import { Start } from './ui/Start'
 import './ui/start.css'
-
-const loadScene = () => import('./ui/RigScene')
-const RigScene = lazy(loadScene)
 
 /**
  * The page scrolls when the wheel is over the 3D view. Zooming with the wheel starts once
@@ -76,10 +74,8 @@ export default function App() {
 
       <main className="me">
         <div className="stage">
-          <div ref={canvas} className="stage-canvas" role="img" aria-label={`3D model of ${d.title}. Drag to spin it`}>
-            <Suspense fallback={<div className="stage-loading">Building your rig</div>}>
-              <RigScene rig={rig} d={d} />
-            </Suspense>
+          <div ref={canvas} className="stage-hold">
+            <SafeScene rig={rig} d={d} />
           </div>
           <div className="hud">
             <RigTitle rig={rig} d={d} fits={fits} />

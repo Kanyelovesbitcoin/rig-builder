@@ -62,7 +62,7 @@
 }
 
 /* nothing to spin when there is no 3D picture */
-.stage:has(.flat-rig) .spin-toggle {
+.stage:has(.flat-rig) .stage-buttons button:first-child {
   display: none;
 }
 

@@ -28,7 +28,7 @@ function wordsASecond(tps: number): string {
 }
 
 /** An address only this computer can open is no use on a picture that gets shared */
-const isPrivate = (link: string) => /^(localhost|127\.|0\.0\.0\.0|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|\[?::1)/.test(link)
+export const isPrivate = (link: string) => /^(localhost|127\.|0\.0\.0\.0|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|\[?::1)/.test(link)
 
 /** The flat drawing of the rig, for a card made without the 3D picture */
 function drawFlat(ctx: CanvasRenderingContext2D, rig: Rig, d: Derived, accent: string) {

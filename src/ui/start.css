@@ -1348,3 +1348,8 @@ html:has(.start[open]) {
     grid-template-columns: 1fr;
   }
 }
+
+/* only here to catch the mouse wheel, so it must not change the layout */
+.stage-hold {
+  display: contents;
+}

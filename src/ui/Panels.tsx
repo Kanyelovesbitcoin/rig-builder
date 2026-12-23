@@ -13,11 +13,12 @@ import {
   type Derived,
   type Rig,
 } from '../logic/rig'
-import { plainFacts } from '../logic/plain'
+import { plainFacts, type PlainFact } from '../logic/plain'
 import { BUDGETS, upgradePrompt } from '../logic/prompt'
 import { rigLink, useStore } from '../store'
 import { motion, setSpin, useSpin } from '../motion'
-import { buildCard } from '../share/card'
+import { buildCard, isPrivate } from '../share/card'
+import { Word, type WordId } from './Word'
 
 // ---------- Whose computer is on screen ----------
 
@@ -140,6 +141,10 @@ export function ViewSwitch({ rig, d }: { rig: Rig; d: Derived }) {
 
 // ---------- The numbers, with what they mean ----------
 
+/** the hard word behind each number's name */
+const factWord = (id: PlainFact['id'], d: Derived): WordId | null =>
+  id === 'fast' ? (d.unified || d.level === 'server' || d.level === 'rack' || d.level === 'datacenter' ? null : 'vram') : id === 'ram' ? (d.unified ? 'shared-memory' : 'ram') : id === 'power' ? 'watts' : 'server'
+
 export function Facts({ rig, d }: { rig: Rig; d: Derived }) {
   const mode = useMode(rig)
   const guessed = useStore((s) => s.guessed)
@@ -151,9 +156,10 @@ export function Facts({ rig, d }: { rig: Rig; d: Derived }) {
       <dl>
         {facts.map((f) => {
           const isGuess = mine && ((f.id === 'ram' && guessed.includes('ram')) || (guessed.includes('card') && (f.id === 'fast' || (d.unified && f.id === 'ram'))))
+          const word = factWord(f.id, d)
           return (
             <div key={f.id}>
-              <dt>{f.label}</dt>
+              <dt>{word ? <Word id={word}>{f.label}</Word> : f.label}</dt>
               <dd>
                 <b>{f.value}</b>
                 {(f.id === 'ram' || isGuess) && (
@@ -299,7 +305,9 @@ function ChangeParts({ rig, d }: { rig: Rig; d: Derived }) {
         {rig.base === 'desktop' && (
           <>
             <div className="knob">
-              <h3>Kind of memory</h3>
+              <h3>
+                <Word id="ram-type">Kind of memory</Word>
+              </h3>
               <p>DDR5 is newer and faster. Not sure? Leave it, I guess it from the age of your card</p>
               <div className="switch" role="group" aria-label="Kind of memory">
                 {(['ddr4', 'ddr5'] as const).map((t) => (
@@ -324,7 +332,9 @@ function ChangeParts({ rig, d }: { rig: Rig; d: Derived }) {
         )}
         {d.basaltReady && (
           <div className="knob">
-            <h3>Basalt</h3>
+            <h3>
+              <Word id="basalt">Basalt</Word>
+            </h3>
             <p>
               A free program that runs some big models faster on newer NVIDIA cards. It takes more setup, so leave it off if you're new
               {faster >= 1.5 ? `. On this rig it can be up to ${Math.round(faster)} times faster, by my estimate` : ''}
@@ -398,6 +408,8 @@ function BuyingHelp({ rig, d }: { rig: Rig; d: Derived }) {
 
 // ---------- The ladder: from a small laptop to a giant data center ----------
 
+const LEVEL_WORD: Partial<Record<Derived['level'], WordId>> = { server: 'server', rack: 'rack', datacenter: 'data-center' }
+
 export function Ladder({ rig, d }: { rig: Rig; d: Derived }) {
   const goToStop = useStore((s) => s.goToStop)
   const list = stops()
@@ -422,7 +434,7 @@ export function Ladder({ rig, d }: { rig: Rig; d: Derived }) {
       />
       <p className="climb-now">
         <b>
-          Level {d.levelIndex + 1} of 6: {info.label}
+          Level {d.levelIndex + 1} of 6: {LEVEL_WORD[d.level] ? <Word id={LEVEL_WORD[d.level]!}>{info.label}</Word> : info.label}
         </b>
         <span>Closest stop: {list[at].label}</span>
       </p>
@@ -488,6 +500,8 @@ export function Looks({ rig }: { rig: Rig }) {
     }
   }
 
+  // a link to a copy running on this computer opens for nobody else
+  const local = isPrivate(location.host) || location.protocol === 'file:'
   const canShareFile = !!card && typeof navigator.canShare === 'function' && navigator.canShare({ files: [card.file] })
 
   const shareCard = async () => {
@@ -495,7 +509,9 @@ export function Looks({ rig }: { rig: Rig }) {
     const url = rigLink(rig)
     try {
       // some apps drop the url when there's a picture, so it goes in the text too
-      await navigator.share({ files: [card.file], title: 'My AI rig', text: `See what your computer can run ${url}`, url })
+      await navigator.share(
+        local ? { files: [card.file], title: 'My AI rig' } : { files: [card.file], title: 'My AI rig', text: `See what your computer can run ${url}`, url },
+      )
     } catch {
       /* cancelled */
     }
@@ -549,9 +565,11 @@ export function Looks({ rig }: { rig: Rig }) {
             <a className={canShareFile ? 'ghost' : 'go small'} href={card.url} download="my-ai-rig.png">
               Save the picture
             </a>
-            <button type="button" className="ghost" onClick={copyLink}>
-              {copied ? 'Link copied' : 'Copy the link'}
-            </button>
+            {!local && (
+              <button type="button" className="ghost" onClick={copyLink}>
+                {copied ? 'Link copied' : 'Copy the link'}
+              </button>
+            )}
             <button type="button" className="quiet" onClick={() => setCard(null)}>
               Done
             </button>
