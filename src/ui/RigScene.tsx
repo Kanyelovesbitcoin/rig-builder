@@ -16,8 +16,8 @@ function boxOf([x, y, z]: [number, number, number]): Box3 {
 }
 
 /**
- * How much of the stage the title (top) and part chips (bottom) cover, in CSS px,
- * counting only what crosses the middle of the stage where the model stands
+ * How much of the stage the title (top) and the view switch (bottom) cover, in CSS px,
+ * counting only what crosses the middle of the canvas where the model stands
  */
 function useHudInsets(rig: Rig): SafeArea {
   const [insets, setInsets] = useState<SafeArea>({ top: 0, bottom: 0 })
@@ -27,8 +27,9 @@ function useHudInsets(rig: Rig): SafeArea {
     const measure = () => {
       const s = stage.getBoundingClientRect()
       if (!s.height) return
-      const lo = s.left + s.width * 0.45
-      const hi = s.left + s.width * 0.55
+      const box = (stage.querySelector('.stage-canvas') ?? stage).getBoundingClientRect()
+      const lo = box.left + box.width * 0.42
+      const hi = box.left + box.width * 0.58
       let top = 0
       let bottom = 0
       stage.querySelectorAll<HTMLElement>('.stats, .loadout').forEach((el) => {

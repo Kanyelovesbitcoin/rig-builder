@@ -1,205 +1,218 @@
 import { useEffect, useMemo, useState } from 'react'
-import { LEVEL_ORDER, MODELS, tier } from '../logic/catalog'
-import { countGreat, fitModel } from '../logic/fit'
+import { MODELS, tier } from '../logic/catalog'
+import { countGreat, countRunnable, fitModel, type Fit } from '../logic/fit'
 import {
   derive,
-  fmtGB,
-  fmtWatts,
   MAX_RACKS_DRAWN,
+  memorySizes,
   nearestStop,
+  sameMachine,
+  START_RIG,
   stops,
   upgradesFor,
   type Derived,
   type Rig,
 } from '../logic/rig'
+import { plainFacts } from '../logic/plain'
 import { BUDGETS, upgradePrompt } from '../logic/prompt'
-import { useStore } from '../store'
-import { setSpin, useSpin } from '../motion'
+import { rigLink, useStore } from '../store'
+import { motion, setSpin, useSpin } from '../motion'
 import { buildCard } from '../share/card'
 
-// ---------- Level badge + ladder slider ----------
+// ---------- Whose computer is on screen ----------
 
-export function LevelBar({ rig, d }: { rig: Rig; d: Derived }) {
-  const goToStop = useStore((s) => s.goToStop)
-  const list = stops()
-  const at = useMemo(() => nearestStop(rig), [rig])
-  const info = tier(d.level)
+type Mode = 'mine' | 'trying' | 'shared' | 'example'
 
+function useMode(rig: Rig): Mode {
+  const home = useStore((s) => s.home)
+  const shared = useStore((s) => s.shared)
+  if (home && sameMachine(home, rig)) return 'mine'
+  if (shared) return 'shared'
+  return home || !sameMachine(rig, START_RIG) ? 'trying' : 'example'
+}
+
+const MODE_LABEL: Record<Mode, string> = {
+  mine: 'Your computer',
+  trying: 'Trying out',
+  shared: 'Someone shared this',
+  example: 'Example computer',
+}
+
+/** One line that says whose computer this is, with the way back to your own */
+export function WhoseRig({ rig }: { rig: Rig }) {
+  const mode = useMode(rig)
+  const home = useStore((s) => s.home)
+  const goHome = useStore((s) => s.goHome)
+  const claim = useStore((s) => s.claim)
+  const openStart = useStore((s) => s.openStart)
+  if (mode === 'mine') return null
+  const canClaim = mode !== 'example' && rig.base !== 'scale'
   return (
-    <section className="level" aria-label="Level">
-      <div className="level-top">
-        <span className="level-num">
-          Level {d.levelIndex + 1}
-          <i> of 6</i>
-        </span>
-        <span className="level-name">{info.label}</span>
+    <div className="whose" role="status">
+      <p>
+        {mode === 'example' ? 'This is only an example' : mode === 'shared' ? 'Someone shared this rig with you' : "You're only trying this one out"}
+      </p>
+      <div>
+        {home ? (
+          <button type="button" className="go small" onClick={goHome}>
+            Back to my computer
+          </button>
+        ) : (
+          <button type="button" className="go small" onClick={() => openStart()}>
+            Set up my computer
+          </button>
+        )}
+        {canClaim && (
+          <button type="button" className="quiet" onClick={claim}>
+            This one is mine
+          </button>
+        )}
       </div>
-      <ol className="pips" aria-hidden="true">
-        {LEVEL_ORDER.map((id, i) => (
-          <li key={id} className={i < d.levelIndex ? 'done' : i === d.levelIndex ? 'on' : ''}>
-            <span>{tier(id).label}</span>
-          </li>
-        ))}
-      </ol>
-      <label className="ladder">
-        <span className="ladder-label">Drag to level up</span>
-        <input
-          type="range"
-          min={0}
-          max={list.length - 1}
-          step={1}
-          value={at}
-          onChange={(e) => goToStop(Number(e.target.value))}
-          aria-valuetext={list[at].label}
-          style={{ '--fill': `${(at / (list.length - 1)) * 100}%` } as React.CSSProperties}
-        />
-        <span className="ladder-ends">
-          <span>8GB laptop</span>
-          <span>AI data center</span>
-        </span>
-      </label>
-    </section>
+    </div>
   )
 }
 
-// ---------- Stats ----------
-
-export function Stats({ d }: { d: Derived }) {
-  const great = useMemo(() => countGreat(d), [d])
-  const info = tier(d.level)
-  const fact = info.facts[Math.floor(d.totalGB) % info.facts.length]
-  const memLabel = d.unified ? 'Shared memory' : d.fastGB > 0 ? 'Graphics memory' : 'Memory'
-  const memValue = d.level === 'rack' || d.level === 'datacenter' ? d.totalGB : d.fastGB > 0 && !d.unified ? d.fastGB : d.totalGB
-
+/** The way back into the first step. Until there's a computer, the line under the header has that button */
+export function ChangeComputer() {
+  const home = useStore((s) => s.home)
+  const openStart = useStore((s) => s.openStart)
+  if (!home) return null
   return (
-    <section className="stats" aria-label="Stats">
-      <h1 className="rig-title">{d.title}</h1>
-      <dl>
-        <div>
-          <dt>{memLabel}</dt>
-          <dd>{fmtGB(memValue)}</dd>
-        </div>
-        <div>
-          <dt>Power draw</dt>
-          <dd>{fmtWatts(d.watts)}</dd>
-        </div>
-        <div>
-          <dt>Runs great</dt>
-          <dd>
-            {great}
-            <i>/{MODELS.length}</i>
-          </dd>
-        </div>
-      </dl>
+    <button type="button" className="ghost" onClick={() => openStart()}>
+      Change my computer
+    </button>
+  )
+}
+
+// ---------- Name and answer, over the 3D view ----------
+
+export function RigTitle({ rig, d, fits }: { rig: Rig; d: Derived; fits: Fit[] }) {
+  const mode = useMode(rig)
+  const count = (v: Fit['verdict']) => fits.filter((f) => f.verdict === v).length
+  const runs = fits.length - count('no')
+  return (
+    <div className="stats">
+      <p className="stats-who">{MODE_LABEL[mode]}</p>
+      <h1 className="rig-title" id="rig-title" tabIndex={-1}>
+        {d.title}
+      </h1>
+      <p className="stats-answer">
+        Runs <b>{runs}</b> of the {fits.length} AI models on my list
+      </p>
       {d.racks > MAX_RACKS_DRAWN && (
-        <p className="fact">Showing {MAX_RACKS_DRAWN.toLocaleString()} of {d.racks.toLocaleString()} racks</p>
+        <p className="stats-note">
+          Showing {MAX_RACKS_DRAWN.toLocaleString('en-US')} of {d.racks.toLocaleString('en-US')} racks
+        </p>
       )}
-      <p className="fact">{fact}</p>
-    </section>
+    </div>
   )
 }
 
-// ---------- What's installed ----------
-
-export function Loadout({ rig, d }: { rig: Rig; d: Derived }) {
-  const removeGpu = useStore((s) => s.removeGpu)
-  const set = useStore((s) => s.set)
-  const setRam = useStore((s) => s.setRam)
-  const setFans = useStore((s) => s.setFans)
-  const setRamType = useStore((s) => s.setRamType)
-  const setBasalt = useStore((s) => s.setBasalt)
-  const basaltChip = d.basalt && (
-    <span className="part engine">
-      Basalt on
-      <button type="button" aria-label="Turn Basalt off" onClick={() => setBasalt(false)}>
-        ×
-      </button>
-    </span>
-  )
-  if (rig.base !== 'desktop')
-    return basaltChip ? (
-      <section className="loadout" aria-label="Parts">
-        {basaltChip}
-      </section>
-    ) : null
-  const rams = [...new Set([8, 16, 32, 64, 128, 256, 512, rig.ramGB])].sort((a, b) => a - b)
+/** One card on its own, or the whole PC around it */
+export function ViewSwitch({ rig, d }: { rig: Rig; d: Derived }) {
+  const set = useStore((s) => s.edit)
+  if (rig.base !== 'desktop' || d.parts.length !== 1) return null
   return (
-    <section className="loadout" aria-label="Parts">
-      {d.parts.map((p, i) => (
-        <span className="part" key={`${p.id}-${i}`}>
-          {p.name}
-          <button type="button" aria-label={`Remove ${p.name}`} onClick={() => removeGpu(i)}>
-            ×
-          </button>
-        </span>
+    <div className="switch loadout" role="group" aria-label="What to show">
+      {(['part', 'rig'] as const).map((v) => (
+        <button key={v} type="button" aria-pressed={rig.view === v} onClick={() => set((r) => ({ ...r, view: v }))}>
+          {v === 'part' ? 'Just the card' : 'Whole PC'}
+        </button>
       ))}
-      <select className="part pick" aria-label="System RAM" value={rig.ramGB} onChange={(e) => setRam(Number(e.target.value))}>
-        {rams.map((gb) => (
-          <option key={gb} value={gb}>
-            {gb}GB RAM
-          </option>
-        ))}
-      </select>
-      <span className="seg" role="group" aria-label="RAM type">
-        {(['ddr4', 'ddr5'] as const).map((t) => (
-          <button key={t} type="button" className={d.ramType === t ? 'on' : ''} aria-pressed={d.ramType === t} onClick={() => setRamType(t)}>
-            {t.toUpperCase()}
-          </button>
-        ))}
-      </span>
-      {basaltChip}
-      <select className="part pick" aria-label="Case fans" value={rig.fans} onChange={(e) => setFans(Number(e.target.value))}>
-        {[0, 1, 2, 3, 4, 5, 6, 7].map((n) => (
-          <option key={n} value={n}>
-            {n} {n === 1 ? 'fan' : 'fans'}
-          </option>
-        ))}
-      </select>
-      {d.parts.length === 1 && (
-        <span className="seg" role="group" aria-label="View">
-          <button type="button" className={rig.view === 'part' ? 'on' : ''} onClick={() => set((r) => ({ ...r, view: 'part' }))}>
-            Card
-          </button>
-          <button type="button" className={rig.view === 'rig' ? 'on' : ''} onClick={() => set((r) => ({ ...r, view: 'rig' }))}>
-            Rig
-          </button>
-        </span>
-      )}
+    </div>
+  )
+}
+
+// ---------- The numbers, with what they mean ----------
+
+export function Facts({ rig, d }: { rig: Rig; d: Derived }) {
+  const mode = useMode(rig)
+  const guessed = useStore((s) => s.guessed)
+  const openStart = useStore((s) => s.openStart)
+  const facts = plainFacts(rig, d)
+  const mine = mode === 'mine'
+  return (
+    <section className="facts" aria-label="What's inside">
+      <dl>
+        {facts.map((f) => {
+          const isGuess = mine && ((f.id === 'ram' && guessed.includes('ram')) || (guessed.includes('card') && (f.id === 'fast' || (d.unified && f.id === 'ram'))))
+          return (
+            <div key={f.id}>
+              <dt>{f.label}</dt>
+              <dd>
+                <b>{f.value}</b>
+                {(f.id === 'ram' || isGuess) && (
+                  <button type="button" className={isGuess ? 'quiet guess' : 'quiet'} onClick={() => openStart(f.id === 'ram' ? 'ram' : 'home')}>
+                    {isGuess ? 'My guess, fix it' : 'Change'}
+                    <span className="sr-only"> ({f.label})</span>
+                  </button>
+                )}
+                <span>{f.means}</span>
+              </dd>
+            </div>
+          )
+        })}
+      </dl>
     </section>
   )
 }
 
-// ---------- Upgrade cards ----------
+// ---------- Upgrades ----------
 
 export function Upgrades({ rig, d }: { rig: Rig; d: Derived }) {
   const set = useStore((s) => s.set)
+  const [all, setAll] = useState(false)
   const cards = useMemo(() => {
-    const base = countGreat(d)
-    return upgradesFor(rig).map((u) => {
-      const next = derive(u.apply(rig))
-      return { ...u, gain: countGreat(next) - base, faster: u.id === 'basalt' ? speedup(d, next) : 0 }
-    })
+    const well = countGreat(d)
+    const any = countRunnable(d)
+    return upgradesFor(rig)
+      .filter((u) => !u.tucked)
+      .map((u) => {
+        const next = derive(u.apply(rig))
+        return { ...u, well: countGreat(next) - well, any: countRunnable(next) - any }
+      })
   }, [rig, d])
+  const shown = all ? cards : cards.slice(0, 3)
 
   return (
-    <section className="upgrades" aria-label="Upgrades">
-      <h2>Upgrades</h2>
-      <div className="cards">
-        {cards.map((u) => (
-          <button type="button" key={u.id} className="card" onClick={() => set(u.apply)}>
-            <span className="card-title">{u.title}</span>
-            <span className="card-sub">{u.sub}</span>
-            {(u.gain > 0 || u.faster >= 1.5) && (
-              <span className="card-gain">
-                {[u.gain > 0 ? `+${u.gain} model${u.gain === 1 ? '' : 's'}` : '', u.faster >= 1.5 ? `up to ${Math.round(u.faster)}x faster` : ''].filter(Boolean).join(', ')}
-              </span>
-            )}
+    <section className="ups" aria-labelledby="ups-title">
+      <h2 id="ups-title">Ways to make it stronger</h2>
+      <p className="sub">Tap one to try it. Nothing gets bought, and you can always go back</p>
+      <div className="up-cards">
+        {shown.map((u) => (
+          <button type="button" key={u.id} className="up" onClick={() => set(u.apply)}>
+            <b>{u.title}</b>
+            <span>{u.sub}</span>
+            <GainLine well={u.well} any={u.any} view={u.id === 'build-pc'} />
           </button>
         ))}
       </div>
-      <UpgradePrompt rig={rig} d={d} />
+      {cards.length > 3 && (
+        <button type="button" className="quiet" aria-expanded={all} onClick={() => setAll((a) => !a)}>
+          {all ? 'Show fewer' : `Show ${cards.length - 3} more`}
+        </button>
+      )}
+      <ChangeParts rig={rig} d={d} />
+      <BuyingHelp rig={rig} d={d} />
     </section>
   )
+}
+
+function GainLine({ well, any, view }: { well: number; any: number; view: boolean }) {
+  if (view) return null
+  if (well > 0)
+    return (
+      <em>
+        {well} more {well === 1 ? 'model runs' : 'models run'} great or well
+      </em>
+    )
+  if (any > 0)
+    return (
+      <em className="slow">
+        {any} more {any === 1 ? 'model runs' : 'models run'}, but slow
+      </em>
+    )
+  return <em className="none">No new models from this alone</em>
 }
 
 /** Biggest speed jump among the models that run on both rigs (Basalt mostly speeds up the big MoE ones) */
@@ -214,7 +227,108 @@ function speedup(before: Derived, after: Derived): number {
   return best
 }
 
-function UpgradePrompt({ rig, d }: { rig: Rig; d: Derived }) {
+// ---------- Every knob, for people who know their parts ----------
+
+function ChangeParts({ rig, d }: { rig: Rig; d: Derived }) {
+  const removeGpu = useStore((s) => s.removeGpu)
+  const setRam = useStore((s) => s.setRam)
+  const setFans = useStore((s) => s.setFans)
+  const setRamType = useStore((s) => s.setRamType)
+  const setBasalt = useStore((s) => s.setBasalt)
+  const [open, setOpen] = useState(false)
+  const faster = useMemo(
+    () => (open && d.basaltReady && !d.basalt ? speedup(d, derive({ ...rig, engine: 'basalt' })) : 0),
+    [open, rig, d],
+  )
+  if (rig.base === 'scale') return null
+
+  const machine = d.unified ? d.parts[0] : undefined
+  const rams = machine ? memorySizes(machine) : [...new Set([4, 8, 12, 16, 24, 32, 48, 64, 96, 128, 192, 256, 512])]
+  if (!rams.includes(rig.ramGB)) rams.push(rig.ramGB)
+  rams.sort((a, b) => a - b)
+
+  return (
+    <details className="fold" onToggle={(e) => setOpen(e.currentTarget.open)}>
+      <summary>
+        Change the parts
+        <small>For when you know what's inside</small>
+      </summary>
+      <div className="knobs">
+        {rig.base === 'desktop' && d.parts.length > 0 && (
+          <div className="knob">
+            <h3>{d.parts.length > 1 ? 'Graphics cards' : 'Graphics card'}</h3>
+            <ul>
+              {d.parts.map((p, i) => (
+                <li key={`${p.id}-${i}`}>
+                  {p.name}
+                  <button type="button" className="quiet" aria-label={`Remove ${p.name}`} onClick={() => removeGpu(i)}>
+                    Remove
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+        <label className="knob">
+          <h3>{machine ? 'Memory' : 'Regular memory (RAM)'}</h3>
+          <select value={rig.ramGB} onChange={(e) => setRam(Number(e.target.value))}>
+            {rams.map((gb) => (
+              <option key={gb} value={gb}>
+                {gb} GB
+              </option>
+            ))}
+          </select>
+        </label>
+        {rig.base === 'desktop' && (
+          <>
+            <div className="knob">
+              <h3>Kind of memory</h3>
+              <p>DDR5 is newer and faster. Not sure? Leave it, I guess it from the age of your card</p>
+              <div className="switch" role="group" aria-label="Kind of memory">
+                {(['ddr4', 'ddr5'] as const).map((t) => (
+                  <button key={t} type="button" aria-pressed={d.ramType === t} onClick={() => setRamType(t)}>
+                    {t.toUpperCase()}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <label className="knob">
+              <h3>Fans in the case</h3>
+              <p>These only change how the 3D PC looks</p>
+              <select value={rig.fans} onChange={(e) => setFans(Number(e.target.value))}>
+                {[0, 1, 2, 3, 4, 5, 6, 7].map((n) => (
+                  <option key={n} value={n}>
+                    {n} {n === 1 ? 'fan' : 'fans'}
+                  </option>
+                ))}
+              </select>
+            </label>
+          </>
+        )}
+        {d.basaltReady && (
+          <div className="knob">
+            <h3>Basalt</h3>
+            <p>
+              A free program that runs some big models faster on newer NVIDIA cards. It takes more setup, so leave it off if you're new
+              {faster >= 1.5 ? `. On this rig it can be up to ${Math.round(faster)} times faster, by my estimate` : ''}
+            </p>
+            <div className="switch" role="group" aria-label="Basalt">
+              {[false, true].map((on) => (
+                <button key={String(on)} type="button" aria-pressed={d.basalt === on} onClick={() => setBasalt(on)}>
+                  {on ? 'On' : 'Off'}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+      </div>
+    </details>
+  )
+}
+
+// ---------- A message to paste into any AI ----------
+
+function BuyingHelp({ rig, d }: { rig: Rig; d: Derived }) {
   const [budget, setBudget] = useState<string>(BUDGETS[1])
   const [copied, setCopied] = useState(false)
   const text = useMemo(() => upgradePrompt(rig, d, budget), [rig, d, budget])
@@ -235,38 +349,94 @@ function UpgradePrompt({ rig, d }: { rig: Rig; d: Derived }) {
   }
 
   return (
-    <div className="prompt">
-      <div className="prompt-head">
-        <h3>Upgrade prompt</h3>
-        <p>Built from this rig. Paste it into any AI and get a buying plan</p>
-      </div>
-      <div className="prompt-row">
-        <div className="seg" role="group" aria-label="Budget">
+    <details className="fold">
+      <summary>
+        Help me choose what to buy
+        <small>A message to paste into any AI chat</small>
+      </summary>
+      <div className="buying">
+        <p>How much do you want to spend?</p>
+        <div className="pills" role="group" aria-label="Budget">
           {BUDGETS.map((b) => (
-            <button key={b} type="button" className={b === budget ? 'on' : ''} aria-pressed={b === budget} onClick={() => setBudget(b)}>
+            <button key={b} type="button" className={b === budget ? 'pill on' : 'pill'} aria-pressed={b === budget} onClick={() => setBudget(b)}>
               {b}
             </button>
           ))}
         </div>
-        <button type="button" className="btn" onClick={copy}>
-          {copied ? 'Copied' : 'Copy prompt'}
+        <p>I wrote a message about this computer. Copy it, paste it into any AI chat, and it helps you plan what to buy</p>
+        <button type="button" className="go small" onClick={copy}>
+          {copied ? 'Copied, now paste it' : 'Copy the message'}
         </button>
+        <details className="peek">
+          <summary>Read it first</summary>
+          <pre tabIndex={0}>{text}</pre>
+        </details>
+        <span className="sr-only" aria-live="polite">
+          {copied ? 'Message copied' : ''}
+        </span>
       </div>
-      <details>
-        <summary>Read it first</summary>
-        <pre>{text}</pre>
-      </details>
-      <span className="sr-only" aria-live="polite">
-        {copied ? 'Prompt copied' : ''}
-      </span>
-    </div>
+    </details>
+  )
+}
+
+// ---------- The ladder: from a small laptop to a giant data center ----------
+
+export function Ladder({ rig, d }: { rig: Rig; d: Derived }) {
+  const goToStop = useStore((s) => s.goToStop)
+  const list = stops()
+  const at = useMemo(() => nearestStop(rig), [rig])
+  const info = tier(d.level)
+  const fact = info.facts[Math.floor(d.totalGB) % info.facts.length]
+
+  return (
+    <section className="climb" aria-labelledby="climb-title">
+      <h2 id="climb-title">What if it was way bigger?</h2>
+      <p className="sub">Slide to go from a small laptop to a building full of AI computers</p>
+      <input
+        type="range"
+        min={0}
+        max={list.length - 1}
+        step={1}
+        value={at}
+        onChange={(e) => goToStop(Number(e.target.value))}
+        aria-label="Size of the computer"
+        aria-valuetext={list[at].label}
+        style={{ '--fill': `${(at / (list.length - 1)) * 100}%` } as React.CSSProperties}
+      />
+      <p className="climb-now">
+        <b>
+          Level {d.levelIndex + 1} of 6: {info.label}
+        </b>
+        <span>Closest stop: {list[at].label}</span>
+      </p>
+      <p className="climb-fact">
+        <b>For example</b> {info.example}
+      </p>
+      <p className="climb-fact">
+        <b>Fun fact</b> {fact}
+      </p>
+    </section>
   )
 }
 
 // ---------- Looks + share ----------
 
-const CASES = ['#8d929b', '#17181c', '#e9eaee', '#5b1f2a', '#1d3a5f', '#4a4f3a']
-const GLOWS = ['#3d8bff', '#37e08b', '#ff3d6e', '#b56bff', '#ffb547', '#ffffff']
+const CASES: [string, string][] = [
+  ['#8d929b', 'Gray'],
+  ['#17181c', 'Black'],
+  ['#e9eaee', 'White'],
+  ['#5b1f2a', 'Dark red'],
+  ['#1d3a5f', 'Navy blue'],
+  ['#4a4f3a', 'Olive green'],
+]
+const GLOWS: [string, string][] = [
+  ['#3d8bff', 'Blue'],
+  ['#37e08b', 'Green'],
+  ['#ff3d6e', 'Pink'],
+  ['#b56bff', 'Purple'],
+  ['#ffb547', 'Orange'],
+  ['#ffffff', 'White'],
+]
 
 /** The link without the protocol, for printing on the card */
 const shortLink = () => `${location.host}${location.pathname === '/' ? '' : location.pathname}`
@@ -277,18 +447,25 @@ export function Looks({ rig }: { rig: Rig }) {
   const [copied, setCopied] = useState(false)
   const [card, setCard] = useState<{ url: string; file: File } | null>(null)
   const [busy, setBusy] = useState(false)
+  const [failed, setFailed] = useState(false)
   const c = rig.cosmetics
   const d = useMemo(() => derive(rig), [rig])
 
   // a new rig means a new card
-  useEffect(() => setCard(null), [rig])
+  useEffect(() => {
+    setCard(null)
+    setFailed(false)
+  }, [rig])
   useEffect(() => () => void (card && URL.revokeObjectURL(card.url)), [card])
 
   const make = async () => {
     setBusy(true)
+    setFailed(false)
     try {
       const blob = await buildCard(rig, d, shortLink())
       setCard({ url: URL.createObjectURL(blob), file: new File([blob], 'my-ai-rig.png', { type: 'image/png' }) })
+    } catch {
+      setFailed(true)
     } finally {
       setBusy(false)
     }
@@ -298,9 +475,10 @@ export function Looks({ rig }: { rig: Rig }) {
 
   const shareCard = async () => {
     if (!card) return
+    const url = rigLink(rig)
     try {
       // some apps drop the url when there's a picture, so it goes in the text too
-      await navigator.share({ files: [card.file], title: 'My AI rig', text: `See what your computer can run ${location.href}`, url: location.href })
+      await navigator.share({ files: [card.file], title: 'My AI rig', text: `See what your computer can run ${url}`, url })
     } catch {
       /* cancelled */
     }
@@ -308,7 +486,7 @@ export function Looks({ rig }: { rig: Rig }) {
 
   const copyLink = async () => {
     try {
-      await navigator.clipboard.writeText(location.href)
+      await navigator.clipboard.writeText(rigLink(rig))
       setCopied(true)
       setTimeout(() => setCopied(false), 1800)
     } catch {
@@ -317,93 +495,92 @@ export function Looks({ rig }: { rig: Rig }) {
   }
 
   return (
-    <section className="looks" aria-label="Customize">
-      <div className="swatches" role="group" aria-label="Case color">
-        <span>Case</span>
-        {CASES.map((hex) => (
-          <button
-            key={hex}
-            type="button"
-            className={c.caseColor === hex ? 'sw on' : 'sw'}
-            style={{ background: hex }}
-            aria-label={`Case color ${hex}`}
-            onClick={() => setCosmetics({ caseColor: hex })}
-          />
-        ))}
+    <section className="style" id="looks" aria-labelledby="looks-title">
+      <h2 id="looks-title">Make it yours</h2>
+      <div className="paint" role="group" aria-label="Color of the computer">
+        <span>Color</span>
+        <div>
+          {CASES.map(([hex, name]) => (
+            <button key={hex} type="button" className="dot" aria-pressed={c.caseColor === hex} aria-label={name} title={name} onClick={() => setCosmetics({ caseColor: hex })}>
+              <i style={{ background: hex }} />
+            </button>
+          ))}
+        </div>
       </div>
-      <div className="swatches" role="group" aria-label="Glow color">
-        <span>Glow</span>
-        {GLOWS.map((hex) => (
-          <button
-            key={hex}
-            type="button"
-            className={c.rgb && c.accent === hex ? 'sw on' : 'sw'}
-            style={{ background: hex }}
-            aria-label={`Glow color ${hex}`}
-            onClick={() => setCosmetics({ accent: hex, rgb: true })}
-          />
-        ))}
-        <button type="button" className={c.rgb ? 'sw off' : 'sw off on'} aria-label="Glow off" onClick={() => setCosmetics({ rgb: false })}>
-          Off
-        </button>
+      <div className="paint" role="group" aria-label="Color of the lights">
+        <span>Lights</span>
+        <div>
+          {GLOWS.map(([hex, name]) => (
+            <button key={hex} type="button" className="dot" aria-pressed={c.rgb && c.accent === hex} aria-label={name} title={name} onClick={() => setCosmetics({ accent: hex, rgb: true })}>
+              <i style={{ background: hex }} />
+            </button>
+          ))}
+          <button type="button" className="dot off" aria-pressed={!c.rgb} aria-label="Lights off" onClick={() => setCosmetics({ rgb: false })}>
+            Off
+          </button>
+        </div>
       </div>
       {card ? (
-        <div className="share">
+        <div className="shared-card">
           <img src={card.url} width={1080} height={1920} alt={`Share card for ${d.title}: the rig, its memory and my top picks`} />
-          <div className="actions">
+          <div className="row">
             {canShareFile && (
-              <button type="button" className="btn" onClick={shareCard}>
+              <button type="button" className="go small" onClick={shareCard}>
                 Share
               </button>
             )}
-            <a className={canShareFile ? 'btn ghost' : 'btn'} href={card.url} download="my-ai-rig.png">
-              Save image
+            <a className={canShareFile ? 'ghost' : 'go small'} href={card.url} download="my-ai-rig.png">
+              Save the picture
             </a>
-            <button type="button" className="btn ghost" onClick={copyLink}>
-              {copied ? 'Link copied' : 'Copy link'}
+            <button type="button" className="ghost" onClick={copyLink}>
+              {copied ? 'Link copied' : 'Copy the link'}
             </button>
-            <button type="button" className="btn ghost" onClick={() => setCard(null)}>
+            <button type="button" className="quiet" onClick={() => setCard(null)}>
               Done
             </button>
           </div>
         </div>
       ) : (
-        <div className="actions">
-          <button type="button" className="btn" onClick={make} disabled={busy}>
-            {busy ? 'Making your card' : 'Share my rig'}
+        <div className="row">
+          <button type="button" className="go small" onClick={make} disabled={busy}>
+            {busy ? 'Making your picture' : 'Share my rig'}
           </button>
-          <button type="button" className="btn ghost" onClick={reset}>
+          <button type="button" className="quiet" onClick={reset}>
             Start over
           </button>
         </div>
       )}
+      {failed && <p className="sub">The picture didn't come out. Wait for the 3D rig to show up, then tap Share my rig again</p>}
       <span className="sr-only" aria-live="polite">
-        {card ? 'Your share card is ready' : copied ? 'Link copied' : ''}
+        {card ? 'Your picture is ready' : copied ? 'Link copied' : ''}
       </span>
     </section>
   )
 }
 
-// ---------- Turntable play / pause ----------
+// ---------- Buttons on the 3D view ----------
 
-export function SpinToggle() {
+export function StageButtons() {
   const spin = useSpin()
+  const toLooks = () => {
+    const el = document.getElementById('looks')
+    el?.scrollIntoView({ behavior: motion.still ? 'auto' : 'smooth', block: 'center' })
+    el?.querySelector<HTMLElement>('.go')?.focus({ preventScroll: true })
+  }
   return (
-    <button
-      type="button"
-      className="spin-toggle"
-      aria-pressed={!spin}
-      aria-label={spin ? 'Pause the spinning rig' : 'Spin the rig'}
-      onClick={() => setSpin(!spin)}
-    >
-      <svg viewBox="0 0 16 16" aria-hidden="true">
-        {spin ? (
-          <path d="M4.5 3h2.5v10H4.5zM9 3h2.5v10H9z" fill="currentColor" />
-        ) : (
-          <path d="M5 2.8v10.4L13.2 8z" fill="currentColor" />
-        )}
-      </svg>
-      {spin ? 'Pause' : 'Spin'}
-    </button>
+    <div className="stage-buttons">
+      <button type="button" aria-label={spin ? 'Pause the spinning' : 'Spin it'} title={spin ? 'Pause' : 'Spin'} onClick={() => setSpin(!spin)}>
+        <svg viewBox="0 0 16 16" aria-hidden="true">
+          <path d={spin ? 'M4.5 3h2.5v10H4.5zM9 3h2.5v10H9z' : 'M5 2.8v10.4L13.2 8z'} fill="currentColor" />
+        </svg>
+        <span>{spin ? 'Pause' : 'Spin'}</span>
+      </button>
+      <button type="button" aria-label="Share this rig" title="Share" onClick={toLooks}>
+        <svg viewBox="0 0 16 16" aria-hidden="true">
+          <path d="M8 1.8 4.7 5.1l1.1 1.1 1.4-1.4v5.7h1.6V4.8l1.4 1.4 1.1-1.1zM3 8.5v5.2h10V8.5h-1.6v3.6H4.6V8.5z" fill="currentColor" />
+        </svg>
+        <span>Share</span>
+      </button>
+    </div>
   )
 }
