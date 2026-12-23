@@ -2,20 +2,49 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Rig Builder | See which AI your computer can run</title>
+    <meta name="description" content="Type in your computer, see it in 3D and find out which AI models it can run. Free, no sign up" />
     <meta name="theme-color" content="#07080b" />
-    <meta name="description" content="Type in your graphics card or Mac, see your rig in 3D and find out which AI models it can run" />
-    <title>Rig Builder | See what your computer can run</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <!-- the fonts load on the side, so slow or blocked fonts never hold up the page -->
     <link
       href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Schibsted+Grotesk:wght@400;500;600&display=swap"
       rel="stylesheet"
+      media="print"
+      onload="this.media = 'all'"
     />
+    <!-- just enough to say hello before the rest of the page arrives -->
+    <style>
+      body { background: #07080b; color: #eef0f4 }
+      .boot { min-height: 100vh; display: grid; place-content: center; gap: 8px; padding: 24px; text-align: center; font: 1.125rem/1.5 'Schibsted Grotesk', 'Segoe UI', system-ui, sans-serif }
+      .boot b { font: 700 2rem/1.1 'Chakra Petch', 'Segoe UI', system-ui, sans-serif }
+      .boot p { margin: 0 auto; max-width: 34em; color: #98a0ae }
+    </style>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <div class="boot">
+        <b>Rig Builder</b>
+        <p id="boot-say">Opening</p>
+      </div>
+    </div>
+    <noscript>
+      <div class="boot">
+        <p>Rig Builder needs JavaScript to work. Turn it on in your browser settings, then load this page again.</p>
+      </div>
+    </noscript>
+    <script>
+      // opened by double-clicking this file: browsers block that, so say what to do instead
+      if (location.protocol === 'file:') {
+        document.getElementById('boot-say').textContent =
+          "This file can't open by itself. Go back to the folder and double-click Start on Windows or Start on Mac instead."
+      }
+    </script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
