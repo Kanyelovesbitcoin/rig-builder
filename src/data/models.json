@@ -23,7 +23,7 @@
     "licence": "Apache-2.0",
     "mine": true,
     "mineNotes": {
-      "goodAt": "Telling you if a model fits your graphics card, how big the download is, who made it and which command to run",
+      "goodAt": "Telling you if a model fits your graphics card, how big the download is and which command to run",
       "watchOut": "It can get a file size wrong, so check the real size on the download page",
       "test": "It got 92 of 140 new questions about running AI at home right. The model I started from got 64. I wrote the test and trained it on these topics, so it should win here",
       "tryAsking": "Will an 8B model fit on a 12GB graphics card?",
@@ -56,7 +56,7 @@
     "licence": "Apache-2.0",
     "mine": true,
     "mineNotes": {
-      "goodAt": "Telling you what a repo does, what the catch is, how to start it and which one fits a job. It knows the 41 repos I cover best",
+      "goodAt": "Telling you what a repo does, what the catch is and how to start it. It knows the 41 repos I cover best",
       "watchOut": "It can make up a repo it never studied, so open the link before you trust it",
       "test": "It got 159 of 164 questions about those 41 repos right. The model I started from got 107. I wrote the test and trained it on those repos, so it should win here",
       "tryAsking": "Which GitHub repo should I use for making videos with code?",
