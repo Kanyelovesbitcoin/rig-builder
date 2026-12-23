@@ -1,0 +1,79 @@
+/* ---------- The flat drawing shown when there is no 3D picture ---------- */
+
+.flat-rig {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  /* the title and the search box sit over the top of the stage */
+  padding: 0 20px 26px;
+  text-align: center;
+  background: radial-gradient(60% 70% at 50% 62%, color-mix(in srgb, var(--accent) 16%, transparent), transparent);
+}
+
+.flat-rig svg {
+  flex: 0 1 auto;
+  min-height: 0;
+  height: min(56%, 300px);
+  max-width: 80%;
+}
+
+.flat-body {
+  fill-opacity: 0.35;
+  stroke: var(--text);
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+}
+
+.flat-lines {
+  fill: none;
+  stroke: var(--dim);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.flat-glow {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 3.5;
+  stroke-linecap: round;
+}
+
+.flat-rig.busy svg {
+  animation: pulse 1.4s ease-in-out infinite;
+}
+
+.flat-say {
+  max-width: 34ch;
+  text-wrap: balance;
+  color: var(--dim);
+}
+
+.flat-say button {
+  min-height: 44px;
+  padding: 0 14px;
+  color: var(--accent);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+/* nothing to spin when there is no 3D picture */
+.stage:has(.flat-rig) .spin-toggle {
+  display: none;
+}
+
+/* phones: the part chips run along the bottom of the stage, so sit in the middle */
+@media (max-width: 899px) {
+  .flat-rig {
+    justify-content: center;
+    padding: 56px 20px 48px;
+  }
+
+  .flat-rig svg {
+    height: 58%;
+  }
+}

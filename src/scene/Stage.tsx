@@ -2,8 +2,8 @@
 // disc, contact shadow, orbit controls and a camera that flies to frame the
 // model whenever `frameKey` changes (0.3 m laptop up to a 300 m data hall).
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ComponentRef, type ReactNode, type RefObject } from 'react'
-import { Canvas, useFrame, useThree } from '@react-three/fiber'
-import { ContactShadows, Environment, Lightformer, OrbitControls } from '@react-three/drei'
+import { Canvas, createPortal, useFrame, useThree } from '@react-three/fiber'
+import { ContactShadows, OrbitControls } from '@react-three/drei'
 import * as THREE from 'three'
 import { backdropTexture } from './textures'
 import { useSharedUniforms } from './LedField'
@@ -12,6 +12,9 @@ import type { FrameView } from './ScaleRig'
 import { motion, useSpin } from '../motion'
 import { softFalloffTexture } from '../parts/surface'
 import { registerSnapshot } from '../share/snapshot'
+import { Boundary } from '../ui/Boundary'
+import { No3D } from '../ui/FlatRig'
+import { canDraw3D } from './webgl'
 
 // phones: 1.5x is visually the same at arm's length and draws ~45% fewer pixels than 2x
 const MAX_DPR = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches ? 1.5 : 2
@@ -57,13 +60,43 @@ interface FrameInfo {
   fitDistance: number
 }
 
-export function Stage({ children, frameKey, accent = '#4cc9ff', safeArea = NO_INSETS }: StageProps) {
+/** The showroom, or a flat drawing with a plain reason when the 3D can't start or stops working */
+export function Stage(props: StageProps) {
+  if (!canDraw3D()) return <No3D />
+  return (
+    <Boundary fallback={<No3D broke />}>
+      <Showroom {...props} />
+    </Boundary>
+  )
+}
+
+/** How long a lost graphics connection gets to come back by itself, which it usually does */
+const RECOVER_MS = 4000
+
+function Showroom({ children, frameKey, accent = '#4cc9ff', safeArea = NO_INSETS }: StageProps) {
   const [onScreen, setOnScreen] = useState(true)
+  const [lost, setLost] = useState(false)
   const io = useRef<IntersectionObserver | null>(null)
-  useEffect(() => () => io.current?.disconnect(), [])
+  const lostTimer = useRef<number | undefined>(undefined)
+  useEffect(
+    () => () => {
+      io.current?.disconnect()
+      window.clearTimeout(lostTimer.current)
+    },
+    [],
+  )
+  if (lost) return <No3D broke />
   return (
     <Canvas
       onCreated={({ gl }) => {
+        // the soft shadow under the rig is drawn on a see-through picture. Without this its empty
+        // parts come out solid black, and the rig stands on a dark square
+        gl.setClearAlpha(0)
+        gl.domElement.addEventListener('webglcontextlost', () => {
+          window.clearTimeout(lostTimer.current)
+          lostTimer.current = window.setTimeout(() => setLost(true), RECOVER_MS)
+        })
+        gl.domElement.addEventListener('webglcontextrestored', () => window.clearTimeout(lostTimer.current))
         // stop drawing while the stage is scrolled out of view (saves battery while reading the list)
         if (typeof IntersectionObserver === 'undefined') return
         io.current?.disconnect()
@@ -145,7 +178,7 @@ function StageScene({ children, frameKey, accent, safeArea }: { children: ReactN
       <directionalLight position={[5.5, 1.4, 4.5]} intensity={0.45} color="#b8cdf2" />
 
       {/* reflections: a dim graded studio with soft boxes and strip lights, rendered once */}
-      <Environment key={accent} resolution={256} frames={1} environmentIntensity={1}>
+      <Studio key={accent}>
         <StudioDome />
         {/* overhead softbox, key softbox front left, two strip lights behind for edge rims */}
         <Softbox intensity={2.6} position={[0, 7, 0.5]} scale={[9, 6]} />
@@ -158,9 +191,9 @@ function StageScene({ children, frameKey, accent, safeArea }: { children: ReactN
         <Softbox intensity={0.9} position={[0, 0.3, 8]} scale={[14, 2.4]} target={[0, 0.3, 0]} />
         {/* dim fill behind, so backplates and rear panels are not a void when the model turns */}
         <Softbox intensity={0.8} position={[-1.5, -1.5, -7]} scale={[12, 6]} />
-        <Lightformer form="ring" intensity={1.8} color={accent} position={[-4, 3, -6]} scale={3} target={[0, 0, 0]} />
+        <RingLight intensity={1.8} color={accent} position={[-4, 3, -6]} scale={3} />
         <Softbox intensity={2} color={accent} position={[6, 0.6, -6]} scale={[10, 0.5]} />
-      </Environment>
+      </Studio>
 
       <group ref={modelRef}>{children}</group>
 
@@ -456,6 +489,51 @@ function CameraRig({ frameKey, safeArea, modelRef, controlsRef, fogRef, frame, o
   return null
 }
 
+// ---------------- studio reflections ----------------
+/**
+ * Photographs its children once from the middle of the room and lights the scene with the result.
+ * Same as drei's <Environment frames={1}>, minus the photo file loaders this site never uses
+ */
+function Studio({ children }: { children: ReactNode }) {
+  const gl = useThree((s) => s.gl)
+  const scene = useThree((s) => s.scene)
+  const [room] = useState(() => new THREE.Scene())
+  const target = useMemo(() => new THREE.WebGLCubeRenderTarget(256, { type: THREE.HalfFloatType }), [])
+  const camera = useRef<THREE.CubeCamera>(null)
+  useEffect(() => () => target.dispose(), [target])
+  useLayoutEffect(() => {
+    const autoClear = gl.autoClear
+    gl.autoClear = true
+    camera.current?.update(gl, room)
+    gl.autoClear = autoClear
+    const before = scene.environment
+    scene.environment = target.texture
+    return () => {
+      scene.environment = before
+    }
+  }, [gl, scene, room, target])
+  return createPortal(
+    <>
+      {children}
+      <cubeCamera ref={camera} args={[0.1, 1000, target]} />
+    </>,
+    room,
+  )
+}
+
+/** A glowing ring aimed at the middle of the room */
+function RingLight({ color, intensity, position, scale }: { color: string; intensity: number; position: [number, number, number]; scale: number }) {
+  const ref = useRef<THREE.Mesh>(null)
+  const tint = useMemo(() => new THREE.Color(color).multiplyScalar(intensity), [color, intensity])
+  useLayoutEffect(() => ref.current?.lookAt(0, 0, 0), [])
+  return (
+    <mesh ref={ref} position={position} scale={scale}>
+      <ringGeometry args={[0.25, 0.5, 64]} />
+      <meshBasicMaterial color={tint} side={THREE.DoubleSide} toneMapped={false} />
+    </mesh>
+  )
+}
+
 // ---------------- studio dome (environment only) ----------------
 /**
  * The dim room around the soft boxes: a little light from above, a darker horizon and an
@@ -564,7 +642,7 @@ void main() {
   float ring = exp(-pow((r - 0.56) * 70.0, 2.0));
   vec3 col = uColor * (0.55 + 0.9 * (1.0 - r));
   col += uLine * (minor * 0.22 + major * 0.5) * (1.0 - r);
-  col += uAccent * ring * 0.45;
+  col += uAccent * ring * 0.3;
   gl_FragColor = vec4(col, fade);
   #include <colorspace_fragment>
 }
