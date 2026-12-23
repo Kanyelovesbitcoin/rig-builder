@@ -181,3 +181,29 @@ stt: whisper-small, whisper-large-v3-turbo, whisper-large-v3, cohere-transcribe-
 - The old ggml-org Nemotron Lightning repo exists but lacks Q4_K_M, so the repo was switched.
 - Inkling 2 Mini active: report said 3.4B; the card and AA say 5.4B effective per token, which is what the catalog uses.
 - Not confirmed anywhere: the Qwen4 MMMU-Pro figure, any AA score for gpt-oss-20b, Gemma 4 12B beyond 3, Qwen3.6 35B.
+
+---
+
+# Update 2026-12-23: Local Max, Repo Max and the "How to get it" steps
+
+81 entries now. No other entry's sizes, speeds or scores changed.
+
+## Local Max and Repo Max
+- Pages read: huggingface.co/tismaxxing/Qwen3.8-9B-Local-Max and huggingface.co/tismaxxing/Qwen3.8-9B-Repo-Max (README, file list, API).
+- Both repos hold one Q4_K_M GGUF of 5,831,992,256 bytes (5.83 GB) and one bf16 picture add-on of 921,704,544 bytes (0.92 GB). The add-on is not counted in the size or the fit.
+- API: architecture qwen35, context 262144, licence Apache-2.0.
+- Test numbers are the maker's own and are labelled that way in the app. Local Max: 92 of 140 on the final test, the starting model got 64. Repo Max: 159 of 164, the starting model got 107. Both READMEs say these tests cover what the model was trained on.
+- No public benchmark covers either model, so neither has a `quality` score. `bestPicks` leaves them out for the same reason. They sit in their own "Models I made" group instead.
+- "Good at" and "Watch out" come from the READMEs, reworded.
+
+## Where each step comes from
+- LM Studio: lmstudio.ai/docs/app/basics, lmstudio.ai/docs/app/basics/download-model, huggingface.co/docs/hub/lmstudio. Discover tab (Ctrl or Cmd + 2), a full Hugging Face link works in its search bar, Chat tab, model picker (Ctrl or Cmd + L).
+- Ollama: docs.ollama.com, ollama.com/download. `ollama run <tag>` only for entries with an `ollama` tag.
+- llama.cpp: llama.app, the winget manifest and the Homebrew formula. `winget install llama.cpp` and `brew install llama.cpp` both ship llama-cli, llama-server and llama-mtmd-cli. llama-server opens a chat page on port 8080.
+- `llama-cli -hf ... --jinja` and `llama-mtmd-cli -hf ... --jinja` for Local Max and Repo Max are copied from their READMEs.
+- Basalt: docs/install.md and docs/configuration/index.md in its repo. See `research/basalt-sources.md`.
+
+## Not confirmed
+- Ollama with Local Max or Repo Max. Hugging Face serves an Ollama manifest for both, but I found no run that proves the model type works there, so the app shows no Ollama steps for them.
+- The LM Studio steps were checked against its docs, not by downloading these exact files.
+- Speeds for both are the app's estimate. Nobody has posted a measured run.
