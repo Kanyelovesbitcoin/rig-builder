@@ -187,6 +187,33 @@ export function fitModel(model: ModelEntry, d: Derived): Fit {
   return isText(model) ? textFit(model, d) : mediaFit(model, d)
 }
 
+/** Sizes people can really buy: memory sticks for PCs, built-in memory for Macs and small boxes */
+const RAM_KITS = [16, 32, 48, 64, 96, 128, 192, 256]
+const SHARED_SIZES = [16, 24, 32, 48, 64, 96, 128, 192, 256, 512]
+
+export interface Fix {
+  /** how much memory the computer would need in total, GB */
+  gb: number
+  /** the same model on that computer */
+  fit: Fit
+}
+
+/** A model that doesn't fit: the smallest amount of memory that would make it run on this kind of computer */
+export function fixFor(model: ModelEntry, d: Derived): Fix | null {
+  if (d.level === 'server' || d.level === 'rack' || d.level === 'datacenter') return null
+  const most = d.form === 'laptop' ? 96 : Infinity
+  for (const gb of d.unified ? SHARED_SIZES : RAM_KITS) {
+    if (gb <= (d.unified ? d.totalGB : d.slowGB) || gb > most) continue
+    const fast = d.unified ? (d.fastGB / d.totalGB) * gb : d.fastGB
+    const next: Derived = d.unified
+      ? { ...d, totalGB: gb, fastGB: fast, singleGB: fast }
+      : { ...d, slowGB: gb, totalGB: d.fastGB + gb }
+    const fit = fitModel(model, next)
+    if (fit.verdict !== 'no') return { gb, fit }
+  }
+  return null
+}
+
 /** Months since a "YYYY-MM" release, 0 for this month */
 export function monthsAgo(released: string | undefined, now = new Date()): number {
   const m = released?.match(/^(\d{4})-(\d{2})/)
@@ -206,6 +233,8 @@ export function fitAll(d: Derived): Fit[] {
   // great and great-with-RAM share a group, so a big model that offloads well isn't buried under tiny ones
   const group = (f: Fit) => (runsWell(f) ? 0 : f.verdict === 'slow' ? 1 : 2)
   return MODELS.map((m) => fitModel(m, d)).sort((a, b) => {
+    // the ones I trained come first on every rig, in catalog order, even when they don't fit
+    if (a.model.mine || b.model.mine) return Number(!!b.model.mine) - Number(!!a.model.mine)
     if (group(a) !== group(b)) return group(a) - group(b)
     // locked models: closest to unlocking first
     if (a.verdict === 'no') return a.shortGB - b.shortGB
@@ -255,7 +284,8 @@ function pickScore(f: Fit): number {
 }
 
 export function bestPicks(fits: Fit[]): Pick[] {
-  const runnable = fits.filter((f) => f.verdict !== 'no')
+  // my own models have no public score, so they get their own group instead of a made up win here
+  const runnable = fits.filter((f) => f.verdict !== 'no' && !f.model.mine)
   const used = new Set<string>()
   const out: Pick[] = []
   for (const { use, label, job } of PICK_USES) {
