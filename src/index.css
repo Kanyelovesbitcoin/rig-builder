@@ -1235,6 +1235,13 @@ a.btn {
   min-width: 7rem;
 }
 
+/* on a normal laptop screen the numbers wrap before they reach the rig */
+@media (min-width: 900px) and (max-width: 1500px) {
+  .stats dl {
+    max-width: 280px;
+  }
+}
+
 /* ---------- Small laptops and tablets held sideways ---------- */
 
 @media (min-width: 900px) and (max-width: 1180px) {
