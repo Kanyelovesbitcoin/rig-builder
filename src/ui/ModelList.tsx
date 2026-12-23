@@ -9,6 +9,7 @@ import { paceWords, VERDICT_WORDS, wordsPerSec } from '../logic/words'
 import { motion } from '../motion'
 import type { FrontierEntry, ModelUse } from '../types'
 import { GetIt } from './GetIt'
+import { Word, type WordId } from './Word'
 import './models.css'
 
 const TABS: { id: ModelUse | 'all'; label: string }[] = [
@@ -28,6 +29,22 @@ const thisComputer = (d: Derived) => (isBig(d) ? 'This setup' : 'This computer')
 /** "0.42GB", "1.9GB", "23GB" for the speed breakdown */
 function gbs(n: number) {
   return n >= 10 ? `${Math.round(n)}GB` : n >= 1 ? `${n.toFixed(1)}GB` : `${n.toFixed(2)}GB`
+}
+
+/** rows in the breakdown whose name is a hard word */
+const ROW_WORD: Record<string, WordId> = { 'Each token': 'token', Version: 'version', 'Model size': 'parameters' }
+
+/** Makes "regular memory (RAM)" in a sentence tappable */
+function explainRam(text: string) {
+  const [before, after] = text.split('regular memory (RAM)')
+  if (after === undefined) return text
+  return (
+    <>
+      {before}
+      <Word id="ram">regular memory (RAM)</Word>
+      {after}
+    </>
+  )
 }
 
 /** All the numbers, for people who want them */
@@ -96,7 +113,7 @@ function Workings({ fit, d }: { fit: Fit; d: Derived }) {
       <dl>
         {rows.map(([k, v]) => (
           <div key={k}>
-            <dt>{k}</dt>
+            <dt>{ROW_WORD[k] ? <Word id={ROW_WORD[k]}>{k}</Word> : k}</dt>
             <dd>{v}</dd>
           </div>
         ))}
@@ -273,7 +290,7 @@ function Row({
               </div>
             </dl>
           )}
-          <p className={`why ${verdict}`}>{why(fit, d)}</p>
+          <p className={`why ${verdict}`}>{explainRam(why(fit, d))}</p>
           {verdict !== 'no' && tps !== null && <TypingTest tps={tps} use={model.use[0]} measured={!!fit.measured} />}
           <GetIt ways={ways} />
           {notes && (
@@ -463,7 +480,7 @@ export function ModelList({ fits, d, rev }: { fits: Fit[]; d: Derived; rev: numb
       <header className="models-head">
         <h2>What you can run</h2>
         <p className="models-sum">
-          {thisComputer(d)} can run <strong>{canRun}</strong> of {fits.length} AI models
+          {thisComputer(d)} can run <strong>{canRun}</strong> of {fits.length} <Word id="ai-model">AI models</Word>
         </p>
         <ul className="tally" aria-label="How they run">
           {(['great', 'ram', 'slow', 'no'] as const)

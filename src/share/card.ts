@@ -2,6 +2,7 @@ import { MODELS, tier } from '../logic/catalog'
 import { bestPicks, fitAll } from '../logic/fit'
 import { fmtGB, type Derived, type Rig } from '../logic/rig'
 import { FLAT, FLAT_W, flatKind } from './flat'
+import { VERDICT_WORDS } from '../logic/words'
 import { snapshot } from './snapshot'
 
 /** A tall loadout card for Stories, Reels and TikTok: the rig, what it is, and what it runs */
@@ -18,7 +19,6 @@ const RAM = '#b4e35a'
 const SLOW = '#ffb547'
 const DISPLAY = '"Chakra Petch", "Segoe UI", system-ui, sans-serif'
 const BODY = '"Schibsted Grotesk", "Segoe UI", system-ui, sans-serif'
-const VERDICT = { great: 'Runs great', ram: 'Runs well', slow: 'Runs slow', no: 'Too big' } as const
 
 /** Speed in words, because nobody outside AI counts tokens. A token is about three quarters of a word */
 function wordsASecond(tps: number): string {
@@ -218,7 +218,7 @@ export async function buildCard(rig: Rig, d: Derived, link: string): Promise<Blo
     ctx.fillStyle = FAINT
     ctx.font = `600 32px ${DISPLAY}`
     ctx.fillText(p.label, pad, y + 48)
-    const right = p.fit.tps !== null ? wordsASecond(p.fit.tps) : VERDICT[p.fit.verdict]
+    const right = p.fit.tps !== null ? wordsASecond(p.fit.tps) : VERDICT_WORDS[p.fit.verdict]
     ctx.fillStyle = p.fit.verdict === 'ram' ? RAM : p.fit.verdict === 'slow' ? SLOW : GREAT
     ctx.font = `600 34px ${BODY}`
     ctx.fillText(right, CARD_W - pad - ctx.measureText(right).width, y + 48)
