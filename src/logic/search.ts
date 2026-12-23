@@ -1,9 +1,11 @@
 import type { HardwarePart } from '../types'
-import { HARDWARE } from './catalog'
+import { fitsInDesktop, HARDWARE } from './catalog'
 
 export type Suggestion =
   | { type: 'part'; part: HardwarePart; memoryGB?: number; count: number; score: number }
   | { type: 'ram'; gb: number; score: number }
+  /** "16GB laptop" or just "laptop": a computer with no graphics card of its own */
+  | { type: 'plain'; form: 'laptop' | 'desktop'; gb: number; score: number }
 
 const norm = (s: string) =>
   s
@@ -15,6 +17,9 @@ const norm = (s: string) =>
 const squash = (s: string) => s.replace(/ /g, '')
 
 const NUMBER_WORDS: Record<string, number> = { dual: 2, two: 2, double: 2, triple: 3, three: 3, quad: 4, four: 4 }
+/** Words people use for a computer without naming any part */
+const LAPTOP_WORDS = /\b(laptop|notebook|chromebook|thinkpad|ideapad|vivobook|zenbook|inspiron|surface|pavilion|aspire)\b/
+const DESKTOP_WORDS = /\b(desktop|pc|computer|tower)\b/
 const NOISE = new Set(['nvidia', 'geforce', 'amd', 'radeon', 'intel', 'apple', 'gpu', 'graphics', 'card', 'a', 'an', 'my', 'i', 'have', 'with', 'and', 'the'])
 
 interface Indexed {
@@ -41,17 +46,21 @@ function scorePart(ix: Indexed, q: string, tokens: string[]): number {
     else if (qs.length >= 3 && ks.includes(qs)) best = Math.max(best, 60 - Math.min(20, ks.length - qs.length))
   }
   if (best === 0 && tokens.length) {
-    const hit = tokens.filter((t) => ix.blob.includes(t)).length
+    const has = (t: string) => (/^\d+$/.test(t) ? new RegExp(`(?<!\\d)${t}(?!\\d)`).test(ix.blob) : ix.blob.includes(t))
+    const hit = tokens.filter(has).length
+    // a model number I don't have ("gtx 970") must not turn into some other card
+    const wrongNumber = tokens.some((t) => /\d/.test(t) && !has(t))
     if (hit === tokens.length) best = 48
+    else if (wrongNumber) return 0
     else if (hit > 0 && tokens.length > 1) best = 20 + (hit / tokens.length) * 20
   }
   if (best === 0) return 0
-  // newer and roomier parts float up among equal matches
-  return best + (ix.part.year - 2015) * 0.15 + Math.min(2, ix.part.memoryGB / 64)
+  // newer and roomier parts float up among equal matches, data center chips sink
+  return best + (ix.part.year - 2015) * 0.15 + Math.min(2, ix.part.memoryGB / 64) - (ix.part.kind === 'server-gpu' ? 8 : 0)
 }
 
 export function search(raw: string, limit = 7): Suggestion[] {
-  let q = norm(raw)
+  let q = norm(raw).replace(/(\d)\s*gigs?\b/g, '$1gb')
   if (!q) return []
 
   // "2x 3090", "dual 4090"
@@ -73,6 +82,16 @@ export function search(raw: string, limit = 7): Suggestion[] {
 
   const out: Suggestion[] = []
 
+  // "gaming pc" on its own could be anything, so ask about the card instead of guessing one
+  if (/\bgaming (pc|computer|desktop|rig)$/.test(q) && !/\d/.test(q)) return out
+
+  // "16gb laptop", "my dell laptop", "pc": no part named, so it's a plain computer with that much RAM
+  const machine = LAPTOP_WORDS.test(q) ? 'laptop' : DESKTOP_WORDS.test(q) ? 'desktop' : null
+  if (machine && !/\b(gaming|rtx|gtx|rx|arc|mac|macbook|mini)\b|\d{3,}/.test(q.replace(/\d+\s*gb/g, ' '))) {
+    const gb = Number(q.match(/(\d{1,3})\s*gb/)?.[1] ?? (machine === 'laptop' ? 8 : 16))
+    if (gb >= 4 && gb <= 256) out.push({ type: 'plain', form: machine, gb, score: 130 })
+  }
+
   // "16gb ram", "32 gb of memory", or just "16gb"
   const ram = q.match(/(\d{1,4})\s*gb?\s*(?:of\s*)?(ram|memory|ddr\d?)/) ?? q.match(/^(\d{1,4})\s*gb?$/)
   if (ram) {
@@ -92,6 +111,7 @@ export function search(raw: string, limit = 7): Suggestion[] {
     for (const ix of INDEX) {
       let s = Math.max(scorePart(ix, query, tokens), cleaned !== query ? scorePart(ix, cleaned, tokens) : 0)
       if (s <= 0) continue
+      if (count > 1 && !fitsInDesktop(ix.part)) s -= 20
       let memoryGB: number | undefined
       if (useMem && mem !== undefined) {
         const options = [ix.part.memoryGB, ...(ix.part.memoryOptionsGB ?? [])]
