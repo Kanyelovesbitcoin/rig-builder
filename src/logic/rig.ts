@@ -147,7 +147,8 @@ export function derive(rig: Rig): Derived {
     slowGB = unified ? 0 : rig.ramGB
     totalGB = unified ? rig.ramGB : fastGB + rig.ramGB
     watts = m?.watts ?? 60
-    title = m ? `${m.name} ${rig.ramGB}GB` : 'Mac'
+    // some names carry a memory size already, and the person may have a different one
+    title = m ? `${m.name.replace(/\s*\b\d+GB\b/, '')} ${rig.ramGB}GB` : 'Mac'
     parts = m ? [m] : []
     basaltReady = !!m?.basaltReady
   } else if (rig.base === 'laptop') {
@@ -158,8 +159,9 @@ export function derive(rig: Rig): Derived {
     singleGB = fastGB
     slowGB = rig.ramGB
     totalGB = fastGB + rig.ramGB
-    watts = (m?.watts ?? 0) + 45
-    title = m ? `${m.name} laptop` : `${rig.ramGB}GB laptop`
+    // before the RTX 30s laptops used the same card names as desktops, running on less power
+    watts = (m ? (m.kind === 'laptop-gpu' ? m.watts : Math.min(m.watts, 115)) : 0) + 45
+    title = m ? `${m.name.replace(' Laptop', '')} laptop` : `${rig.ramGB}GB laptop`
     parts = m ? [m] : []
     ramType = 'laptop'
     basaltReady = !!m?.basaltReady
@@ -235,6 +237,29 @@ export function applyPart(rig: Rig, p: HardwarePart, memoryGB?: number, count = 
     }
   }
   return { ...START_RIG, ...keep, base: 'scale', serverGpuId: p.id, servers: 1 }
+}
+
+/** The computer someone described in the first step: a laptop or a desktop, its card (if any) and its RAM */
+export function computerRig(cosmetics: Cosmetics, form: 'laptop' | 'desktop', card: HardwarePart | null, ramGB: number): Rig {
+  if (form === 'laptop') return { ...START_RIG, cosmetics, base: 'laptop', machineId: card?.id ?? null, ramGB }
+  return { ...START_RIG, cosmetics, base: 'desktop', gpuIds: card ? [card.id] : [], ramGB }
+}
+
+/** A Mac or a small box with shared memory */
+export function sharedRig(cosmetics: Cosmetics, machine: HardwarePart, memoryGB: number): Rig {
+  return { ...START_RIG, cosmetics, base: machine.kind === 'minipc' ? 'minipc' : 'mac', machineId: machine.id, ramGB: memoryGB }
+}
+
+/** Memory sizes a Mac or small box is sold with */
+export function memorySizes(machine: HardwarePart): number[] {
+  return [...new Set([machine.memoryGB, ...(machine.memoryOptionsGB ?? [])])].sort((a, b) => a - b)
+}
+
+/** True when two rigs are the same hardware. Colors, fans and the camera view don't count */
+export function sameMachine(a: Rig, b: Rig): boolean {
+  const id = (r: Rig) =>
+    [r.base, r.machineId, r.gpuIds.join(','), r.ramGB, r.serverGpuId, r.servers, r.ramType, r.engine].map((x) => x ?? '').join('~')
+  return id(a) === id(b)
 }
 
 /** Build a rig from a whole typed setup: cards, RAM and fans together */
@@ -361,6 +386,8 @@ export interface Upgrade {
   id: string
   title: string
   sub: string
+  /** kept out of the main cards and offered under "Change the parts" instead */
+  tucked?: boolean
   apply: (rig: Rig) => Rig
 }
 
@@ -371,14 +398,15 @@ export function upgradesFor(rig: Rig): Upgrade[] {
   const out: Upgrade[] = []
   const toServer: Upgrade = {
     id: 'go-server',
-    title: 'Go server',
-    sub: `8 data center chips in one box`,
+    title: 'Try a server',
+    sub: 'One big computer with 8 AI chips, the kind companies use',
     apply: (r) => scale(1, false)(r.cosmetics),
   }
   const basaltCard: Upgrade = {
     id: 'basalt',
     title: 'Add Basalt',
     sub: 'Free engine for RTX 50 cards, runs big models from RAM',
+    tucked: true,
     apply: (r) => ({ ...r, engine: 'basalt' }),
   }
 
@@ -388,7 +416,7 @@ export function upgradesFor(rig: Rig): Upgrade[] {
       out.push({
         id: 'build-pc',
         title: 'Put it in a PC',
-        sub: 'Build the rig around this card',
+        sub: 'See the whole computer around this card',
         apply: (r) => ({ ...r, view: 'rig' }),
       })
     }
@@ -398,7 +426,7 @@ export function upgradesFor(rig: Rig): Upgrade[] {
       out.push({
         id: 'first-card',
         title: 'Add a graphics card',
-        sub: `${g.name}, the usual starting point`,
+        sub: `The ${g.name} is a common first one`,
         apply: (r) => ({ ...r, gpuIds: [g.id], view: 'rig' }),
       })
     } else {
@@ -407,8 +435,8 @@ export function upgradesFor(rig: Rig): Upgrade[] {
         const g = gpuByVram(next)
         out.push({
           id: 'bigger-card',
-          title: 'More VRAM',
-          sub: `Swap to a ${g.name}`,
+          title: 'Get a bigger graphics card',
+          sub: `Swap to the ${g.name}`,
           apply: (r) => ({ ...r, view: 'rig', gpuIds: r.gpuIds.map(() => g.id) }),
         })
       }
@@ -416,8 +444,8 @@ export function upgradesFor(rig: Rig): Upgrade[] {
         const n = rig.gpuIds.length + 1
         out.push({
           id: 'add-card',
-          title: `Add a ${ORD[n]} card`,
-          sub: `Another ${main.name}, ${main.memoryGB}GB more`,
+          title: `Add a ${ORD[n]} graphics card`,
+          sub: `One more ${main.name}, if your PC has the space and power`,
           apply: (r) => ({
             ...r,
             view: 'rig',
@@ -430,8 +458,8 @@ export function upgradesFor(rig: Rig): Upgrade[] {
     if (rig.ramGB < 256) {
       out.push({
         id: 'more-ram',
-        title: 'More RAM',
-        sub: `${rig.ramGB}GB to ${rig.ramGB * 2}GB`,
+        title: 'Add regular memory (RAM)',
+        sub: `From ${rig.ramGB}GB to ${rig.ramGB * 2}GB`,
         apply: (r) => ({ ...r, view: 'rig', ramGB: r.ramGB * 2 }),
       })
     }
@@ -440,6 +468,7 @@ export function upgradesFor(rig: Rig): Upgrade[] {
       out.push({
         id: 'more-fans',
         title: 'More fans',
+        tucked: true,
         sub: to === 7 ? 'A top fan to push the heat out' : to === 6 ? '3 more along the bottom' : '3 on the side to pull air in',
         apply: (r) => ({ ...r, fans: to }),
       })
@@ -450,16 +479,16 @@ export function upgradesFor(rig: Rig): Upgrade[] {
     if (rig.ramGB < 64) {
       out.push({
         id: 'more-ram',
-        title: 'More RAM',
-        sub: `${rig.ramGB}GB to ${rig.ramGB * 2}GB`,
+        title: 'Add regular memory (RAM)',
+        sub: `From ${rig.ramGB}GB to ${rig.ramGB * 2}GB. Not every laptop lets you`,
         apply: (r) => ({ ...r, ramGB: r.ramGB * 2 }),
       })
     }
     const g = gpuByVram(Math.max(12, d.fastGB + 4))
     out.push({
       id: 'to-desktop',
-      title: 'Move to a desktop',
-      sub: `A PC with a ${g.name}`,
+      title: 'Switch to a desktop PC',
+      sub: `One with an ${g.name} inside`,
       apply: (r) => ({ ...START_RIG, cosmetics: r.cosmetics, base: 'desktop', gpuIds: [g.id], ramGB: 32 }),
     })
     const mac = HARDWARE.filter((p) => p.kind === 'mac' && p.form === 'laptop').sort(
@@ -480,8 +509,8 @@ export function upgradesFor(rig: Rig): Upgrade[] {
     if (more) {
       out.push({
         id: 'more-mem',
-        title: 'More memory',
-        sub: `${rig.ramGB}GB to ${more}GB`,
+        title: 'Get one with more memory',
+        sub: `${more}GB instead of ${rig.ramGB}GB. You choose this when you buy it`,
         apply: (r) => ({ ...r, ramGB: more }),
       })
     }
@@ -493,7 +522,7 @@ export function upgradesFor(rig: Rig): Upgrade[] {
       const mem = [bigger.memoryGB, ...(bigger.memoryOptionsGB ?? [])].filter((x) => x > rig.ramGB).sort((a, b) => a - b)[0]
       out.push({
         id: 'bigger-machine',
-        title: rig.base === 'mac' ? 'Bigger Mac' : 'Bigger box',
+        title: rig.base === 'mac' ? 'Get a bigger Mac' : 'Get a bigger box',
         sub: `${bigger.name} ${mem ?? bigger.memoryGB}GB`,
         apply: (r) => applyPart(r, bigger, mem ?? bigger.memoryGB),
       })
@@ -501,8 +530,8 @@ export function upgradesFor(rig: Rig): Upgrade[] {
     const g = gpuByVram(24)
     out.push({
       id: 'to-desktop',
-      title: 'Build a PC instead',
-      sub: `A tower with a ${g.name}`,
+      title: 'Build a desktop PC instead',
+      sub: `One with an ${g.name} inside`,
       apply: (r) => ({ ...START_RIG, cosmetics: r.cosmetics, base: 'desktop', gpuIds: [g.id], ramGB: 64 }),
     })
     out.push(toServer)
@@ -514,8 +543,8 @@ export function upgradesFor(rig: Rig): Upgrade[] {
     if (next) {
       out.push({
         id: 'newer-chips',
-        title: 'More VRAM',
-        sub: `Swap every chip to ${next.name}`,
+        title: 'Get bigger AI chips',
+        sub: `Swap them all for ${next.name}`,
         apply: (r) => ({ ...r, serverGpuId: next.id }),
       })
     }
@@ -523,7 +552,7 @@ export function upgradesFor(rig: Rig): Upgrade[] {
       out.push({
         id: 'fill-rack',
         title: 'Fill a rack',
-        sub: `${spr} servers stacked in one rack`,
+        sub: `A rack is a tall cabinet. This one holds ${spr} servers`,
         apply: (r) => ({ ...r, servers: spr }),
       })
     } else if (d.level === 'rack') {
@@ -532,22 +561,22 @@ export function upgradesFor(rig: Rig): Upgrade[] {
         out.push({
           id: 'add-racks',
           title: d.racks === 1 ? 'Add a second rack' : 'Double the racks',
-          sub: `${d.racks} to ${to} racks`,
+          sub: `From ${d.racks} to ${to} racks`,
           apply: (r) => ({ ...r, servers: to * spr }),
         })
       }
       out.push({
         id: 'build-dc',
         title: 'Build a data center',
-        sub: '50 racks in their own hall',
+        sub: 'A building full of computers, starting with 50 racks',
         apply: (r) => ({ ...r, servers: 50 * spr }),
       })
     } else if (d.racks < MAX_RACKS) {
       const to = Math.min(MAX_RACKS, d.racks * 10)
       out.push({
         id: 'grow-dc',
-        title: '10x the hall',
-        sub: `${d.racks.toLocaleString()} to ${to.toLocaleString()} racks`,
+        title: 'Make it 10 times bigger',
+        sub: `From ${d.racks.toLocaleString()} to ${to.toLocaleString()} racks`,
         apply: (r) => ({ ...r, servers: to * spr }),
       })
     }
