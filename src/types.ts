@@ -149,6 +149,26 @@ export interface ModelEntry {
   licence?: string
   /** Voice models only: "stt" turns speech into text, "tts" reads text aloud */
   voiceJob?: 'stt' | 'tts'
+  /** true for the models I trained. They sit first in the list on every rig, whatever the verdict */
+  mine?: boolean
+  mineNotes?: MineNotes
+}
+
+/** What to know about a model I trained. Every claim comes from its own README on Hugging Face */
+export interface MineNotes {
+  goodAt: string
+  /** one thing it can get wrong */
+  watchOut: string
+  /** my own test, and it has to say so */
+  test: string
+  /** a first question to type */
+  tryAsking: string
+  /** the terminal command its README confirms */
+  command: string
+  /** the same, for questions about pictures */
+  pictureCommand?: string
+  /** extra download needed for pictures, GB */
+  pictureGB?: number
 }
 
 export type LevelId = 'laptop' | 'desktop' | 'multi-gpu' | 'server' | 'rack' | 'datacenter'

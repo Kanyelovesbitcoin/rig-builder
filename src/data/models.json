@@ -1,5 +1,71 @@
 [
   {
+    "id": "local-max",
+    "name": "Local Max",
+    "maker": "tismaxxing",
+    "params": "9B",
+    "use": [
+      "chat",
+      "vision"
+    ],
+    "released": "2026-12",
+    "variants": [
+      {
+        "quant": "Q4_K_M",
+        "sizeGB": 5.83
+      }
+    ],
+    "huggingface": "tismaxxing/Qwen3.8-9B-Local-Max",
+    "blurb": "Ask it about running AI on your own computer",
+    "popularity": 1,
+    "totalB": 9,
+    "activeB": 9,
+    "licence": "Apache-2.0",
+    "mine": true,
+    "mineNotes": {
+      "goodAt": "Telling you if a model fits your graphics card, how big the download is and which command to run",
+      "watchOut": "It can get a file size wrong, so check the real size on the download page",
+      "test": "It got 92 of 140 new questions about running AI at home right. The model I started from got 64. I wrote the test and trained it on these topics, so it should win here",
+      "tryAsking": "Will an 8B model fit on a 12GB graphics card?",
+      "command": "llama-cli -hf tismaxxing/Qwen3.8-9B-Local-Max --jinja",
+      "pictureCommand": "llama-mtmd-cli -hf tismaxxing/Qwen3.8-9B-Local-Max --jinja",
+      "pictureGB": 0.92
+    }
+  },
+  {
+    "id": "repo-max",
+    "name": "Repo Max",
+    "maker": "tismaxxing",
+    "params": "9B",
+    "use": [
+      "chat",
+      "vision"
+    ],
+    "released": "2026-12",
+    "variants": [
+      {
+        "quant": "Q4_K_M",
+        "sizeGB": 5.83
+      }
+    ],
+    "huggingface": "tismaxxing/Qwen3.8-9B-Repo-Max",
+    "blurb": "Ask it what a GitHub repo does. A repo is a folder of code people share online",
+    "popularity": 1,
+    "totalB": 9,
+    "activeB": 9,
+    "licence": "Apache-2.0",
+    "mine": true,
+    "mineNotes": {
+      "goodAt": "Telling you what a repo does, what the catch is and how to start it. It knows the 41 repos I cover best",
+      "watchOut": "It can make up a repo it never studied, so open the link before you trust it",
+      "test": "It got 159 of 164 questions about those 41 repos right. The model I started from got 107. I wrote the test and trained it on those repos, so it should win here",
+      "tryAsking": "Which GitHub repo should I use for making videos with code?",
+      "command": "llama-cli -hf tismaxxing/Qwen3.8-9B-Repo-Max --jinja",
+      "pictureCommand": "llama-mtmd-cli -hf tismaxxing/Qwen3.8-9B-Repo-Max --jinja",
+      "pictureGB": 0.92
+    }
+  },
+  {
     "id": "llama-3-2-3b",
     "name": "Llama 3.2 3B",
     "maker": "Meta",

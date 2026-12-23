@@ -1,126 +1,108 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { bestPicks, isNew, type Fit } from '../logic/fit'
+import { bestPicks, fixFor, isNew, type Fit } from '../logic/fit'
 import type { Derived } from '../logic/rig'
-import { formatTps, speedWord } from '../logic/speed'
+import { formatTps } from '../logic/speed'
 import { FRONTIER, MODELS } from '../logic/catalog'
+import { size, waysToRun } from '../logic/getit'
+import { jobWords, pickWords, wordsForUse } from '../logic/jobs'
+import { paceWords, VERDICT_WORDS, wordsPerSec } from '../logic/words'
 import { motion } from '../motion'
 import type { FrontierEntry, ModelUse } from '../types'
+import { GetIt } from './GetIt'
+import './models.css'
 
 const TABS: { id: ModelUse | 'all'; label: string }[] = [
   { id: 'all', label: 'All' },
   { id: 'chat', label: 'Chat' },
   { id: 'code', label: 'Code' },
-  { id: 'image', label: 'Images' },
+  { id: 'image', label: 'Pictures' },
   { id: 'video', label: 'Video' },
   { id: 'voice', label: 'Voice' },
 ]
 
-const VERDICT_LABEL = { great: 'Runs great', ram: 'Runs great with RAM', slow: 'Runs slow', no: "Won't fit" } as const
+const RAM_NAME = { ddr4: 'regular memory (DDR4 RAM)', ddr5: 'regular memory (DDR5 RAM)', laptop: 'regular memory (RAM)' } as const
 
-const RAM_NAME = { ddr4: 'DDR4', ddr5: 'DDR5', laptop: 'laptop RAM' } as const
-const BASALT_URL = 'https://github.com/jesdga95/basalt'
+const isBig = (d: Derived) => d.level === 'server' || d.level === 'rack' || d.level === 'datacenter'
+const thisComputer = (d: Derived) => (isBig(d) ? 'This setup' : 'This computer')
 
 /** "0.42GB", "1.9GB", "23GB" for the speed breakdown */
 function gbs(n: number) {
   return n >= 10 ? `${Math.round(n)}GB` : n >= 1 ? `${n.toFixed(1)}GB` : `${n.toFixed(2)}GB`
 }
 
-/** The commands to get it running: Basalt packs, llama.cpp when it leans on RAM, Ollama otherwise */
-function commandFor(fit: Fit): { lines: string[]; note?: string; link?: { href: string; text: string } } | null {
-  const { model, variant, plan, pack } = fit
-  if (pack?.file) {
-    return {
-      lines: [`hf download ${pack.repo} ${pack.file} --local-dir models`, `bin/basalt serve models/${pack.file}`],
-      note: 'Basalt runs on Windows and Linux with an RTX 50 card',
-      link: { href: BASALT_URL, text: 'Get Basalt' },
-    }
-  }
-  const gguf = model.huggingface && /gguf/i.test(model.huggingface)
-  const leans = plan && (plan.mode === 'experts' || plan.mode === 'layers' || plan.ramGB > 0)
-  if (leans && gguf) {
-    const table = variant.tableGB && plan.ramGB > 0 ? ' -ot per_layer_token_embd=CPU' : ''
-    return {
-      lines: [`llama-server -hf ${model.huggingface}:${variant.quant}${table}`],
-      note: "llama.cpp works out what stays on the card and what goes to RAM by itself. Plain Ollama is often about half as fast here",
-    }
-  }
-  if (model.ollama) return { lines: [`ollama pull ${model.ollama}`] }
-  return null
-}
-
+/** All the numbers, for people who want them */
 function Workings({ fit, d }: { fit: Fit; d: Derived }) {
-  const p = fit.plan
-  if (!p || fit.tps === null) return null
+  const { model, variant, plan: p, tps } = fit
   const ramName = RAM_NAME[d.ramType]
-  const per = p.readCardGB + p.readRamGB
-  const where =
-    p.mode === 'unified'
-      ? `${gbs(p.cardGB)} of shared memory`
-      : p.mode === 'cpu'
-        ? `${gbs(p.ramGB)} in ${ramName}, there's no graphics card`
-        : p.mode === 'server'
-          ? `${gbs(p.cardGB)} spread over the server's GPUs`
-          : p.ramGB > 0.05
-            ? `${gbs(p.cardGB)} on the card, ${gbs(p.ramGB)} in ${ramName}`
-            : `${gbs(p.cardGB)} on the card`
-  const reads =
-    p.mode === 'cpu'
-      ? `all of it from ${ramName} at ${p.ramGBs} GB/s`
-      : p.readRamGB > 0.005
-        ? `${gbs(p.readCardGB)} from the card at ${p.cardGBs} GB/s, ${gbs(p.readRamGB)} from ${ramName} at ${p.ramGBs} GB/s`
-        : `all of it from ${p.mode === 'unified' ? 'shared memory' : 'the card'} at ${p.cardGBs} GB/s`
-  const engine = fit.pack
-    ? `Basalt with the ${fit.pack.name} pack. It keeps the experts a chat uses most on the card, and drafting is on, so it writes more than one token per pass`
-    : p.mode === 'experts'
-      ? "llama.cpp or LM Studio. They keep attention on the card and only move experts to RAM, and each token only touches a few experts"
-      : 'llama.cpp, LM Studio or Ollama'
+  const rows: [string, React.ReactNode][] = []
+
+  if (tps !== null) {
+    rows.push(['Exact speed', `${formatTps(tps)} tokens a second. A token is a piece of a word, and about 4 of them make 3 words`])
+    rows.push([
+      'Measured',
+      fit.measured ? (
+        <>
+          {formatTps(fit.measured.tokensPerSec)} tokens a second on a real {fit.measured.gpus > 1 ? `${fit.measured.gpus}x ` : ''}
+          {fit.measured.hardwareName}.{' '}
+          <a href={fit.measured.source} target="_blank" rel="noreferrer">
+            See the run
+          </a>
+        </>
+      ) : (
+        "Nobody has posted a run of this exact setup yet, so this one's my estimate"
+      ),
+    ])
+  }
+  if (p && fit.longTps !== null) {
+    rows.push(['Long chats', `About ${formatTps(fit.longTps)} tokens a second once a chat gets very long (32K tokens)`])
+  }
+  if (p && tps !== null) {
+    const where =
+      p.mode === 'unified'
+        ? `${gbs(p.cardGB)} of the memory your computer shares`
+        : p.mode === 'cpu'
+          ? `${gbs(p.ramGB)} of ${ramName}, there's no graphics card`
+          : p.mode === 'server'
+            ? `${gbs(p.cardGB)} spread over the server's graphics cards`
+            : p.ramGB > 0.05
+              ? `${gbs(p.cardGB)} of graphics card memory and ${gbs(p.ramGB)} of ${ramName}`
+              : `${gbs(p.cardGB)} of graphics card memory`
+    const reads =
+      p.mode === 'cpu'
+        ? `all of it from ${ramName} at ${p.ramGBs} GB/s`
+        : p.readRamGB > 0.005
+          ? `${gbs(p.readCardGB)} from the card at ${p.cardGBs} GB/s, ${gbs(p.readRamGB)} from ${ramName} at ${p.ramGBs} GB/s`
+          : `all of it from ${p.mode === 'unified' ? 'shared memory' : 'the card'} at ${p.cardGBs} GB/s`
+    rows.push(['Memory it uses', where])
+    rows.push(['Each token', `Reads ${gbs(p.readCardGB + p.readRamGB)}: ${reads}`])
+    rows.push([
+      'App',
+      fit.pack
+        ? `Basalt with the ${fit.pack.name} file. It keeps the parts a chat uses most on the card, and it writes more than one token at a time`
+        : p.mode === 'experts'
+          ? 'llama.cpp or LM Studio. This model is made of many small parts called experts. The app keeps the busy parts on the card and moves the rest to regular memory'
+          : 'llama.cpp, LM Studio or Ollama',
+    ])
+  } else {
+    rows.push(['Memory it needs', `About ${Math.ceil(fit.needGB)}GB for the ${fit.verdict === 'no' ? 'smallest version' : 'version I picked'}`])
+  }
+  rows.push(['Version', `${variant.quant}, ${size(variant.sizeGB)}. A version is the same model squeezed to a different size`])
+  if (model.params) rows.push(['Model size', `${model.params}. The B means billions of numbers inside it. More is usually smarter and slower`])
+  rows.push(['Made by', `${model.mine ? `Me (${model.maker} on Hugging Face)` : model.maker}${model.licence ? `, licence ${model.licence}` : ''}`])
+
   return (
     <details className="workings">
       <summary>How I worked this out</summary>
       <dl>
-        <div>
-          <dt>Memory</dt>
-          <dd>{where}</dd>
-        </div>
-        <div>
-          <dt>Each token</dt>
-          <dd>
-            Reads {gbs(per)}: {reads}
-          </dd>
-        </div>
-        <div>
-          <dt>Engine</dt>
-          <dd>{engine}</dd>
-        </div>
-        {fit.longTps !== null && (
-          <div>
-            <dt>Long chats</dt>
-            <dd>About {formatTps(fit.longTps)} tokens a second once a chat reaches 32K tokens</dd>
+        {rows.map(([k, v]) => (
+          <div key={k}>
+            <dt>{k}</dt>
+            <dd>{v}</dd>
           </div>
-        )}
-        <div>
-          <dt>Measured</dt>
-          <dd>
-            {fit.measured ? (
-              <>
-                {formatTps(fit.measured.tokensPerSec)} tokens a second on a real {fit.measured.gpus > 1 ? `${fit.measured.gpus}x ` : ''}
-                {fit.measured.hardwareName}.{' '}
-                <a href={fit.measured.source} target="_blank" rel="noreferrer">
-                  See the run
-                </a>
-              </>
-            ) : (
-              "Nobody has posted a run of this exact setup yet, so this one's my estimate"
-            )}
-          </dd>
-        </div>
+        ))}
       </dl>
     </details>
   )
-}
-
-function size(gb: number) {
-  return gb >= 100 ? `${Math.round(gb)}GB` : gb >= 10 ? `${gb.toFixed(0)}GB` : `${gb.toFixed(1)}GB`
 }
 
 // What the model "types" in the speed test, by main use
@@ -150,10 +132,12 @@ function toTokens(text: string): string[] {
   return out
 }
 
+/** A little window where sample text appears at the model's real speed */
 function TypingTest({ tps, use, measured }: { tps: number; use: ModelUse; measured: boolean }) {
   const tokens = useMemo(() => toTokens(SAMPLES[use] ?? SAMPLES.chat!), [use])
   const [shown, setShown] = useState(motion.still ? tokens.length : 0)
   const [run, setRun] = useState(0)
+  const box = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     if (motion.still) {
@@ -172,25 +156,64 @@ function TypingTest({ tps, use, measured }: { tps: number; use: ModelUse; measur
     return () => cancelAnimationFrame(raf)
   }, [tps, tokens, run])
 
+  // keep the newest line in view, like a chat does
+  useEffect(() => {
+    if (box.current && !motion.still) box.current.scrollTop = box.current.scrollHeight
+  }, [shown])
+
   const done = shown >= tokens.length
   return (
     <div className="typing">
       <p className="typing-label">
-        <strong>{formatTps(tps)} tokens a second</strong> {measured ? 'measured' : ''} on this rig · {speedWord(tps)}
+        <strong>{paceWords(tps)}</strong>
+        <span>It types {wordsPerSec(tps)}</span>
       </p>
-      <div className={`typing-box${use === 'code' ? ' code' : ''}`} aria-hidden="true">
-        <span className="ghost">{tokens.join('')}</span>
-        <span className="live">
-          {tokens.slice(0, shown).join('')}
-          {!done && <span className="caret" />}
-        </span>
+      <div ref={box} className={`typing-window${use === 'code' ? ' code' : ''}${motion.still ? ' still' : ''}`} aria-hidden="true">
+        {tokens.slice(0, shown).join('')}
+        {!done && <span className="caret" />}
       </div>
-      {!motion.still && (
-        <button type="button" className="replay" onClick={() => setRun((r) => r + 1)}>
-          {done ? 'Watch it again' : 'Restart'}
-        </button>
-      )}
+      <div className="typing-foot">
+        <span>{measured ? 'Real speed, measured on this setup' : 'The speed is my estimate'}. The text is made up</span>
+        {!motion.still && (
+          <button type="button" className="replay" onClick={() => setRun((r) => r + 1)}>
+            {done ? 'Watch again' : 'Start over'}
+          </button>
+        )}
+      </div>
     </div>
+  )
+}
+
+/** One plain sentence on why it got its verdict */
+function why(fit: Fit, d: Derived): string {
+  const { verdict, plan } = fit
+  if (verdict === 'great') {
+    if (isBig(d)) return fit.copies >= 50 ? `It fits. This setup could run ${fit.copies.toLocaleString('en-US')} copies at the same time` : 'It fits on this setup'
+    if (d.unified) return plan?.tight ? 'It fits, but it fills most of your memory. Close your other apps first' : "It fits in your computer's memory"
+    if (d.fastGB === 0) return "It's small enough to run without a graphics card"
+    return 'All of it fits on your graphics card'
+  }
+  if (verdict === 'ram') return "It's too big for your graphics card alone, so it uses some of your regular memory (RAM) too. It still types at a good speed"
+  if (verdict === 'slow') {
+    if (d.unified) return 'It fills nearly all of your memory. It works, but everything else on your computer gets slow'
+    if (d.fastGB === 0) return "You don't have a graphics card, so your main chip does all the work. It runs, just be patient"
+    return "It's too big for your graphics card alone, so part of it sits in your regular memory (RAM). It works, just slower"
+  }
+  // too big: say exactly what is missing and what would fix it
+  const fix = fixFor(fit.model, d)
+  const short = `${thisComputer(d)} is about ${fit.shortGB}GB of memory short`
+  if (!fix) return `${short}. Pick a smaller model for now`
+  const speed = fix.fit.tps !== null ? `, at ${wordsPerSec(fix.fit.tps)}` : ''
+  return d.unified
+    ? `${short}. It would run on ${d.parts[0]?.vendor === 'apple' ? 'a Mac' : 'one'} like this with ${fix.gb}GB${speed}`
+    : `${short}. With ${fix.gb}GB of regular memory (RAM) instead of ${d.slowGB}GB it would run${speed}`
+}
+
+function Chevron() {
+  return (
+    <svg className="chev" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true">
+      <path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
   )
 }
 
@@ -198,123 +221,71 @@ function Row({
   fit,
   fresh,
   d,
+  lead,
+  job,
   open,
   onToggle,
 }: {
   fit: Fit
   fresh: boolean
   d: Derived
+  /** the job this one was picked for, shown above the name */
+  lead?: string
+  /** what it's for, shown next to the speed */
+  job?: string
   open: boolean
   onToggle: () => void
 }) {
-  const [copied, setCopied] = useState(false)
-  const { model, verdict, variant } = fit
-  const cmd = commandFor(fit)
-  const command = cmd?.lines.join('\n') ?? null
-
-  const copy = async () => {
-    if (!command) return
-    try {
-      await navigator.clipboard.writeText(command)
-      setCopied(true)
-      setTimeout(() => setCopied(false), 1600)
-    } catch {
-      /* clipboard blocked, the command is still on screen to select */
-    }
-  }
+  const { model, verdict, tps } = fit
+  const ways = useMemo(() => (open && verdict !== 'no' ? waysToRun(fit, d) : []), [open, fit, d, verdict])
+  const notes = model.mineNotes
+  const speed = verdict === 'no' ? `Needs ${fit.shortGB}GB more memory` : tps !== null ? wordsPerSec(tps) : null
+  const bits = [job, speed].filter(Boolean)
+  const bodyId = `about-${model.id}`
 
   return (
     <li id={`model-${model.id}`} className={`model ${verdict}${fresh ? ' fresh' : ''}${open ? ' open' : ''}`}>
-      <button type="button" className="model-head" onClick={onToggle} aria-expanded={open}>
+      <button type="button" className="model-head" onClick={onToggle} aria-expanded={open} aria-controls={open ? bodyId : undefined}>
         <span className="model-main">
+          {lead && <span className="model-lead">{lead}</span>}
           <span className="model-name">
             {model.name}
-            {fresh && <em>Unlocked</em>}
-            {!fresh && isNew(model) && <em className="new">New</em>}
+            {fresh ? <em>Unlocked</em> : isNew(model) && <em className="new">New</em>}
           </span>
-          <span className="model-meta">
-            {model.maker}
-            {model.params ? ` · ${model.params}` : ''} · {size(variant.sizeGB)}
-            {fit.pack ? ' · with Basalt' : ''}
-          </span>
+          {model.mine && <span className="model-ask">{model.blurb}</span>}
+          {bits.length > 0 && <span className="model-meta">{bits.join(' · ')}</span>}
         </span>
-        <span className={`verdict ${verdict}`}>
-          {verdict === 'no' ? (
-            `Needs ${fit.shortGB}GB more`
-          ) : fit.tps !== null ? (
-            <>
-              {formatTps(fit.tps)} <small>tok/s</small>
-              <span className="sr-only">, {VERDICT_LABEL[verdict]}</span>
-            </>
-          ) : (
-            VERDICT_LABEL[verdict]
-          )}
-        </span>
+        <span className={`verdict ${verdict}`}>{VERDICT_WORDS[verdict]}</span>
+        <Chevron />
       </button>
       {open && (
-        <div className="model-body">
-          <p>{model.blurb}</p>
-          {verdict !== 'no' && fit.tps !== null && <TypingTest tps={fit.tps} use={model.use[0]} measured={!!fit.measured} />}
-          {verdict === 'ram' && (
-            <p className="note">
-              {fit.plan?.mode === 'layers'
-                ? 'Too big for the card alone, so a few of its layers run from your RAM. It still types faster than you read'
-                : 'Too big for the card alone, so the parts it reads for every token stay on the card and the rest sit in your RAM. It still types fast'}
-            </p>
+        <div className="model-body" id={bodyId}>
+          {!notes && <p>{model.blurb}</p>}
+          {notes && (
+            <dl className="mine-notes">
+              <div>
+                <dt>Good at</dt>
+                <dd>{notes.goodAt}</dd>
+              </div>
+              <div>
+                <dt>Watch out</dt>
+                <dd>{notes.watchOut}</dd>
+              </div>
+            </dl>
           )}
-          {verdict === 'great' && fit.plan?.mode === 'unified' && fit.plan.tight && (
-            <p className="note">It fills most of your memory, so close other apps before you load it</p>
+          <p className={`why ${verdict}`}>{why(fit, d)}</p>
+          {verdict !== 'no' && tps !== null && <TypingTest tps={tps} use={model.use[0]} measured={!!fit.measured} />}
+          <GetIt ways={ways} />
+          {notes && (
+            <details className="more">
+              <summary>How I tested it</summary>
+              <p className="note">{notes.test}</p>
+              <a className="step-link" href={`https://huggingface.co/${model.huggingface}`} target="_blank" rel="noreferrer">
+                See all the scores
+              </a>
+            </details>
           )}
-          {verdict === 'slow' && (
-            <p className="note">
-              {fit.plan?.mode === 'unified'
-                ? 'It fills nearly all your memory, so it works but everything else gets squeezed'
-                : d.fastGB === 0
-                  ? 'No graphics card here, so it runs on your processor. It works, just be patient'
-                  : 'Too big for your graphics memory alone, so part of it runs on regular RAM. It works, just slower'}
-            </p>
-          )}
-          {verdict === 'no' && <p className="note">The smallest version needs about {Math.ceil(fit.needGB)}GB</p>}
-          {verdict !== 'no' && fit.copies >= 50 && (
-            <p className="note">This setup could run {fit.copies.toLocaleString()} copies at the same time</p>
-          )}
-          {verdict !== 'no' && <Workings fit={fit} d={d} />}
-          {verdict !== 'no' && (
-            <div className="get">
-              {cmd ? (
-                <>
-                  <code>
-                    {cmd.lines.map((l) => (
-                      <span key={l}>{l}</span>
-                    ))}
-                  </code>
-                  <button type="button" className="copy" onClick={copy}>
-                    {copied ? 'Copied' : 'Copy'}
-                  </button>
-                </>
-              ) : model.huggingface ? (
-                <a href={`https://huggingface.co/${model.huggingface}`} target="_blank" rel="noreferrer">
-                  Get it on Hugging Face
-                </a>
-              ) : null}
-            </div>
-          )}
-          {verdict !== 'no' && cmd?.note && (
-            <p className="fine">
-              {cmd.note}
-              {cmd.link && (
-                <>
-                  {'. '}
-                  <a href={cmd.link.href} target="_blank" rel="noreferrer">
-                    {cmd.link.text}
-                  </a>
-                </>
-              )}
-            </p>
-          )}
-          <p className="fine">
-            Version I'd pick: {variant.quant}, {size(variant.sizeGB)} download
-          </p>
+          <Workings fit={fit} d={d} />
         </div>
       )}
     </li>
@@ -323,12 +294,12 @@ function Row({
 
 const FRONTIER_COPY = {
   rack: {
-    lead: "You can't download these. They live on racks like this one",
+    lead: "You can't download these. They run on giant machines like this one, and you use them online",
     pill: 'Runs on this',
   },
   datacenter: {
-    lead: "You can't download these. Halls like this are where they get trained",
-    pill: 'Built here',
+    lead: "You can't download these. Giant halls like this one are where they get made",
+    pill: 'Made here',
   },
 } as const
 
@@ -340,16 +311,17 @@ function FrontierRow({ f, pill, locked }: { f: FrontierEntry; pill: string; lock
       <button type="button" className="model-head" onClick={() => setOpen((o) => !o)} aria-expanded={open}>
         <span className="model-main">
           <span className="model-name">{f.name}</span>
-          <span className="model-meta">{f.maker} · closed model</span>
+          <span className="model-meta">You can only use it online</span>
         </span>
         <span className={`verdict ${locked ? 'no' : 'frontier'}`}>{pill}</span>
+        <Chevron />
       </button>
       {open && (
         <div className="model-body">
           <p>{f.blurb}</p>
           {f.home && <p className="note">{f.home}</p>}
-          <p className="note">Nobody outside {f.maker} knows its real size, so I can't tell you the exact memory it needs</p>
-          {rival && <p className="fine">Closest one you can download: {rival.name}</p>}
+          <p className="note">Nobody outside {f.maker} knows its real size, so I can't tell you how much memory it needs</p>
+          {rival && <p className="note">Closest one you can download: {rival.name}</p>}
         </div>
       )}
     </li>
@@ -357,15 +329,18 @@ function FrontierRow({ f, pill, locked }: { f: FrontierEntry; pill: string; lock
 }
 
 export function ModelList({ fits, d, rev }: { fits: Fit[]; d: Derived; rev: number }) {
+  // two views: a short one with my models and my picks, and the whole list with search and filters
+  const [all, setAll] = useState(false)
   const [tab, setTab] = useState<ModelUse | 'all'>('all')
   const [showLocked, setShowLocked] = useState(false)
   const [q, setQ] = useState('')
   const [openId, setOpenId] = useState<string | null>(null)
-  const scrollTo = useRef<string | null>(null)
-  const toggle = (id: string) => setOpenId((o) => (o === id ? null : id))
+  const panel = useRef<HTMLElement>(null)
+  const back = useRef<HTMLButtonElement>(null)
+  const showAll = useRef<HTMLButtonElement>(null)
   const picks = useMemo(() => bestPicks(fits), [fits])
+  const mine = useMemo(() => fits.filter((f) => f.model.mine), [fits])
   const needle = q.trim().toLowerCase()
-  const hit = (text: string) => needle.split(/\s+/).every((w) => text.toLowerCase().includes(w))
   const [fresh, setFresh] = useState<Set<string>>(new Set())
   const prev = useRef<Set<string> | null>(null)
 
@@ -385,172 +360,202 @@ export function ModelList({ fits, d, rev }: { fits: Fit[]; d: Derived; rev: numb
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [rev])
 
-  const shown = useMemo(
-    () =>
-      fits.filter(
-        (f) =>
-          (tab === 'all' || f.model.use.includes(tab)) &&
-          (!needle || hit(`${f.model.name} ${f.model.maker} ${f.model.params} ${f.model.use.join(' ')}`)),
-      ),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [fits, tab, needle],
+  const hit = (text: string) => needle.split(/\s+/).every((w) => text.toLowerCase().includes(w))
+  const found = fits.filter(
+    (f) =>
+      (tab === 'all' || f.model.use.includes(tab)) &&
+      (!needle || hit(`${f.model.name} ${f.model.maker} ${f.model.huggingface ?? ''} ${f.model.params} ${jobWords(f.model)} ${f.model.use.join(' ')} ${f.model.mine ? 'luke' : ''}`)),
   )
-  const runnable = shown.filter((f) => f.verdict !== 'no')
-  const locked = shown.filter((f) => f.verdict === 'no')
-  const frontier = FRONTIER.filter(
-    (f) => (tab === 'all' || f.use.includes(tab)) && (!needle || hit(`${f.name} ${f.maker}`)),
-  )
-  const frontierShown = frontier.length
-  const lockedOpen = showLocked || needle.length > 0
-  const lockedCount = locked.length + (d.level === 'rack' || d.level === 'datacenter' ? 0 : frontierShown)
+  const mineFound = found.filter((f) => f.model.mine)
+  const runnable = found.filter((f) => !f.model.mine && f.verdict !== 'no')
+  const locked = found.filter((f) => !f.model.mine && f.verdict === 'no')
+  const frontier = FRONTIER.filter((f) => (tab === 'all' || f.use.includes(tab)) && (!needle || hit(`${f.name} ${f.maker}`)))
   const frontierCopy = d.level === 'rack' || d.level === 'datacenter' ? FRONTIER_COPY[d.level] : null
-  const great = fits.filter((f) => f.verdict === 'great').length
-  const withRam = fits.filter((f) => f.verdict === 'ram').length
-  const slow = fits.filter((f) => f.verdict === 'slow').length
+  const lockedCount = locked.length + (frontierCopy ? 0 : frontier.length)
+  const lockedOpen = showLocked || needle.length > 0
 
-  // a pick was tapped: show the full list, open that model and bring it into view
-  const openPick = (id: string) => {
-    setTab('all')
-    setQ('')
-    setOpenId(id)
-    scrollTo.current = id
-  }
-  useEffect(() => {
-    if (!scrollTo.current || scrollTo.current !== openId) return
-    const el = document.getElementById(`model-${scrollTo.current}`)
-    scrollTo.current = null
-    if (!el) return
-    const behavior: ScrollBehavior = motion.still ? 'auto' : 'smooth'
-    // on phones the 3D view is pinned to the top of the page, so land just below it
+  const count = { great: 0, ram: 0, slow: 0, no: 0 }
+  for (const f of fits) count[f.verdict]++
+  const canRun = fits.length - count.no
+
+  /** top edge of the part of the list you can see: the panel itself, or below the pinned 3D view on phones */
+  const visibleTop = () => {
     const stage = document.querySelector<HTMLElement>('.stage')
-    if (stage && getComputedStyle(stage).position === 'sticky') {
-      const top = el.getBoundingClientRect().top + window.scrollY - stage.getBoundingClientRect().height - 12
-      window.scrollTo({ top, behavior })
-    } else {
-      el.scrollIntoView({ behavior, block: 'nearest' })
+    if (stage && getComputedStyle(stage).position === 'sticky') return { phone: true, y: stage.getBoundingClientRect().height }
+    return { phone: false, y: panel.current?.getBoundingClientRect().top ?? 0 }
+  }
+  const scrollBy = (top: number, smooth: boolean) => {
+    const opts: ScrollToOptions = { top, behavior: smooth && !motion.still ? 'smooth' : 'auto' }
+    if (visibleTop().phone) window.scrollBy(opts)
+    else panel.current?.scrollBy(opts)
+  }
+
+  const toggle = (id: string) => setOpenId((o) => (o === id ? null : id))
+  // opening one closes the last one, which can push the new one off the top. Bring it back
+  useEffect(() => {
+    const el = openId ? document.getElementById(`model-${openId}`) : null
+    if (!el) return
+    const off = el.getBoundingClientRect().top - visibleTop().y
+    if (off < 0) scrollBy(off - 10, true)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [openId])
+
+  const swap = (next: boolean) => {
+    setAll(next)
+    setOpenId(null)
+    if (!next) {
+      setQ('')
+      setTab('all')
+      setShowLocked(false)
     }
-  }, [openId, tab, needle])
+  }
+  // after swapping views, start at the top of the list with the keyboard in the right place
+  const first = useRef(true)
+  useEffect(() => {
+    if (first.current) {
+      first.current = false
+      return
+    }
+    ;(all ? back : showAll).current?.focus({ preventScroll: true })
+    if (panel.current) {
+      const { phone, y } = visibleTop()
+      if (phone) scrollBy(panel.current.getBoundingClientRect().top - y, false)
+      else panel.current.scrollTop = 0
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [all])
+
+  const row = (f: Fit, lead?: string) => (
+    <Row
+      key={f.model.id}
+      fit={f}
+      d={d}
+      lead={lead}
+      job={f.model.mine || lead ? undefined : wordsForUse(tab === 'all' ? f.model.use[0] : tab, f.model)}
+      fresh={fresh.has(f.model.id)}
+      open={openId === f.model.id}
+      onToggle={() => toggle(f.model.id)}
+    />
+  )
+
+  const mineGroup = (rows: Fit[]) => (
+    <div className="mine">
+      <h3>Models I made</h3>
+      <p>I trained these two myself, and they're free</p>
+      <ul className="model-list">{rows.map((f) => row(f))}</ul>
+    </div>
+  )
+
+  const frontierGroup = frontierCopy && frontier.length > 0 && (
+    <div className="frontier-group">
+      <h3>Famous ones you can't download</h3>
+      <p>{frontierCopy.lead}</p>
+      <ul className="model-list">
+        {frontier.map((f) => (
+          <FrontierRow key={f.id} f={f} pill={frontierCopy.pill} locked={false} />
+        ))}
+      </ul>
+    </div>
+  )
 
   return (
-    <section className="models" aria-label="What you can run">
+    <section className="models" aria-label="What you can run" ref={panel}>
       <header className="models-head">
         <h2>What you can run</h2>
-        <p className="models-count">
-          <strong>{great}</strong> run great
-          {withRam > 0 && (
-            <>
-              , <strong>{withRam}</strong> with RAM
-            </>
-          )}
-          {slow > 0 && (
-            <>
-              , <strong>{slow}</strong> run slow
-            </>
-          )}
-          <span> of {fits.length}</span>
+        <p className="models-sum">
+          {thisComputer(d)} can run <strong>{canRun}</strong> of {fits.length} AI models
         </p>
+        <ul className="tally" aria-label="How they run">
+          {(['great', 'ram', 'slow', 'no'] as const)
+            .filter((v) => count[v] > 0)
+            .map((v) => (
+              <li key={v} className={v}>
+                {count[v]} {VERDICT_WORDS[v].replace(/^Runs /, '').toLowerCase()}
+              </li>
+            ))}
+        </ul>
         <div aria-live="polite">{fresh.size > 0 && <div className="unlock-toast">+{fresh.size} unlocked</div>}</div>
       </header>
 
-      {picks.length > 0 && (
-        <div className="picks">
-          <h3>My picks for this rig</h3>
-          <ul>
-            {picks.map((p) => (
-              <li key={p.label}>
-                <button type="button" onClick={() => openPick(p.fit.model.id)} aria-label={`${p.label}: ${p.fit.model.name}. Open it`}>
-                  <span className="pick-use">{p.label}</span>
-                  <span className="pick-name">{p.fit.model.name}</span>
-                  <span className={`pick-speed ${p.fit.verdict}`}>
-                    {p.fit.tps !== null ? (
-                      <>
-                        {formatTps(p.fit.tps)} <small>tok/s</small>
-                      </>
-                    ) : (
-                      VERDICT_LABEL[p.fit.verdict]
-                    )}
-                  </span>
-                </button>
-              </li>
-            ))}
-          </ul>
-          <p className="picks-hint">Tap any model to watch how fast it types on this rig</p>
-        </div>
-      )}
-
-      <div className="model-search">
-        <input
-          type="search"
-          value={q}
-          onChange={(e) => setQ(e.target.value)}
-          placeholder="Search models"
-          aria-label="Search models"
-          autoComplete="off"
-          spellCheck={false}
-        />
-      </div>
-
-      <div className="tabs" role="group" aria-label="Filter by type">
-        {TABS.map((t) => (
-          <button
-            key={t.id}
-            type="button"
-            aria-pressed={tab === t.id}
-            className={tab === t.id ? 'tab on' : 'tab'}
-            onClick={() => setTab(t.id)}
-          >
-            {t.label}
-          </button>
-        ))}
-      </div>
-
-      {frontierCopy && frontier.length > 0 && (
-        <div className="frontier-group">
-          <h3>Frontier models</h3>
-          <p>{frontierCopy.lead}</p>
-          <ul className="model-list">
-            {frontier.map((f) => (
-              <FrontierRow key={f.id} f={f} pill={frontierCopy.pill} locked={false} />
-            ))}
-          </ul>
-        </div>
-      )}
-
-      <ul className="model-list">
-        {runnable.map((f) => (
-          <Row
-            key={f.model.id}
-            fit={f}
-            d={d}
-            fresh={fresh.has(f.model.id)}
-            open={openId === f.model.id}
-            onToggle={() => toggle(f.model.id)}
-          />
-        ))}
-        {runnable.length === 0 && (
-          <li className="empty">
-            {needle
-              ? lockedCount > 0
-                ? 'Found it, but this rig can\'t run it yet'
-                : 'I don\'t have a model by that name yet'
-              : 'Nothing in this group fits yet. Try an upgrade and watch this list fill up'}
-          </li>
-        )}
-      </ul>
-
-      {lockedCount > 0 && (
+      {!all && (
         <>
-          <button type="button" className="locked-toggle" onClick={() => setShowLocked((s) => !s)} aria-expanded={lockedOpen}>
-            {lockedOpen ? 'Hide' : 'Show'} {lockedCount} you can't run yet
+          <p className="tap-hint">Tap a model to see how fast it is and how to get it</p>
+          {mineGroup(mine)}
+          {picks.length > 0 && (
+            <div className="best">
+              <h3>My pick for each job</h3>
+              <ul className="model-list">{picks.map((p) => row(p.fit, pickWords(p)))}</ul>
+            </div>
+          )}
+          {frontierGroup}
+          <button type="button" ref={showAll} className="show-all" onClick={() => swap(true)}>
+            Show all {fits.length} models
           </button>
-          {lockedOpen && (
-            <ul className="model-list locked">
-              {locked.map((f) => (
-                <Row key={f.model.id} fit={f} d={d} fresh={false} open={openId === f.model.id} onToggle={() => toggle(f.model.id)} />
-              ))}
-              {!frontierCopy &&
-                frontier.map((f) => <FrontierRow key={f.id} f={f} pill="Needs a rack" locked />)}
-            </ul>
+        </>
+      )}
+
+      {all && (
+        <>
+          <button type="button" ref={back} className="back" onClick={() => swap(false)}>
+            Back to the short list
+          </button>
+          <div className="model-search">
+            <input
+              type="search"
+              value={q}
+              onChange={(e) => setQ(e.target.value)}
+              placeholder="Type a model's name"
+              aria-label="Search models by name"
+              autoComplete="off"
+              spellCheck={false}
+            />
+          </div>
+          <div className="tabs" role="group" aria-label="What do you want it for">
+            {TABS.map((t) => (
+              <button
+                key={t.id}
+                type="button"
+                aria-pressed={tab === t.id}
+                className={tab === t.id ? 'tab on' : 'tab'}
+                onClick={() => setTab(t.id)}
+              >
+                {t.label}
+              </button>
+            ))}
+          </div>
+
+          {mineFound.length > 0 && mineGroup(mineFound)}
+          {frontierGroup}
+
+          <ul className="model-list">
+            {runnable.map((f) => row(f))}
+            {runnable.length === 0 && mineFound.length === 0 && !(frontierGroup && needle) && (
+              <li className="empty">
+                {needle
+                  ? locked.length > 0
+                    ? "I found it, but this computer can't run it. Tap it to see why"
+                    : frontier.length > 0
+                      ? "You can't download that one. It only works online"
+                      : "I don't have a model with that name. Check the spelling or try a shorter word"
+                  : 'Nothing here fits yet. Add a part under the 3D view and watch this list grow'}
+              </li>
+            )}
+          </ul>
+
+          {lockedCount > 0 && (
+            <>
+              {!needle && (
+                <button type="button" className="locked-toggle" onClick={() => setShowLocked((s) => !s)} aria-expanded={lockedOpen}>
+                  {lockedOpen ? 'Hide' : 'Show'} the {lockedCount} it can't run
+                </button>
+              )}
+              {lockedOpen && (
+                <ul className="model-list locked">
+                  {locked.map((f) => row(f))}
+                  {!frontierCopy && frontier.map((f) => <FrontierRow key={f.id} f={f} pill="Online only" locked />)}
+                </ul>
+              )}
+            </>
           )}
         </>
       )}
