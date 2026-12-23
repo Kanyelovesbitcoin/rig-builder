@@ -1,0 +1,98 @@
+{
+  "ai-model": {
+    "title": "AI model",
+    "say": "A file made by a computer that studied piles of text or pictures. You ask it something, and it uses what it learned to write, draw or talk back."
+  },
+  "local-ai": {
+    "title": "Local AI",
+    "say": "AI that runs on your own computer instead of a big company's computers far away. Once it's downloaded, it can work with no internet."
+  },
+  "graphics-card": {
+    "title": "Graphics card (GPU)",
+    "say": "The part of a computer that draws games and pictures on the screen. It does thousands of small sums at the same time, and that's exactly the kind of work AI needs."
+  },
+  "vram": {
+    "title": "Graphics card memory (VRAM)",
+    "say": "Memory built into the graphics card, like a small desk right next to your fastest worker. If the whole model fits on that desk, it runs fast."
+  },
+  "ram": {
+    "title": "Regular memory (RAM)",
+    "say": "RAM is like the space on your desk. Whatever your computer is using right now has to fit on it, and a bigger desk holds a bigger model."
+  },
+  "ram-type": {
+    "title": "DDR4 and DDR5",
+    "say": "Two kinds of regular memory. DDR5 is newer and faster, and most PCs only take one kind."
+  },
+  "shared-memory": {
+    "title": "Shared memory",
+    "say": "Macs and some small PCs have one big desk that every part of the computer shares. AI can use most of it, but not all of it."
+  },
+  "token": {
+    "title": "Token",
+    "say": "A small piece of text, like a short word or part of a long one. AI writes one after another, and 100 tokens is about 75 words."
+  },
+  "parameters": {
+    "title": "The B in a model's name",
+    "say": "B means billion, so a 9B model has about 9 billion numbers inside that hold what it learned. More numbers usually means smarter, but it needs more memory too."
+  },
+  "version": {
+    "title": "Version (quant)",
+    "say": "The same model saved at a different size, like saving a photo at lower quality so it takes up less space. In names like Q4 and Q8, the smaller number is the smaller file."
+  },
+  "download-size": {
+    "title": "Download size",
+    "say": "How much space the model takes on your computer, counted in gigabytes (GB). 1GB is roughly 250 phone photos."
+  },
+  "open-model": {
+    "title": "Open model",
+    "say": "A model you're allowed to download and run on your own computer. Some have rules about using them to make money, so check the model's page."
+  },
+  "closed-model": {
+    "title": "Closed model",
+    "say": "A model you can't download, because the company that made it keeps the file. You can only use it over the internet."
+  },
+  "experts": {
+    "title": "Experts",
+    "say": "Some big models are split into lots of small parts called experts, like a school with many teachers. Only a few of them work on each word, so the rest can wait in regular memory."
+  },
+  "basalt": {
+    "title": "Basalt",
+    "say": "A free program that runs AI models on newer NVIDIA cards, like the RTX 50 family. It keeps the parts a chat uses most on the card and the rest in regular memory, so big models run faster."
+  },
+  "lm-studio": {
+    "title": "LM Studio",
+    "say": "A free app that runs AI on your own computer. You pick a model, download it and chat with it in a window."
+  },
+  "ollama": {
+    "title": "Ollama",
+    "say": "A free program that downloads AI models and runs them on your own computer. One short typed command gets a model going."
+  },
+  "llama-cpp": {
+    "title": "llama.cpp",
+    "say": "A free program that runs AI models, and lots of other AI apps are built on top of it. It can split one model between your graphics card and your regular memory."
+  },
+  "hugging-face": {
+    "title": "Hugging Face",
+    "say": "A website where people share AI models, a bit like a giant library. Most of them are free to download."
+  },
+  "prompt": {
+    "title": "Prompt",
+    "say": "The message you type to an AI to tell it what you want."
+  },
+  "watts": {
+    "title": "Watts",
+    "say": "How much electricity something is using right now. An old light bulb uses about 60 watts, and a strong gaming PC can use more than 500."
+  },
+  "server": {
+    "title": "Server",
+    "say": "A strong computer made to work all day and night for lots of people at once. It usually has no screen, and you reach it over a network."
+  },
+  "rack": {
+    "title": "Rack",
+    "say": "A tall metal cabinet that holds a stack of servers, like a bookshelf made for computers."
+  },
+  "data-center": {
+    "title": "Data center",
+    "say": "A building full of servers, with lots of power and cooling. When you use ChatGPT, a data center does the work."
+  }
+}

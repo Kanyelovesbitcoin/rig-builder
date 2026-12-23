@@ -1,5 +1,6 @@
 :root {
-  --fs-xs: 0.75rem;
+  /* nothing on the page is smaller than --fs-xs (13px, and 14px on phones) */
+  --fs-xs: 0.8125rem;
   --fs-sm: 0.9375rem;
   --fs-md: 1.1875rem;
   --fs-lg: 1.5rem;
@@ -11,7 +12,7 @@
   --line-2: #323845;
   --text: #eef0f4;
   --dim: #98a0ae;
-  --faint: #868e9d;
+  --faint: #939baa;
   --accent: #3d8bff;
   --great: #37e08b;
   --ram: #b4e35a;
@@ -59,8 +60,21 @@ button {
 }
 
 :focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 3px solid var(--accent);
   outline-offset: 2px;
+}
+
+/* these sit in a strip that cuts off anything outside it, so the ring goes on the inside */
+.card:focus-visible,
+.tab:focus-visible,
+.seg button:focus-visible,
+.examples .chip:focus-visible {
+  outline-offset: -3px;
+}
+
+/* accent on accent can't be seen */
+.seg button.on:focus-visible {
+  outline-color: var(--on-accent);
 }
 
 h1,
@@ -84,7 +98,8 @@ ol {
 .app {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 400px;
-  grid-template-rows: minmax(0, 1fr) auto;
+  /* the rig always gets at least half the height, and the deck scrolls when it needs more than the rest */
+  grid-template-rows: minmax(50dvh, 1fr) auto;
   grid-template-areas:
     'stage side'
     'deck side';
@@ -144,7 +159,8 @@ ol {
   position: absolute;
   left: 22px;
   top: 18px;
-  max-width: min(420px, 50%);
+  /* stays left of the middle of the stage, where the rig stands */
+  max-width: min(420px, calc(45% - 32px));
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -163,6 +179,9 @@ ol {
   padding: 16px 22px 20px;
   border-top: 1px solid var(--line);
   background: var(--panel);
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line-2) transparent;
 }
 
 .side {
@@ -189,12 +208,11 @@ ol {
 .search-label {
   display: block;
   font-family: var(--display);
-  font-size: var(--fs-xs);
-  font-weight: 600;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--dim);
-  margin-bottom: 7px;
+  font-size: var(--fs-md);
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--text);
+  margin-bottom: 8px;
   text-shadow: 0 1px 8px var(--bg);
 }
 
@@ -301,17 +319,19 @@ ol {
 
 .chips-lead {
   font-size: var(--fs-xs);
-  color: var(--faint);
+  color: var(--dim);
+  text-shadow: 0 0 6px var(--bg), 0 0 12px var(--bg);
   margin-right: 2px;
 }
 
 .chip {
-  padding: 5px 11px;
+  min-height: 32px;
+  padding: 5px 12px;
   border: 1px solid var(--line-2);
   border-radius: 999px;
   font-size: var(--fs-xs);
   color: var(--dim);
-  background: color-mix(in srgb, var(--panel) 80%, transparent);
+  background: color-mix(in srgb, var(--panel) 94%, transparent);
   transition: color 0.15s, border-color 0.15s;
 }
 
@@ -334,7 +354,8 @@ ol {
 
 .stats dl {
   display: flex;
-  gap: 22px;
+  flex-wrap: wrap;
+  gap: 8px 22px;
   margin-top: 12px;
 }
 
@@ -342,15 +363,17 @@ ol {
   font-family: var(--display);
   font-size: var(--fs-xs);
   font-weight: 600;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.05em;
   text-transform: uppercase;
   color: var(--dim);
+  text-shadow: 0 0 6px var(--bg), 0 0 12px var(--bg);
 }
 
 .stats dd {
   font-family: var(--display);
   font-weight: 600;
   font-size: var(--fs-lg);
+  text-shadow: 0 0 8px var(--bg);
   font-variant-numeric: tabular-nums;
   margin-top: 1px;
 }
@@ -387,7 +410,7 @@ ol {
   padding: 4px 6px 4px 10px;
   font-size: var(--fs-xs);
   border-radius: 7px;
-  background: color-mix(in srgb, var(--panel-2) 85%, transparent);
+  background: color-mix(in srgb, var(--panel-2) 94%, transparent);
   border: 1px solid var(--line-2);
 }
 
@@ -402,8 +425,9 @@ ol {
 }
 
 .part button {
-  width: 20px;
-  height: 20px;
+  width: 28px;
+  height: 28px;
+  margin-block: -2px;
   border-radius: 5px;
   color: var(--dim);
   line-height: 1;
@@ -425,7 +449,7 @@ ol {
   padding: 4px 11px;
   font-size: var(--fs-xs);
   color: var(--dim);
-  background: color-mix(in srgb, var(--panel-2) 85%, transparent);
+  background: color-mix(in srgb, var(--panel-2) 94%, transparent);
 }
 
 .seg button.on {
@@ -560,11 +584,10 @@ ol {
 .upgrades h2,
 .models h2 {
   font-family: var(--display);
-  font-size: var(--fs-xs);
-  font-weight: 600;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--dim);
+  font-size: var(--fs-md);
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--text);
 }
 
 .cards {
@@ -572,12 +595,10 @@ ol {
   gap: 10px;
   margin-top: 10px;
   overflow-x: auto;
-  padding-bottom: 4px;
-  scrollbar-width: none;
-}
-
-.cards::-webkit-scrollbar {
-  display: none;
+  padding-bottom: 8px;
+  /* a thin bar shows there is more to the side, and lets a mouse get to it */
+  scrollbar-width: thin;
+  scrollbar-color: var(--line-2) transparent;
 }
 
 .card {
@@ -694,6 +715,7 @@ ol {
 }
 
 .tab {
+  min-height: 34px;
   padding: 6px 11px;
   border-radius: 8px;
   font-size: var(--fs-xs);
@@ -713,8 +735,13 @@ ol {
   gap: 4px;
 }
 
+/* the list is always taller than the panel. Without this the type buttons get squashed to nothing */
+.models > * {
+  flex-shrink: 0;
+}
+
 .models > .model-list:first-of-type {
-  flex: 1;
+  flex: 1 0 auto;
 }
 
 .models {
@@ -850,7 +877,6 @@ ol {
 .pick-speed small {
   font-size: inherit;
   font-weight: 500;
-  opacity: 0.7;
 }
 
 /* ---------- My picks ---------- */
@@ -859,8 +885,8 @@ ol {
   display: flex;
   flex-direction: column;
   gap: 4px;
-  margin-bottom: 14px;
-  padding: 10px 8px 8px;
+  margin: 12px 0 14px;
+  padding: 12px 8px 8px;
   border-radius: 12px;
   background: var(--panel-2);
   border: 1px solid var(--line);
@@ -869,11 +895,9 @@ ol {
 .picks h3 {
   padding: 0 8px 2px;
   font-family: var(--display);
-  font-size: var(--fs-xs);
-  font-weight: 600;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--dim);
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  color: var(--text);
 }
 
 .picks button {
@@ -882,7 +906,7 @@ ol {
   align-items: center;
   gap: 10px;
   width: 100%;
-  min-height: 40px;
+  min-height: 44px;
   padding: 6px 8px;
   border-radius: 8px;
   text-align: left;
@@ -1068,7 +1092,10 @@ ol {
 .copy,
 .get a {
   flex: none;
-  padding: 8px 12px;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 8px 14px;
   border-radius: 8px;
   background: var(--accent);
   color: var(--on-accent);
@@ -1084,6 +1111,7 @@ ol {
 
 .locked-toggle {
   margin: 10px 0 12px;
+  min-height: 44px;
   padding: 9px;
   width: 100%;
   border: 1px dashed var(--line-2);
@@ -1125,8 +1153,8 @@ ol {
 }
 
 .sw {
-  width: 24px;
-  height: 24px;
+  width: 28px;
+  height: 28px;
   border-radius: 7px;
   box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.18);
 }
@@ -1151,7 +1179,7 @@ ol {
 
 .btn {
   flex: 1;
-  height: 40px;
+  height: 44px;
   border-radius: 10px;
   background: var(--accent);
   color: var(--on-accent);
@@ -1207,9 +1235,48 @@ a.btn {
   min-width: 7rem;
 }
 
+/* on a normal laptop screen the numbers wrap before they reach the rig */
+@media (min-width: 900px) and (max-width: 1500px) {
+  .stats dl {
+    max-width: 280px;
+  }
+}
+
+/* ---------- Small laptops and tablets held sideways ---------- */
+
+@media (min-width: 900px) and (max-width: 1180px) {
+  .app {
+    grid-template-columns: minmax(0, 1fr) 350px;
+  }
+
+  .deck {
+    grid-template-columns: minmax(200px, 230px) minmax(0, 1fr);
+  }
+
+  .stats dt {
+    letter-spacing: 0;
+    text-transform: none;
+    color: var(--text);
+  }
+
+  .stats dd {
+    font-size: var(--fs-md);
+  }
+
+  /* the facts are a nice extra, the rig needs the room more */
+  .fact {
+    display: none;
+  }
+}
+
 /* ---------- Phones and narrow windows ---------- */
 
 @media (max-width: 899px) {
+  :root {
+    --fs-xs: 0.875rem;
+    --fs-sm: 1rem;
+  }
+
   html,
   body,
   #root {
@@ -1331,7 +1398,10 @@ a.btn {
   *::before,
   *::after {
     animation-duration: 0.01ms !important;
+    /* a blink that repeats forever at this speed would flicker */
+    animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }
 
@@ -1415,12 +1485,13 @@ a.btn {
   }
 
   .sw {
-    width: 36px;
-    height: 36px;
+    width: 44px;
+    height: 44px;
     border-radius: 10px;
   }
 
   .sw.off {
+    min-width: 44px;
     min-height: 44px;
   }
 
@@ -1429,9 +1500,9 @@ a.btn {
   }
 
   .part button {
-    width: 36px;
-    height: 36px;
-    margin: -4px -4px -4px 0;
+    width: 44px;
+    height: 44px;
+    margin: -5px -6px -5px 0;
     font-size: var(--fs-md);
   }
 
@@ -1453,7 +1524,7 @@ a.btn {
   }
 
   .stats dl {
-    gap: 14px;
+    gap: 0 14px;
     margin-top: 4px;
   }
 
@@ -1543,6 +1614,7 @@ select.part.pick option {
   padding-top: 16px;
   border-top: 1px solid var(--line);
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 12px;
 }
 
@@ -1557,6 +1629,15 @@ select.part.pick option {
   margin: 2px 0 0;
   font-size: var(--fs-xs);
   color: var(--dim);
+}
+
+.prompt-row .seg {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.prompt-row .seg button {
+  flex: none;
 }
 
 .prompt-row {
@@ -1585,7 +1666,7 @@ select.part.pick option {
   max-height: 280px;
   overflow: auto;
   white-space: pre-wrap;
-  font: 12px/1.55 ui-monospace, Consolas, monospace;
+  font: var(--fs-xs) / 1.55 ui-monospace, Consolas, monospace;
   color: var(--dim);
   background: var(--panel-2);
   border: 1px solid var(--line);
@@ -1602,7 +1683,7 @@ select.part.pick option {
 
 @media (pointer: coarse) {
   select.part.pick {
-    min-height: 36px;
+    min-height: 44px;
   }
 
   .prompt-row .seg {
@@ -1621,8 +1702,8 @@ select.part.pick option {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  min-height: 36px;
-  padding: 0 12px;
+  min-height: 44px;
+  padding: 0 14px;
   border-radius: 999px;
   border: 1px solid var(--line-2);
   background: var(--panel-2);
@@ -1682,7 +1763,16 @@ select.part.pick option {
     height: 14px;
   }
 
-  .stage-hud .rig-title {
+  .stage-hud .stats {
     padding-right: 52px;
   }
+}
+
+/* ---------- The hello screen before the page arrives, and the one if it breaks ---------- */
+
+.boot-btn {
+  flex: none;
+  justify-self: center;
+  margin-top: 8px;
+  padding: 0 22px;
 }

@@ -12,20 +12,25 @@ function describe(rig: Rig, d: Derived): string[] {
     const counts = new Map<string, number>()
     for (const p of d.parts) counts.set(p.name, (counts.get(p.name) ?? 0) + 1)
     const cards = [...counts].map(([name, n]) => (n > 1 ? `${n}x ${name}` : name)).join(' + ')
-    lines.push(`Graphics: ${cards || 'none'} (${fmtGB(d.fastGB)} of graphics memory in total)`)
-    lines.push(`System RAM: ${rig.ramGB}GB ${d.ramType.toUpperCase()}`)
+    lines.push(cards ? `Graphics card: ${cards} (${fmtGB(d.fastGB)} of graphics card memory (VRAM) in total)` : 'Graphics card: no separate one')
+    lines.push(`Regular memory (RAM): ${rig.ramGB}GB ${d.ramType.toUpperCase()}`)
     lines.push(`Case fans: ${rig.fans}`)
   } else if (rig.base === 'scale') {
     lines.push(`Setup: ${d.title}`)
-    lines.push(`AI memory in total: ${fmtGB(d.totalGB)}`)
+    lines.push(`Memory for AI in total: ${fmtGB(d.totalGB)}`)
   } else {
     lines.push(`Machine: ${d.title}`)
-    lines.push(d.unified ? `Memory: ${fmtGB(d.fastGB)}, shared between graphics and system` : `Graphics memory: ${fmtGB(d.fastGB)}, system RAM: ${rig.ramGB}GB`)
+    if (d.unified) {
+      lines.push(`Memory: ${rig.ramGB}GB, shared by the whole computer. About ${fmtGB(d.fastGB)} of it can be used for AI`)
+    } else {
+      lines.push(d.fastGB > 0 ? `Graphics card memory (VRAM): ${fmtGB(d.fastGB)}` : 'Graphics card: no separate one')
+      lines.push(`Regular memory (RAM): ${rig.ramGB}GB`)
+    }
   }
-  if (d.basalt) lines.push('Engine: Basalt (RTX 50 MoE engine that keeps hot experts on the card)')
-  else lines.push('Engine: llama.cpp / LM Studio')
-  lines.push(`Power draw: about ${fmtWatts(d.watts)}`)
-  lines.push(`Size class: ${tier(d.level).label}`)
+  if (d.basalt) lines.push('Program that runs the AI: Basalt (made for RTX 50 cards, it keeps the most used experts of a mixture-of-experts model on the card)')
+  else lines.push('Program that runs the AI: llama.cpp or LM Studio')
+  lines.push(`Power it uses: about ${fmtWatts(d.watts)}`)
+  lines.push(`Kind of computer: ${tier(d.level).label}`)
   return lines
 }
 
@@ -40,29 +45,30 @@ export function upgradePrompt(rig: Rig, d: Derived, budget: string): string {
     `${f.model.name} (${Math.round(f.needGB)}GB${f.tps !== null ? `, about ${formatTps(f.tps)} tokens a second` : ''})`
 
   const out: string[] = []
-  out.push('You are my PC upgrade advisor for running AI models on my own computer.')
+  out.push('Help me pick the best upgrade for my computer, so it can run bigger and better AI models at home.')
+  out.push("I'm new to this. Use short sentences and everyday words, and explain any hard word right where you use it.")
   out.push('')
-  out.push('MY SETUP')
+  out.push('MY COMPUTER')
   out.push(...describe(rig, d).map((l) => `- ${l}`))
   out.push('')
-  out.push('WHAT IT RUNS TODAY')
-  out.push(`- Runs great: ${great.length} models. Biggest: ${great.slice(0, 4).map(name).join(', ') || 'none'}`)
-  if (withRam.length) out.push(`- Runs great with part of it in system RAM: ${withRam.slice(0, 4).map(name).join(', ')}`)
-  if (slow.length) out.push(`- Runs but slow: ${slow.slice(0, 4).map(name).join(', ')}`)
+  out.push('WHAT IT CAN RUN TODAY (most speeds are estimates, and 100 tokens is about 75 words)')
+  out.push(`- Runs great: ${great.length} models.${great.length ? ` The biggest ones: ${great.slice(0, 4).map(name).join(', ')}` : ''}`)
+  if (withRam.length) out.push(`- Runs well, using some regular memory (RAM) too: ${withRam.slice(0, 4).map(name).join(', ')}`)
+  if (slow.length) out.push(`- Runs slow: ${slow.slice(0, 4).map(name).join(', ')}`)
   if (locked.length) {
-    out.push(`- Just out of reach: ${locked.slice(0, 5).map((f) => `${f.model.name} (needs ${Math.ceil(f.shortGB)}GB more)`).join(', ')}`)
+    out.push(`- Too big, but close: ${locked.slice(0, 5).map((f) => `${f.model.name} (needs ${Math.ceil(f.shortGB)}GB more memory)`).join(', ')}`)
   }
   out.push('')
-  out.push(`MY BUDGET: ${budget === 'No limit' ? 'no hard limit, but do not waste my money' : budget}`)
+  out.push(`MY BUDGET: ${budget === 'No limit' ? "no hard limit, but don't waste my money" : budget}`)
   out.push('')
-  out.push('WHAT I WANT FROM YOU')
-  out.push('1. The single best upgrade for my budget, with the exact part name, a new price and a typical used price')
-  out.push('2. Which of the "just out of reach" models that upgrade unlocks, and how fast they would run')
-  out.push('3. Whether it fits my current rig: power supply size, case space, motherboard slots, cooling. Tell me what to check and how')
-  out.push('4. A cheaper option and a stretch option, each in one line')
-  out.push('5. The order to buy things in if I upgrade again in 6 months')
-  out.push('6. Anything in my setup that is holding the rest back')
+  out.push('PLEASE TELL ME')
+  out.push('1. The one best upgrade for my budget. Give the exact part name, the price new and the usual price used')
+  out.push('2. Which of the "too big, but close" models I could run after that, and about how fast')
+  out.push('3. If it will fit my computer. Check the power supply, the space in the case, the slots on the motherboard and the cooling, and show me how to check each one myself')
+  out.push('4. One cheaper choice and one bigger choice, one line each')
+  out.push('5. What to buy next if I upgrade again in 6 months')
+  out.push('6. Anything in my computer that is slowing the rest down')
   out.push('')
-  out.push('Rules: use current prices and say where you got them. If you are not sure a part fits, say so and tell me how to check. Plain spoken English, no jargon without a quick explanation. Ask me up to 3 questions first if you need my power supply, motherboard or case model.')
+  out.push("Use today's prices and say where you found them. If you're not sure a part fits, say so. If you need to know my power supply, motherboard or case first, ask me up to 3 questions and tell me how to find the answers.")
   return out.join('\n')
 }
