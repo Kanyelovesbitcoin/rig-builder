@@ -4,14 +4,14 @@
     "label": "Laptop",
     "memoryMinGB": 4,
     "memoryMaxGB": 16,
-    "example": "MacBook Air 13 inch M5, 16 GB unified memory",
+    "example": "MacBook Air 13 inch M5, 16 GB of shared memory",
     "gpusPerNode": 0,
     "memoryPerGpuGB": 16,
     "facts": [
-      "The whole machine weighs about 1.2 kg and slips into a backpack",
-      "No fan inside, so it runs a small AI model in total silence",
-      "The chip and the memory are shared, so all 16 GB can be used by the AI",
-      "A starter 7B model fits in about 5 GB, which is under a third of the memory"
+      "A MacBook Air weighs about 2.7 pounds (1.2 kg), so it slips into a backpack",
+      "A MacBook Air has no fan inside, so it runs a small AI model without a sound",
+      "A MacBook Air shares its 16 GB of memory between everything it does, and AI can use most of it",
+      "A small starter model needs about 5 GB, less than a third of a 16 GB laptop"
     ],
     "costUSD": 1099
   },
@@ -20,30 +20,30 @@
     "label": "Desktop",
     "memoryMinGB": 16,
     "memoryMaxGB": 48,
-    "example": "Gaming tower with one RTX 5090, 32 GB of VRAM",
+    "example": "Gaming PC with one RTX 5090, 32 GB of graphics card memory",
     "gpusPerNode": 1,
     "memoryPerGpuGB": 32,
     "facts": [
-      "The graphics card alone can draw 575 watts, about as much as a small space heater",
-      "The card has 32 GB of its own memory, double the biggest laptop tier here",
-      "Launch price was 1,999 dollars but real shop prices in late 2026 are three to four times that",
-      "A card this size is about 30 cm long and needs two slots in the case"
+      "One RTX 5090 graphics card can use 575 watts, about the same as ten old light bulbs",
+      "An RTX 5090 has 32 GB of its own memory, twice as much as a 16 GB laptop",
+      "The RTX 5090 came out at $1,999, but in late 2026 shops ask three to four times that",
+      "An RTX 5090 is about a foot (30 cm) long, the same as a school ruler"
     ],
     "costUSD": 9000
   },
   {
     "id": "multi-gpu",
-    "label": "Multi-GPU",
+    "label": "Multi-card PC",
     "memoryMinGB": 48,
     "memoryMaxGB": 192,
-    "example": "Open frame tower with 4x RTX 5090, Threadripper PRO, 128 GB of VRAM",
+    "example": "Open frame PC with 4x RTX 5090, Threadripper PRO, 128 GB of graphics card memory",
     "gpusPerNode": 4,
     "memoryPerGpuGB": 32,
     "facts": [
-      "Four cards give 128 GB of VRAM in a frame about 20 by 20 by 24 inches",
-      "It pulls about 2,750 watts, more than one normal wall socket in the US can give",
-      "The power supply alone is rated 4,000 watts",
-      "The whole thing weighs about 66 pounds and runs open to the air so it can breathe"
+      "Four RTX 5090 cards add up to 128 GB of graphics card memory",
+      "A PC with four RTX 5090 cards uses about 2,750 watts, more than one normal US wall socket can give",
+      "The four card PC I looked up has a 4,000 watt power supply",
+      "The four card PC I looked up weighs 66 pounds (30 kg) and has no case, so air can cool it"
     ],
     "costUSD": 35000
   },
@@ -52,34 +52,34 @@
     "label": "Server",
     "memoryMinGB": 192,
     "memoryMaxGB": 2304,
-    "example": "NVIDIA DGX B200, 8x Blackwell B200 GPUs, 1,440 GB",
+    "example": "NVIDIA DGX B200, 8 B200 chips, 1,440 GB of memory",
     "gpusPerNode": 8,
     "memoryPerGpuGB": 180,
     "facts": [
-      "One box weighs 142 kg, about two grown men",
-      "It draws up to 14.3 kW, more than 10 average homes",
-      "It moves 1,550 cubic feet of air every minute to stay cool",
-      "Eight GPUs share 1,440 GB of memory, about 45 times a top gaming card",
-      "It is only 10 rack units tall, about 44 cm, and still holds a whole AI supercomputer"
+      "One NVIDIA DGX B200 server weighs 314 pounds (142 kg), about as much as two people",
+      "One DGX B200 server can use 14,300 watts, more than 10 average US homes",
+      "The fans in a DGX B200 server move 1,550 cubic feet of air a minute, about a bedroom full",
+      "The 8 chips in a DGX B200 server have 1,440 GB of memory together, 45 times a top gaming card",
+      "A DGX B200 server is only 17.5 inches (44 cm) tall, about as high as a chair seat"
     ],
     "costUSD": 562000
   },
   {
     "id": "rack",
-    "label": "Rack",
+    "label": "Server rack",
     "memoryMinGB": 2304,
     "memoryMaxGB": 20736,
-    "example": "One 42U rack of 4x DGX B200 servers, 32 GPUs, air cooled",
+    "example": "One rack with 4 DGX B200 servers, 32 chips, cooled by fans",
     "gpusPerNode": 8,
     "memoryPerGpuGB": 180,
     "nodesPerRack": 4,
     "kwPerRack": 57,
     "facts": [
-      "Four servers in one rack draw about 57 kW, around 48 average homes",
-      "The newest liquid cooled racks hold 72 GPUs working as one giant GPU with 20 TB of memory",
-      "Meta runs GB300 racks at about 135 kW each and its Vera Rubin racks go past 170 kW",
-      "Racks this hot need water pipes running through them, air alone cannot keep up",
-      "Each GPU in a modern rack burns around 1,400 watts under load"
+      "A rack with four DGX B200 servers uses about 57,000 watts, about the same as 48 average US homes",
+      "The newest racks hold 72 chips that work like one giant graphics card with 20 TB of memory",
+      "One of Meta's racks uses about 135,000 watts, and its newest ones go past 170,000",
+      "The hottest racks are cooled by liquid in pipes, because fans can't keep up",
+      "Each AI chip in a modern rack uses about 1,400 watts when it's working hard"
     ],
     "costUSD": 2400000
   },
@@ -88,17 +88,17 @@
     "label": "Data center",
     "memoryMinGB": 20736,
     "memoryMaxGB": 100000000,
-    "example": "xAI Colossus 2 in Memphis, about 1.2 gigawatts of IT power",
+    "example": "xAI Colossus 2 in Memphis, an estimated 1.2 gigawatts of computers",
     "gpusPerNode": 8,
     "memoryPerGpuGB": 180,
     "nodesPerRack": 4,
     "kwPerRack": 57,
     "facts": [
-      "Colossus 2 uses about 1,246 megawatts, roughly the power of a million homes",
-      "It runs its own gas turbines and 148 giant chillers just to keep the chips cool",
-      "Meta's Prometheus site in Ohio is heading for 1 million GPUs",
-      "OpenAI's Stargate site in Abilene has 8 buildings and about 824 megawatts",
-      "A single site like Colossus 2 cost around 47 billion dollars to build"
+      "The computers in xAI's Colossus 2 use an estimated 1,246 megawatts, about as much as a million homes",
+      "Colossus 2 makes power with its own gas turbines and has 148 giant coolers for the chips",
+      "Meta's Prometheus site in Ohio is growing to about 1 million AI chips",
+      "OpenAI's Stargate site in Abilene, Texas has 8 buildings and uses about 824 megawatts",
+      "Colossus 2 cost an estimated 47 billion dollars, with the chips"
     ],
     "costUSD": 47200000000
   }

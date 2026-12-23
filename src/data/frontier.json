@@ -9,9 +9,9 @@
       "chat",
       "reasoning"
     ],
-    "blurb": "Anthropic's strongest model, built for hard coding jobs and long technical work",
+    "blurb": "The strongest Claude the public can use, made for hard coding jobs and long projects",
     "openRival": "kimi-k3",
-    "home": "Anthropic says Claude runs on a mix of Amazon Trainium chips, Google TPUs and Nvidia GPUs"
+    "home": "Anthropic says Claude runs on chips from three companies: Amazon (Trainium), Google (TPU) and Nvidia (graphics chips)"
   },
   {
     "id": "claude-opus-5-5",
@@ -23,9 +23,9 @@
       "chat",
       "reasoning"
     ],
-    "blurb": "The Claude that coders and agent builders reach for when the job is big",
+    "blurb": "The Claude that coders pick for big jobs, and for AI helpers that work on their own",
     "openRival": "glm-5-3",
-    "home": "Anthropic says Claude runs on a mix of Amazon Trainium chips, Google TPUs and Nvidia GPUs"
+    "home": "Anthropic says Claude runs on chips from three companies: Amazon (Trainium), Google (TPU) and Nvidia (graphics chips)"
   },
   {
     "id": "gpt-6-3-astra",
@@ -38,7 +38,7 @@
       "reasoning",
       "vision"
     ],
-    "blurb": "OpenAI's newest flagship, great at coding and it can keep working on one task for a whole day",
+    "blurb": "OpenAI's newest top model. It's great at coding and can keep working on one job for a whole day",
     "openRival": "gpt-oss-120b"
   },
   {
@@ -52,9 +52,9 @@
       "vision",
       "code"
     ],
-    "blurb": "Google's strongest model, sitting at the top of the public chat leaderboard",
+    "blurb": "Google's strongest model. It was number 1 on a big public chat leaderboard in November 2026",
     "openRival": "gemma-4-31b",
-    "home": "Built on Google's own TPU chips"
+    "home": "Built on Google's own AI chips, called TPUs"
   },
   {
     "id": "grok-4-7",
@@ -66,7 +66,7 @@
       "code",
       "reasoning"
     ],
-    "blurb": "Elon's flagship, tuned for long coding sessions and knowledge work",
+    "blurb": "The top model from Elon Musk's company xAI, made for long coding sessions and office work",
     "openRival": "deepseek-v4-1-flash"
   }
 ]
