@@ -32,7 +32,8 @@ export function SearchBox({ big = false }: { big?: boolean }) {
   const [active, setActive] = useState(0)
   const input = useRef<HTMLInputElement>(null)
   const id = useId()
-  const home = useStore((s) => s.home)
+  // with a computer set up already, the header search only tries things out
+  const trying = useStore((s) => !!s.home && !s.start)
   const rig = useStore((s) => s.rig)
   const choosePart = useStore((s) => s.choosePart)
   const setRam = useStore((s) => s.setRam)
@@ -57,11 +58,11 @@ export function SearchBox({ big = false }: { big?: boolean }) {
 
   const pick = (s: Suggestion) => {
     if (s.type === 'part') choosePart(s.part, s.memoryGB, s.count)
-    else if (s.type === 'ram' && home) setRam(s.gb)
+    else if (s.type === 'ram' && trying) setRam(s.gb)
     else {
       // only a memory size, or a plain computer: no graphics card that I know of
       const next = computerRig(rig.cosmetics, s.type === 'plain' ? s.form : 'laptop', null, s.gb)
-      if (home) set(next)
+      if (trying) set(next)
       else finish(next, ['card'])
     }
     close()
@@ -114,6 +115,7 @@ export function SearchBox({ big = false }: { big?: boolean }) {
             setActive(0)
           }}
           onFocus={() => setOpen(true)}
+          onClick={() => setOpen(true)}
           onKeyDown={(e) => {
             if (e.key === 'ArrowDown' && results.length) {
               e.preventDefault()

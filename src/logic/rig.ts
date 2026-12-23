@@ -161,7 +161,7 @@ export function derive(rig: Rig): Derived {
     totalGB = fastGB + rig.ramGB
     // before the RTX 30s laptops used the same card names as desktops, running on less power
     watts = (m ? (m.kind === 'laptop-gpu' ? m.watts : Math.min(m.watts, 115)) : 0) + 45
-    title = m ? `${m.name} laptop` : `${rig.ramGB}GB laptop`
+    title = m ? `${m.name.replace(' Laptop', '')} laptop` : `${rig.ramGB}GB laptop`
     parts = m ? [m] : []
     ramType = 'laptop'
     basaltReady = !!m?.basaltReady
@@ -488,7 +488,7 @@ export function upgradesFor(rig: Rig): Upgrade[] {
     out.push({
       id: 'to-desktop',
       title: 'Switch to a desktop PC',
-      sub: `One with a ${g.name} inside`,
+      sub: `One with an ${g.name} inside`,
       apply: (r) => ({ ...START_RIG, cosmetics: r.cosmetics, base: 'desktop', gpuIds: [g.id], ramGB: 32 }),
     })
     const mac = HARDWARE.filter((p) => p.kind === 'mac' && p.form === 'laptop').sort(
@@ -531,7 +531,7 @@ export function upgradesFor(rig: Rig): Upgrade[] {
     out.push({
       id: 'to-desktop',
       title: 'Build a desktop PC instead',
-      sub: `One with a ${g.name} inside`,
+      sub: `One with an ${g.name} inside`,
       apply: (r) => ({ ...START_RIG, cosmetics: r.cosmetics, base: 'desktop', gpuIds: [g.id], ramGB: 64 }),
     })
     out.push(toServer)

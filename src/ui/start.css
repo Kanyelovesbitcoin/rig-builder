@@ -8,9 +8,10 @@
 .app.easy {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(360px, 420px);
-  grid-template-rows: auto auto 1fr;
+  grid-template-rows: auto auto auto 1fr;
   grid-template-areas:
     'bar side'
+    'whose side'
     'me side'
     'more side';
   height: auto;
@@ -345,8 +346,11 @@
 /* ---------- Whose computer is this ---------- */
 
 .whose {
+  grid-area: whose;
+  position: sticky;
+  top: 0;
+  z-index: 20;
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 6px 16px;
@@ -356,12 +360,19 @@
 }
 
 .whose p {
-  font-weight: 600;
+  min-width: 0;
+  line-height: 1.35;
+}
+
+.whose p span {
+  display: block;
+  font-size: 0.875rem;
+  color: var(--dim);
 }
 
 .whose > div {
   display: flex;
-  flex-wrap: wrap;
+  flex: none;
   gap: 4px 8px;
 }
 
@@ -1265,10 +1276,26 @@ html:has(.start[open]) {
   }
 
   .whose {
-    position: sticky;
-    top: 0;
-    z-index: 20;
-    padding-inline: 14px;
+    padding: 8px 14px;
+  }
+
+  .whose:not(.example) {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .whose p {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  .whose p span {
+    display: inline;
+  }
+
+  .paint {
+    display: block;
   }
 
   .facts dl {

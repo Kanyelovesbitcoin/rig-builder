@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import type { HardwarePart } from '../types'
 import { gpuByVram, HARDWARE, part } from '../logic/catalog'
 import { checkThisComputer, macChips, macsWith, thisDevice, type Found, type MemoryHint } from '../logic/detect'
-import { computerRig, memorySizes, sharedRig, type Rig } from '../logic/rig'
+import { computerRig, memorySizes, sameMachine, sharedRig, START_RIG, type Rig } from '../logic/rig'
 import { useStore, type Guess } from '../store'
 import { SearchBox } from './SearchBox'
 import { WhereToLook } from './WhereToLook'
@@ -544,6 +544,7 @@ function StartDialog({ first }: { first: Step }) {
         <button type="button" className="quiet" onClick={() => use(4)}>
           I'm not sure, use 4 GB
         </button>
+        <WhereToLook os="windows" about="card" />
       </>
     )
   } else if (step === 'found') {
@@ -578,7 +579,7 @@ function StartDialog({ first }: { first: Step }) {
     )
   }
 
-  const firstTime = !home
+  const firstTime = !home && sameMachine(rig, START_RIG)
   return (
     <dialog
       ref={dialog}

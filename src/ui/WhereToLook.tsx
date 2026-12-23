@@ -48,6 +48,9 @@ function Windows({ about }: { about: 'card' | 'ram' | 'both' }) {
               Click <b>GPU</b>, near the bottom of the list. If you see two, check both
             </>,
             <>The name is in the top right corner, like NVIDIA GeForce RTX 4060</>,
+            <>
+              <b>Dedicated GPU memory</b> on the same page is your graphics card memory
+            </>,
           ]}
         />
       )}

@@ -72,8 +72,9 @@ export default function App() {
         <ChangeComputer />
       </header>
 
+      <WhoseRig rig={rig} d={d} fits={fits} />
+
       <main className="me">
-        <WhoseRig rig={rig} />
         <div className="stage">
           <div ref={canvas} className="stage-canvas" role="img" aria-label={`3D model of ${d.title}. Drag to spin it`}>
             <Suspense fallback={<div className="stage-loading">Building your rig</div>}>

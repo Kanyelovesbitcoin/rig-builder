@@ -92,9 +92,12 @@ const saved = load()
 const linked = rigFromHash()
 
 export const useStore = create<Store>((set, get) => {
-  /** a pick from the search box: it's their computer when I don't know one yet, otherwise they're trying it out */
+  /**
+   * A pick from the search box. It's their computer when I don't know one yet or when they're
+   * answering the first step, otherwise they're trying it out
+   */
   const pick = (next: Rig, guessed: Guess[]) =>
-    set((s) => ({ rig: next, rev: s.rev + 1, shared: false, start: null, ...(s.home ? {} : { home: next, guessed }) }))
+    set((s) => ({ rig: next, rev: s.rev + 1, shared: false, start: null, ...(s.home && !s.start ? {} : { home: next, guessed }) }))
 
   return {
     rig: linked ?? saved.home ?? START_RIG,

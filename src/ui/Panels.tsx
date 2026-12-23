@@ -38,8 +38,11 @@ const MODE_LABEL: Record<Mode, string> = {
   example: 'Example computer',
 }
 
-/** One line that says whose computer this is, with the way back to your own */
-export function WhoseRig({ rig }: { rig: Rig }) {
+/**
+ * One line that says whose computer this is, with the way back to your own. It stays at the top
+ * while you scroll, so trying an upgrade further down shows what it did right away
+ */
+export function WhoseRig({ rig, d, fits }: { rig: Rig; d: Derived; fits: Fit[] }) {
   const mode = useMode(rig)
   const home = useStore((s) => s.home)
   const goHome = useStore((s) => s.goHome)
@@ -47,10 +50,22 @@ export function WhoseRig({ rig }: { rig: Rig }) {
   const openStart = useStore((s) => s.openStart)
   if (mode === 'mine') return null
   const canClaim = mode !== 'example' && rig.base !== 'scale'
+  const runs = fits.filter((f) => f.verdict !== 'no').length
   return (
-    <div className="whose" role="status">
-      <p>
-        {mode === 'example' ? 'This is only an example' : mode === 'shared' ? 'Someone shared this rig with you' : "You're only trying this one out"}
+    <div className={`whose ${mode}`}>
+      <p role="status">
+        {mode === 'example' ? (
+          'This is only an example'
+        ) : (
+          <>
+            {mode === 'shared' ? 'Shared with you: ' : 'Trying out '}
+            <b>{d.title}</b>
+            <span>
+              {' '}
+              Runs {runs} of {fits.length}
+            </span>
+          </>
+        )}
       </p>
       <div>
         {home ? (
@@ -64,7 +79,7 @@ export function WhoseRig({ rig }: { rig: Rig }) {
         )}
         {canClaim && (
           <button type="button" className="quiet" onClick={claim}>
-            This one is mine
+            This is mine
           </button>
         )}
       </div>
@@ -177,7 +192,9 @@ export function Upgrades({ rig, d }: { rig: Rig; d: Derived }) {
   return (
     <section className="ups" aria-labelledby="ups-title">
       <h2 id="ups-title">Ways to make it stronger</h2>
-      <p className="sub">Tap one to try it. Nothing gets bought, and you can always go back</p>
+      <p className="sub">
+        {cards.length ? 'Tap one to try it. Nothing gets bought, and you can always go back' : "This is as big as it gets. There's nothing left to add"}
+      </p>
       <div className="up-cards">
         {shown.map((u) => (
           <button type="button" key={u.id} className="up" onClick={() => set(u.apply)}>
